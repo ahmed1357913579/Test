@@ -81,6 +81,10 @@
         .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .hidden-section { display: none; }
         .hidden-section.show { display: block; }
+        .radio-group { display: flex; gap: 15px; margin: 10px 0; justify-content: center; }
+        .radio-group label { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px; }
+        .radio-group input { width: auto; margin: 0; }
+        .emergency-detail { font-size: 10px; opacity: 0.75; margin-top: 6px; line-height: 1.7; }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -115,14 +119,14 @@
         <div class="card emergency-card" style="margin: 0 15px 10px 15px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div>
-                    <div style="font-size: 14px; opacity:0.8;">🆘 بند الطوارئ</div>
+                    <div style="font-size: 14px; opacity:0.8;">🆘 بند الطوارئ (15% من الاشتراكات)</div>
                     <div style="font-size: 24px; font-weight: bold; color: #1a2a4a;" id="emergencyBalance">0</div>
-                    <div style="font-size: 10px; opacity:0.6;">ريال</div>
+                    <div style="font-size: 10px; opacity:0.6;">ريال متبقي</div>
                 </div>
             </div>
+            <div class="emergency-detail"></div>
             <div class="flex-btns" style="margin-top: 10px;">
                 <button class="btn-small btn-gold" onclick="showEmergencySupport()">🎁 دعم</button>
-                <button class="btn-small btn-dark" onclick="showEmergencyPay()">💳 إضافة</button>
                 <button class="btn-small btn-dark" onclick="showEmergencyLog()">📋 السجل</button>
             </div>
         </div>
@@ -152,7 +156,7 @@
             <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
         </div>
         
-        <div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 2.0.0</div></div>
+        <div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 2.2.0</div></div>
     </div>
 
     <!-- صفحة الإعدادات -->
@@ -224,13 +228,10 @@
             <button class="btn btn-dark" onclick="showMultiSubscriptionsModal()">اختيار الأعضاء</button>
         </div>
         
-        <!-- سجل الاشتراكات مع زر إظهار/إخفاء -->
         <div class="card">
             <div class="section-header">
                 <h3 style="margin:0;">📋 سجل الاشتراكات</h3>
-                <button class="btn-eye" onclick="toggleSubscriptionsHistory()" title="إظهار/إخفاء السجل">
-                    👁️
-                </button>
+                <button class="btn-eye" onclick="toggleSubscriptionsHistory()" title="إظهار/إخفاء السجل">👁️</button>
             </div>
             <div id="subscriptionsHistoryContainer" class="hidden-section">
                 <div id="subscriptionsHistoryList"></div>
@@ -249,13 +250,10 @@
             <button class="btn btn-dark" onclick="showMultiLoansModal()">اختيار المقترضين</button>
         </div>
         
-        <!-- سجل سداد القروض مع زر إظهار/إخفاء -->
         <div class="card">
             <div class="section-header">
                 <h3 style="margin:0;">📋 سجل سداد القروض</h3>
-                <button class="btn-eye" onclick="toggleLoanPaymentsHistory()" title="إظهار/إخفاء السجل">
-                    👁️
-                </button>
+                <button class="btn-eye" onclick="toggleLoanPaymentsHistory()" title="إظهار/إخفاء السجل">👁️</button>
             </div>
             <div id="loanPaymentsHistoryContainer" class="hidden-section">
                 <div id="loanPaymentsHistoryList"></div>
@@ -267,12 +265,16 @@
     <div id="statsPage" class="page">
         <div class="page-header"><h2>📊 الإحصائيات</h2></div>
         <div class="stats-grid">
-            <div class="stat-card"><div class="stat-label">الرصيد الإجمالي الحالي</div><div class="stat-value" id="totalBalance">0</div><div class="stat-label">ريال</div></div>
+            <div class="stat-card"><div class="stat-label">إجمالي اشتراكات الأعضاء</div><div class="stat-value" id="totalBalance">0</div><div class="stat-label">ريال</div></div>
             <div class="stat-card"><div class="stat-label">إجمالي المبالغ المقترضة</div><div class="stat-value" id="totalLoansAmount">0</div><div class="stat-label">ريال</div></div>
-            <div class="stat-card"><div class="stat-label">المتاح للإقراض</div><div class="stat-value" id="availableAmount">0</div><div class="stat-label">ريال</div></div>
-            <div class="stat-card"><div class="stat-label">بند الطوارئ</div><div class="stat-value" id="statsEmergency">0</div><div class="stat-label">ريال</div></div>
+            <div class="stat-card"><div class="stat-label">المتاح للإقراض (85% − القروض)</div><div class="stat-value" id="availableAmount">0</div><div class="stat-label">ريال</div></div>
+            <div class="stat-card"><div class="stat-label">بند الطوارئ المتبقي (15%)</div><div class="stat-value" id="statsEmergency">0</div><div class="stat-label">ريال</div></div>
             <div class="stat-card"><div class="stat-label">بند الزكاة</div><div class="stat-value" id="statsZakat">0</div><div class="stat-label">ريال</div></div>
             <div class="stat-card"><div class="stat-label">عدد الأعضاء</div><div class="stat-value" id="memberCountStat">0</div><div class="stat-label">عضو</div></div>
+        </div>
+        <div class="card" style="background:#e8e0d0;">
+            <h3 style="margin-bottom:10px;">🆘 تفصيل بند الطوارئ والمتاح للإقراض</h3>
+            <div id="emergencyBreakdown" style="font-size:13px; line-height:2;"></div>
         </div>
         <button class="btn btn-dark" onclick="refreshAll()">🔄 تحديث</button>
         <button class="btn btn-dark" onclick="openStatsEdit()" style="margin-top:5px;">✏️ تعديل الإحصائيات</button>
@@ -307,11 +309,10 @@
 <div id="zakatPaymentModal" class="modal"><div class="modal-content"><h3>📿 دفع الزكاة</h3><div class="form-group"><label>المبلغ (ريال):</label><input type="number" id="zakatAmount" placeholder="المبلغ"></div><div class="form-group"><label>التاريخ:</label><input type="date" id="zakatDate"></div><div class="flex-btns"><button class="btn btn-success" onclick="confirmZakatPayment()">✅ تأكيد الدفع</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
 <div id="zakatLogModal" class="modal"><div class="modal-content"><h3>📋 سجل الزكاة</h3><div id="zakatLogList"></div><button class="btn btn-dark" onclick="closeModal()">إغلاق</button></div></div>
 <div id="emergencySupportModal" class="modal"><div class="modal-content"><h3>🎁 دعم من الطوارئ</h3><select id="supportMember"></select><input type="number" id="supportAmount" placeholder="المبلغ"><div class="radio-group"><label><input type="radio" name="supportType" value="refundable" checked> 🔄 دعم مسترد</label><label><input type="radio" name="supportType" value="nonRefundable"> ❌ دعم غير مسترد</label></div><input type="text" id="supportReason" placeholder="السبب"><button class="btn btn-gold" onclick="confirmSupport()">تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
-<div id="emergencyPayModal" class="modal"><div class="modal-content"><h3>💳 إضافة للطوارئ</h3><input type="number" id="emergencyAddAmount" placeholder="المبلغ"><button class="btn btn-gold" onclick="confirmEmergencyAdd()">تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
 <div id="emergencyLogModal" class="modal"><div class="modal-content"><h3>📋 سجل دعم الطوارئ</h3><div id="emergencyLogList"></div><button class="btn btn-dark" onclick="closeModal()">إغلاق</button></div></div>
 <div id="editMemberModal" class="modal"><div class="modal-content"><h3>✏️ تعديل العضو</h3><input type="hidden" id="editMemberId"><input type="text" id="editMemberName"><input type="tel" id="editMemberPhone"><input type="number" id="editMemberMonthlySub"><input type="number" id="editMemberTotalPaid"><button class="btn btn-gold" onclick="saveMemberEdit()">حفظ</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
 <div id="loanModal" class="modal"><div class="modal-content"><h3>📱 طلب قرض</h3><div id="whatsappLinks"></div><button class="btn btn-dark" onclick="closeModal()">إغلاق</button></div></div>
-<div id="editStatsModal" class="modal"><div class="modal-content"><h3>✏️ تعديل الإحصائيات</h3><input type="number" id="editTotalBalance" placeholder="الرصيد الإجمالي"><input type="number" id="editTotalLoansAmount" placeholder="إجمالي القروض"><input type="number" id="editAvailableAmount" placeholder="المتاح للإقراض"><input type="number" id="editEmergencyBalance" placeholder="بند الطوارئ"><input type="number" id="editZakatBalance" placeholder="بند الزكاة"><input type="number" id="editMemberCount" placeholder="عدد الأعضاء"><button class="btn btn-gold" onclick="saveStatsEdit()">حفظ</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
+<div id="editStatsModal" class="modal"><div class="modal-content"><h3>✏️ تعديل الإحصائيات</h3><input type="number" id="editTotalBalance" placeholder="إجمالي الاشتراكات"><input type="number" id="editTotalLoansAmount" placeholder="إجمالي القروض"><input type="number" id="editZakatBalance" placeholder="بند الزكاة"><input type="number" id="editMemberCount" placeholder="عدد الأعضاء"><button class="btn btn-gold" onclick="saveStatsEdit()">حفظ</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
 
 <!-- نافذة اختيار الأعضاء للاشتراكات -->
 <div id="multiSubModal" class="modal">
@@ -416,7 +417,6 @@
     let pendingCloudAction = null;
     let members = [];
     let loans = [];
-    let emergencyBalance = 9988;
     let emergencyLog = [];
     let zakatBalance = 0;
     let zakatLog = [];
@@ -425,18 +425,14 @@
     let loanPaymentsHistory = [];
     let withdrawalsHistory = [];
     
-    // متغيرات لإظهار/إخفاء السجلات
     let showSubscriptionsHistory = false;
     let showLoanPaymentsHistory = false;
     
-    // إعدادات المزامنة
     let apiUrl = localStorage.getItem('apiUrl') || 'https://script.google.com/macros/s/AKfycbzTj1u3_I83cqYITxZk-YER33mO21jbnuk3OZ_Rkd8S2nOd6g87CCyCYCKtBnbL8b9veQ/exec';
     
     let customStatsData = {
         totalBalance: null,
         totalLoansAmount: null,
-        availableAmount: null,
-        emergencyBalance: null,
         zakatBalance: null,
         memberCount: null
     };
@@ -444,27 +440,42 @@
     let autoSyncInterval = null;
     let isAutoSyncEnabled = localStorage.getItem('autoSyncEnabled') === 'true';
 
+    // ========== حساب بند الطوارئ (15%) والمتاح للإقراض (85% - القروض) ==========
+    function calculateEmergencyFund() {
+        let totalSubscriptions = members.reduce((s, m) => s + m.totalPaid, 0);
+        let emergencyAllocation = totalSubscriptions * 0.15;      // 15% للطوارئ
+        let spent = emergencyLog.reduce((s, l) => s + l.amount, 0);
+        let remaining = emergencyAllocation - spent;
+        let baseForLending = totalSubscriptions * 0.85;           // 85% الأساس
+        let totalLoansRemaining = loans.reduce((s, l) => s + l.remaining, 0);
+        let availableForLending = baseForLending - totalLoansRemaining; // المتبقي فعلياً
+        return {
+            totalSubscriptions,
+            emergencyAllocation,
+            baseForLending,
+            totalLoansRemaining,
+            availableForLending: Math.max(0, availableForLending),
+            spent,
+            remaining: Math.max(0, remaining)
+        };
+    }
+
+    function getEmergencyRemaining() { return calculateEmergencyFund().remaining; }
+    function getAvailableForLending() { return calculateEmergencyFund().availableForLending; }
+
     // ========== دوال إظهار/إخفاء السجلات ==========
     function toggleSubscriptionsHistory() {
         showSubscriptionsHistory = !showSubscriptionsHistory;
         const container = document.getElementById('subscriptionsHistoryContainer');
-        if (showSubscriptionsHistory) {
-            container.classList.add('show');
-            displaySubscriptionsHistory();
-        } else {
-            container.classList.remove('show');
-        }
+        if (showSubscriptionsHistory) { container.classList.add('show'); displaySubscriptionsHistory(); }
+        else { container.classList.remove('show'); }
     }
     
     function toggleLoanPaymentsHistory() {
         showLoanPaymentsHistory = !showLoanPaymentsHistory;
         const container = document.getElementById('loanPaymentsHistoryContainer');
-        if (showLoanPaymentsHistory) {
-            container.classList.add('show');
-            displayLoanPaymentsHistory();
-        } else {
-            container.classList.remove('show');
-        }
+        if (showLoanPaymentsHistory) { container.classList.add('show'); displayLoanPaymentsHistory(); }
+        else { container.classList.remove('show'); }
     }
 
     // ========== دوال المزامنة ==========
@@ -485,13 +496,8 @@
     
     function updateCloudStatus() {
         let statusDiv = document.getElementById('cloudStatus');
-        if (apiUrl) {
-            statusDiv.innerHTML = '✅ الرابط محفوظ - جاهز للمزامنة';
-            statusDiv.style.color = '#2e7d32';
-        } else {
-            statusDiv.innerHTML = '⚠️ الرجاء إدخال رابط التطبيق';
-            statusDiv.style.color = '#e65100';
-        }
+        if (apiUrl) { statusDiv.innerHTML = '✅ الرابط محفوظ - جاهز للمزامنة'; statusDiv.style.color = '#2e7d32'; }
+        else { statusDiv.innerHTML = '⚠️ الرجاء إدخال رابط التطبيق'; statusDiv.style.color = '#e65100'; }
     }
     
     function updateAutoSyncStatus() {
@@ -512,14 +518,8 @@
     function toggleAutoSync() {
         isAutoSyncEnabled = document.getElementById('autoSyncToggle').checked;
         localStorage.setItem('autoSyncEnabled', isAutoSyncEnabled);
-        
-        if (isAutoSyncEnabled) {
-            startAutoSync();
-            showMessage('🟢 تم تفعيل المزامنة التلقائية (كل 15 دقيقة)');
-        } else {
-            stopAutoSync();
-            showMessage('⚪ تم إيقاف المزامنة التلقائية');
-        }
+        if (isAutoSyncEnabled) { startAutoSync(); showMessage('🟢 تم تفعيل المزامنة التلقائية (كل 15 دقيقة)'); }
+        else { stopAutoSync(); showMessage('⚪ تم إيقاف المزامنة التلقائية'); }
         updateAutoSyncStatus();
     }
     
@@ -527,19 +527,12 @@
         if (autoSyncInterval) clearInterval(autoSyncInterval);
         if (apiUrl && isAutoSyncEnabled) {
             setTimeout(() => { if (isAutoSyncEnabled) syncFromCloud(true); }, 3000);
-            autoSyncInterval = setInterval(() => {
-                if (isAutoSyncEnabled && apiUrl) {
-                    syncFromCloud(true);
-                }
-            }, 900000);
+            autoSyncInterval = setInterval(() => { if (isAutoSyncEnabled && apiUrl) syncFromCloud(true); }, 900000);
         }
     }
     
     function stopAutoSync() {
-        if (autoSyncInterval) {
-            clearInterval(autoSyncInterval);
-            autoSyncInterval = null;
-        }
+        if (autoSyncInterval) { clearInterval(autoSyncInterval); autoSyncInterval = null; }
     }
     
     function checkCloudPassword() {
@@ -549,47 +542,28 @@
     }
     
     async function executeSaveToCloud() {
-        if (!apiUrl) { 
-            showMessage('❌ الرجاء إدخال رابط التطبيق أولاً'); 
-            return;
-        }
-        
+        if (!apiUrl) { showMessage('❌ الرجاء إدخال رابط التطبيق أولاً'); return; }
         showMessage('⏳ جاري رفع البيانات إلى السحابة...');
         let data = { 
-            members, loans, emergencyBalance, emergencyLog, 
+            members, loans, emergencyLog, 
             zakatBalance, zakatLog, adminPhones, subscriptionsHistory, 
             loanPaymentsHistory, withdrawalsHistory, customStatsData
         };
-        
         try {
-            let response = await fetch(apiUrl, { 
-                method: 'POST', 
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify(data) 
-            });
+            await fetch(apiUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
             showMessage('✅ تم رفع البيانات إلى السحابة بنجاح');
             document.getElementById('cloudStatus').innerHTML = '✅ تم الرفع بنجاح ' + new Date().toLocaleTimeString();
-        } catch(err) { 
-            showMessage('❌ خطأ في الرفع: ' + err.message); 
-        }
+        } catch(err) { showMessage('❌ خطأ في الرفع: ' + err.message); }
     }
     
     async function syncFromCloud(silent = false) {
-        if (!apiUrl) { 
-            if (!silent) showMessage('❌ الرجاء إدخال رابط التطبيق أولاً'); 
-            return; 
-        }
-        
+        if (!apiUrl) { if (!silent) showMessage('❌ الرجاء إدخال رابط التطبيق أولاً'); return; }
         if (!silent) showMessage('⏳ جاري التحميل من السحابة...');
-        
         try {
             let response = await fetch(apiUrl);
             let data = await response.json();
-            
             if (data.members) members = data.members;
             if (data.loans) loans = data.loans;
-            if (data.emergencyBalance !== undefined) emergencyBalance = data.emergencyBalance;
             if (data.emergencyLog) emergencyLog = data.emergencyLog;
             if (data.zakatBalance !== undefined) zakatBalance = data.zakatBalance;
             if (data.zakatLog) zakatLog = data.zakatLog;
@@ -598,22 +572,13 @@
             if (data.loanPaymentsHistory) loanPaymentsHistory = data.loanPaymentsHistory;
             if (data.withdrawalsHistory) withdrawalsHistory = data.withdrawalsHistory;
             if (data.customStatsData) customStatsData = data.customStatsData;
-            
-            if (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) {
-                zakatBalance = customStatsData.zakatBalance;
-            } else if (customStatsData.zakatBalance === null && data.zakatBalance !== undefined) {
-                customStatsData.zakatBalance = data.zakatBalance;
-            }
-            
+            if (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) zakatBalance = customStatsData.zakatBalance;
             localStorage.setItem('customStatsData', JSON.stringify(customStatsData));
             saveAllData();
             refreshAll();
-            
             if (!silent) showMessage('✅ تم تحميل أحدث البيانات من السحابة');
             document.getElementById('cloudStatus').innerHTML = '✅ آخر تحديث: ' + new Date().toLocaleTimeString();
-        } catch(err) { 
-            if (!silent) showMessage('❌ خطأ في التحميل: ' + err.message); 
-        }
+        } catch(err) { if (!silent) showMessage('❌ خطأ في التحميل: ' + err.message); }
     }
     
     async function forceSyncFromCloud() {
@@ -622,10 +587,8 @@
         try {
             let response = await fetch(apiUrl + '?t=' + Date.now(), { cache: 'no-store' });
             let data = await response.json();
-            
             if (data.members) members = data.members;
             if (data.loans) loans = data.loans;
-            if (data.emergencyBalance !== undefined) emergencyBalance = data.emergencyBalance;
             if (data.emergencyLog) emergencyLog = data.emergencyLog;
             if (data.zakatBalance !== undefined) zakatBalance = data.zakatBalance;
             if (data.zakatLog) zakatLog = data.zakatLog;
@@ -634,42 +597,30 @@
             if (data.loanPaymentsHistory) loanPaymentsHistory = data.loanPaymentsHistory;
             if (data.withdrawalsHistory) withdrawalsHistory = data.withdrawalsHistory;
             if (data.customStatsData) customStatsData = data.customStatsData;
-            
-            if (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) {
-                zakatBalance = customStatsData.zakatBalance;
-            }
-            
+            if (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) zakatBalance = customStatsData.zakatBalance;
             localStorage.setItem('customStatsData', JSON.stringify(customStatsData));
             saveAllData();
             refreshAll();
             showMessage('✅ تم التحميل القسري بنجاح');
             document.getElementById('cloudStatus').innerHTML = '✅ تم التحديث القسري: ' + new Date().toLocaleTimeString();
-        } catch(err) { 
-            showMessage('❌ خطأ: ' + err.message); 
-        }
+        } catch(err) { showMessage('❌ خطأ: ' + err.message); }
     }
 
     // ========== حساب الانسحاب ==========
     function calculateWithdrawalAmount(member) {
         let subscriptionAmount = member.totalPaid;
         let loanDebt = loans.filter(l => l.memberId === member.id).reduce((s,l) => s + l.remaining, 0);
-        
+        let emergencyShare = subscriptionAmount * 0.15;
         let nonRefundableSupport = emergencyLog.filter(l => l.type === '❌ دعم غير مسترد').reduce((s,l) => s + l.amount, 0);
         let memberCount = members.length;
         let memberShareNonRefundable = memberCount > 0 ? nonRefundableSupport / memberCount : 0;
-        
         let totalZakat = zakatBalance;
         let memberShareZakat = memberCount > 0 ? totalZakat / memberCount : 0;
-        
-        let withdrawal = subscriptionAmount - loanDebt - memberShareNonRefundable - memberShareZakat;
-        
+        let withdrawal = (subscriptionAmount * 0.85) - loanDebt - memberShareNonRefundable - memberShareZakat;
         return {
-            subscriptionAmount,
-            loanDebt,
-            nonRefundableSupport,
-            memberShareNonRefundable,
-            totalZakat,
-            memberShareZakat,
+            subscriptionAmount, emergencyShare, loanDebt,
+            nonRefundableSupport, memberShareNonRefundable,
+            totalZakat, memberShareZakat,
             withdrawal: Math.max(0, withdrawal)
         };
     }
@@ -679,7 +630,6 @@
         pendingLoanId = loanId;
         let loan = loans.find(l => l.id == loanId);
         if (!loan) { showMessage('❌ القرض غير موجود'); return; }
-        
         document.getElementById('earlyRepaymentInfo').innerHTML = `
             <div style="text-align:right">
                 <p><strong>👤 المقترض:</strong> ${loan.memberName}</p>
@@ -697,22 +647,15 @@
     function confirmEarlyRepayment() {
         let loan = loans.find(l => l.id == pendingLoanId);
         if (!loan) { showMessage('❌ القرض غير موجود'); closeModal(); return; }
-        
         let remainingAmount = loan.remaining;
         if (remainingAmount <= 0) { showMessage('❌ لا يوجد مبلغ متبقي للسداد'); closeModal(); return; }
-        
         loanPaymentsHistory.unshift({
             date: new Date().toISOString().split('T')[0],
-            memberId: loan.memberId,
-            memberName: loan.memberName,
-            amount: remainingAmount,
-            remainingAfter: 0,
-            loanId: loan.id,
-            type: 'السداد المبكر'
+            memberId: loan.memberId, memberName: loan.memberName,
+            amount: remainingAmount, remainingAfter: 0,
+            loanId: loan.id, type: 'السداد المبكر'
         });
-        
         loan.remaining = 0;
-        
         saveAllData();
         refreshAll();
         showMessage(`✅ تم تسجيل السداد المبكر للقرض بقيمة ${remainingAmount.toLocaleString()} ريال`);
@@ -723,55 +666,33 @@
     function showWithdrawalCalculator(memberId) {
         let member = members.find(m => m.id == memberId);
         if (!member) { showMessage('❌ العضو غير موجود'); return; }
-        
         let calc = calculateWithdrawalAmount(member);
         pendingWithdrawalMember = member;
         pendingWithdrawalCalc = calc;
-        
+        let html = `
+            <div class="withdrawal-calculation">
+                <p><strong>👤 العضو:</strong> ${member.name}</p>
+                <p>💰 إجمالي الاشتراكات: ${calc.subscriptionAmount.toLocaleString()} ريال</p>
+                <p>🆘 (-) بند الطوارئ (15%): ${calc.emergencyShare.toLocaleString()} ريال</p>
+                <p>🏦 (-) المتبقي من القروض: ${calc.loanDebt.toLocaleString()} ريال</p>
+                <p>📉 (-) نصيب الدعم غير المسترد: ${calc.memberShareNonRefundable.toLocaleString()} ريال</p>
+                <p>📿 (-) نصيب الزكاة: ${calc.memberShareZakat.toLocaleString()} ريال</p>
+                <hr>
+        `;
         if (calc.withdrawal <= 0) {
-            document.getElementById('withdrawalCalculation').innerHTML = `
-                <div class="withdrawal-calculation">
-                    <p><strong>👤 العضو:</strong> ${member.name}</p>
-                    <p>💰 إجمالي الاشتراكات: ${calc.subscriptionAmount.toLocaleString()} ريال</p>
-                    <p>🏦 (-) المتبقي من القروض: ${calc.loanDebt.toLocaleString()} ريال</p>
-                    <p>📉 (-) نصيب الدعم غير المسترد: ${calc.memberShareNonRefundable.toLocaleString()} ريال</p>
-                    <p>📿 (-) نصيب الزكاة: ${calc.memberShareZakat.toLocaleString()} ريال</p>
-                    <hr>
-                    <p style="color:#dc3545; font-weight:bold;">❌ لا يوجد حق انسحاب (القيمة صفر أو سالبة)</p>
-                </div>
-            `;
+            html += `<p style="color:#dc3545; font-weight:bold;">❌ لا يوجد حق انسحاب (القيمة صفر أو سالبة)</p></div>`;
             document.getElementById('confirmWithdrawalBtn').style.display = 'none';
         } else {
-            document.getElementById('withdrawalCalculation').innerHTML = `
-                <div class="withdrawal-calculation">
-                    <p><strong>👤 العضو:</strong> ${member.name}</p>
-                    <p>💰 إجمالي الاشتراكات: ${calc.subscriptionAmount.toLocaleString()} ريال</p>
-                    <p>🏦 (-) المتبقي من القروض: ${calc.loanDebt.toLocaleString()} ريال</p>
-                    <p>📉 (-) نصيب الدعم غير المسترد: ${calc.memberShareNonRefundable.toLocaleString()} ريال</p>
-                    <p>📿 (-) نصيب الزكاة: ${calc.memberShareZakat.toLocaleString()} ريال</p>
-                    <hr>
-                    <p style="font-size:20px; font-weight:bold; color:#2e7d32;">✅ حق الانسحاب = ${calc.withdrawal.toLocaleString()} ريال</p>
-                </div>
-            `;
+            html += `<p style="font-size:20px; font-weight:bold; color:#2e7d32;">✅ حق الانسحاب = ${calc.withdrawal.toLocaleString()} ريال</p></div>`;
             document.getElementById('confirmWithdrawalBtn').style.display = 'block';
         }
-        
+        document.getElementById('withdrawalCalculation').innerHTML = html;
         document.getElementById('withdrawalCalculatorModal').style.display = 'flex';
     }
     
     function requestWithdrawalCode() {
-        if (!pendingWithdrawalMember || !pendingWithdrawalCalc) {
-            showMessage('❌ خطأ في بيانات الانسحاب');
-            closeModal();
-            return;
-        }
-        
-        if (pendingWithdrawalCalc.withdrawal <= 0) {
-            showMessage('❌ لا يمكن تنفيذ الانسحاب (القيمة صفر أو سالبة)');
-            closeModal();
-            return;
-        }
-        
+        if (!pendingWithdrawalMember || !pendingWithdrawalCalc) { showMessage('❌ خطأ في بيانات الانسحاب'); closeModal(); return; }
+        if (pendingWithdrawalCalc.withdrawal <= 0) { showMessage('❌ لا يمكن تنفيذ الانسحاب (القيمة صفر أو سالبة)'); closeModal(); return; }
         document.getElementById('withdrawalCalculatorModal').style.display = 'none';
         document.getElementById('codeModal').style.display = 'flex';
         document.getElementById('secretCode').focus();
@@ -779,14 +700,8 @@
     }
     
     function executeWithdrawal() {
-        if (!pendingWithdrawalMember || !pendingWithdrawalCalc) {
-            showMessage('❌ خطأ في بيانات الانسحاب');
-            closeModal();
-            return;
-        }
-        
+        if (!pendingWithdrawalMember || !pendingWithdrawalCalc) { showMessage('❌ خطأ في بيانات الانسحاب'); closeModal(); return; }
         let withdrawalAmount = pendingWithdrawalCalc.withdrawal;
-        
         withdrawalsHistory.push({
             date: new Date().toISOString().split('T')[0],
             memberId: pendingWithdrawalMember.id,
@@ -797,19 +712,17 @@
             remainingDebt: pendingWithdrawalCalc.loanDebt,
             calculation: {
                 subscriptionAmount: pendingWithdrawalCalc.subscriptionAmount,
+                emergencyShare: pendingWithdrawalCalc.emergencyShare,
                 loanDebt: pendingWithdrawalCalc.loanDebt,
                 memberShareNonRefundable: pendingWithdrawalCalc.memberShareNonRefundable,
                 memberShareZakat: pendingWithdrawalCalc.memberShareZakat
             }
         });
-        
         loans = loans.filter(l => l.memberId !== pendingWithdrawalMember.id);
         members = members.filter(m => m.id !== pendingWithdrawalMember.id);
-        
         saveAllData();
         refreshAll();
         showMessage(`✅ تم تنفيذ انسحاب العضو ${pendingWithdrawalMember.name} بمبلغ ${withdrawalAmount.toLocaleString()} ريال`);
-        
         pendingWithdrawalMember = null;
         pendingWithdrawalCalc = null;
         closeModal();
@@ -817,17 +730,14 @@
     
     function showWithdrawalLog() {
         let container = document.getElementById('withdrawalLogList');
-        if (withdrawalsHistory.length === 0) {
-            container.innerHTML = '<p style="text-align:center; opacity:0.6;">لا توجد سجلات انسحاب</p>';
-        } else {
+        if (withdrawalsHistory.length === 0) { container.innerHTML = '<p style="text-align:center; opacity:0.6;">لا توجد سجلات انسحاب</p>'; }
+        else {
             container.innerHTML = withdrawalsHistory.map((log, index) => `
                 <div style="background:#f5f0e6; padding:10px; border-radius:10px; margin-bottom:8px;">
                     <div><span>📅 ${log.date}</span> | <span>👤 ${log.memberName}</span></div>
                     <div>💰 مبلغ الانسحاب: ${log.amount.toLocaleString()} ريال</div>
                     <div>📊 المتبقي من القروض: ${log.remainingDebt ? log.remainingDebt.toLocaleString() : '0'} ريال</div>
-                    <div style="margin-top:8px;">
-                        <button class="btn-small btn-success" onclick="restoreWithdrawnMember(${index})">🔄 إعادة العضو</button>
-                    </div>
+                    <div style="margin-top:8px;"><button class="btn-small btn-success" onclick="restoreWithdrawnMember(${index})">🔄 إعادة العضو</button></div>
                 </div>
             `).join('');
         }
@@ -837,17 +747,11 @@
     function restoreWithdrawnMember(index) {
         let log = withdrawalsHistory[index];
         if (!log) { showMessage('❌ السجل غير موجود'); return; }
-        
         let existingMember = members.find(m => m.id == log.memberId);
-        if (existingMember) {
-            showMessage(`❌ العضو ${log.memberName} موجود بالفعل في القائمة`);
-            return;
-        }
-        
+        if (existingMember) { showMessage(`❌ العضو ${log.memberName} موجود بالفعل في القائمة`); return; }
         if (confirm(`⚠️ هل أنت متأكد من إعادة العضو "${log.memberName}"؟`)) {
             let newMember = {
-                id: log.memberId,
-                name: log.memberName,
+                id: log.memberId, name: log.memberName,
                 phone: log.memberPhone || 'رقم غير متوفر',
                 joinDate: log.joinDate || new Date().toISOString().split('T')[0],
                 totalPaid: log.calculation?.subscriptionAmount || 0,
@@ -864,14 +768,12 @@
 
     // ========== دوال الإحصائيات ==========
     function calculateStats() {
-        let originalTotalPaid = members.reduce((s,m) => s + m.totalPaid, 0);
-        let originalTotalRemain = loans.reduce((s,l) => s + l.remaining, 0);
-        let originalAvailable = originalTotalPaid - originalTotalRemain - emergencyBalance - zakatBalance;
+        let emg = calculateEmergencyFund();
         return {
-            totalBalance: customStatsData.totalBalance !== null ? customStatsData.totalBalance : originalTotalPaid,
-            totalLoansAmount: customStatsData.totalLoansAmount !== null ? customStatsData.totalLoansAmount : originalTotalRemain,
-            availableAmount: customStatsData.availableAmount !== null ? customStatsData.availableAmount : originalAvailable,
-            emergencyBalance: customStatsData.emergencyBalance !== null ? customStatsData.emergencyBalance : emergencyBalance,
+            totalBalance: customStatsData.totalBalance !== null ? customStatsData.totalBalance : emg.totalSubscriptions,
+            totalLoansAmount: customStatsData.totalLoansAmount !== null ? customStatsData.totalLoansAmount : emg.totalLoansRemaining,
+            availableAmount: emg.availableForLending,
+            emergencyBalance: emg.remaining,
             zakatBalance: (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) ? customStatsData.zakatBalance : zakatBalance,
             memberCount: customStatsData.memberCount !== null ? customStatsData.memberCount : members.length
         };
@@ -879,14 +781,59 @@
     
     function updateStatsDisplay() {
         let stats = calculateStats();
+        let emg = calculateEmergencyFund();
         document.getElementById('totalBalance').innerHTML = stats.totalBalance.toLocaleString();
         document.getElementById('totalLoansAmount').innerHTML = stats.totalLoansAmount.toLocaleString();
-        document.getElementById('availableAmount').innerHTML = stats.availableAmount.toLocaleString();
-        document.getElementById('statsEmergency').innerHTML = stats.emergencyBalance.toLocaleString();
+        document.getElementById('availableAmount').innerHTML = emg.availableForLending.toLocaleString();
+        document.getElementById('statsEmergency').innerHTML = emg.remaining.toLocaleString();
         document.getElementById('statsZakat').innerHTML = stats.zakatBalance.toLocaleString();
         document.getElementById('memberCountStat').innerHTML = stats.memberCount;
-        document.getElementById('emergencyBalance').innerHTML = stats.emergencyBalance.toLocaleString();
+        document.getElementById('emergencyBalance').innerHTML = emg.remaining.toLocaleString();
         document.getElementById('zakatBalance').innerHTML = stats.zakatBalance.toLocaleString();
+        
+        // تفصيل بند الطوارئ في البطاقة الرئيسية
+        let emergencyCard = document.querySelector('.emergency-card');
+        if (emergencyCard) {
+            let detail = emergencyCard.querySelector('.emergency-detail');
+            if (!detail) {
+                detail = document.createElement('div');
+                detail.className = 'emergency-detail';
+                emergencyCard.appendChild(detail);
+            }
+            detail.innerHTML = `
+                💰 إجمالي 15%: ${emg.emergencyAllocation.toLocaleString()} ريال<br>
+                📤 المصروف: ${emg.spent.toLocaleString()} ريال<br>
+                ✅ المتبقي: ${emg.remaining.toLocaleString()} ريال
+            `;
+        }
+        
+        // تفصيل بند الطوارئ والمتاح للإقراض في صفحة الإحصائيات
+        let breakdown = document.getElementById('emergencyBreakdown');
+        if (breakdown) {
+            breakdown.innerHTML = `
+                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
+                    <span>💰 إجمالي الاشتراكات:</span><strong>${emg.totalSubscriptions.toLocaleString()} ريال</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
+                    <span>🆘 مخصص الطوارئ (15%):</span><strong>${emg.emergencyAllocation.toLocaleString()} ريال</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
+                    <span>📤 المصروف من الطوارئ:</span><strong style="color:#dc3545;">${emg.spent.toLocaleString()} ريال</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
+                    <span>✅ المتبقي من الطوارئ:</span><strong style="color:#2e7d32;">${emg.remaining.toLocaleString()} ريال</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
+                    <span>🏦 الأساس للإقراض (85%):</span><strong>${emg.baseForLending.toLocaleString()} ريال</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
+                    <span>📉 (-) المبالغ المقترضة حالياً:</span><strong style="color:#dc3545;">${emg.totalLoansRemaining.toLocaleString()} ريال</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:5px 0;">
+                    <span>💵 المتاح للإقراض فعلياً:</span><strong style="color:#2e7d32;">${emg.availableForLending.toLocaleString()} ريال</strong>
+                </div>
+            `;
+        }
     }
     
     function saveCustomStats() { localStorage.setItem('customStatsData', JSON.stringify(customStatsData)); }
@@ -896,8 +843,6 @@
         let stats = calculateStats();
         document.getElementById('editTotalBalance').value = stats.totalBalance;
         document.getElementById('editTotalLoansAmount').value = stats.totalLoansAmount;
-        document.getElementById('editAvailableAmount').value = stats.availableAmount;
-        document.getElementById('editEmergencyBalance').value = stats.emergencyBalance;
         document.getElementById('editZakatBalance').value = stats.zakatBalance;
         document.getElementById('editMemberCount').value = stats.memberCount;
         document.getElementById('editStatsModal').style.display = 'flex';
@@ -906,11 +851,8 @@
     function saveStatsEdit() {
         customStatsData.totalBalance = parseFloat(document.getElementById('editTotalBalance').value) || 0;
         customStatsData.totalLoansAmount = parseFloat(document.getElementById('editTotalLoansAmount').value) || 0;
-        customStatsData.availableAmount = parseFloat(document.getElementById('editAvailableAmount').value) || 0;
-        customStatsData.emergencyBalance = parseFloat(document.getElementById('editEmergencyBalance').value) || 0;
         customStatsData.zakatBalance = parseFloat(document.getElementById('editZakatBalance').value) || 0;
         customStatsData.memberCount = parseFloat(document.getElementById('editMemberCount').value) || 0;
-        emergencyBalance = customStatsData.emergencyBalance;
         zakatBalance = customStatsData.zakatBalance;
         saveCustomStats();
         saveAllData();
@@ -955,11 +897,8 @@
                 count++;
             }
         });
-        if (count > 0) {
-            saveAllData();
-            refreshAll();
-            showMessage(`✅ تم تسجيل اشتراك ${amount} ريال لـ ${count} عضو/أعضاء`);
-        } else { showMessage('❌ لم يتم اختيار أي عضو'); }
+        if (count > 0) { saveAllData(); refreshAll(); showMessage(`✅ تم تسجيل اشتراك ${amount} ريال لـ ${count} عضو/أعضاء`); }
+        else { showMessage('❌ لم يتم اختيار أي عضو'); }
         closeModal();
     }
     
@@ -1024,11 +963,8 @@
                 count++;
             }
         });
-        if (count > 0) {
-            saveAllData();
-            refreshAll();
-            showMessage(`✅ تم سداد أقساط لـ ${count} مقترض`);
-        } else { showMessage('❌ لم يتم اختيار أي مقترض'); }
+        if (count > 0) { saveAllData(); refreshAll(); showMessage(`✅ تم سداد أقساط لـ ${count} مقترض`); }
+        else { showMessage('❌ لم يتم اختيار أي مقترض'); }
         closeModal();
     }
     
@@ -1066,7 +1002,6 @@
         if (pageId === 'subscriptionsPage') {
             fillSubSelects();
             fillLoanPaymentSelect();
-            // عرض السجلات فقط إذا كانت مرئية
             if (showSubscriptionsHistory) displaySubscriptionsHistory();
             if (showLoanPaymentsHistory) displayLoanPaymentsHistory();
         }
@@ -1098,7 +1033,7 @@
         let html = '';
         filtered.forEach(m => {
             let debt = loans.filter(l => l.memberId === m.id).reduce((s,l) => s + l.remaining, 0);
-            let withdrawal = m.totalPaid - debt;
+            let withdrawal = (m.totalPaid * 0.85) - debt;
             let level = getMembershipLevel(m.joinDate);
             let badge = level === 'diamond' ? '<span class="diamond-badge">💎 عضو ماسي</span>' : (level === 'gold' ? '<span class="gold-badge">⭐ عضو ذهبي</span>' : '');
             html += `<div class="card"><div class="member-row"><div><div class="member-name-container"><div class="member-name">${m.name}</div>${badge}</div><div class="member-small">📅 ${m.joinDate} | 📞 ${m.phone}</div></div><div>💰 ${m.totalPaid.toLocaleString()} | 🏦 ${debt.toLocaleString()}<br>💵 ${withdrawal.toLocaleString()}</div></div><div class="flex-btns"><button class="btn-small btn-gold" onclick="openEditMember(${m.id})">✏️ تعديل</button><button class="btn-small btn-dark" onclick="openLoanRequest('${m.name}','${m.phone}')">📱 طلب قرض</button><button class="btn-small btn-warning" onclick="showWithdrawalCalculator(${m.id})">💰 حاسبة الانسحاب</button></div></div>`;
@@ -1210,16 +1145,12 @@
         let amount = parseFloat(document.getElementById('zakatAmount').value);
         let date = document.getElementById('zakatDate').value;
         if (!amount || amount <= 0) { showMessage('❌ أدخل مبلغ صحيح'); return; }
-        
         zakatBalance += amount;
-        
         if (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) {
             customStatsData.zakatBalance = zakatBalance;
             saveCustomStats();
         }
-        
         zakatLog.unshift({ date, amount, type: 'دفع زكاة' });
-        
         saveAllData();
         updateStatsDisplay();
         updateHomeCounts();
@@ -1235,7 +1166,7 @@
     }
     
     function showEmergencySupport() { updateAdminSelects(); document.getElementById('emergencySupportModal').style.display='flex'; }
-    function showEmergencyPay() { document.getElementById('emergencyPayModal').style.display='flex'; }
+    
     function showEmergencyLog() {
         let container = document.getElementById('emergencyLogList');
         if (emergencyLog.length === 0) { container.innerHTML = '<p style="text-align:center">لا توجد سجلات</p>'; }
@@ -1248,39 +1179,37 @@
         let amount = parseFloat(document.getElementById('supportAmount').value);
         let reason = document.getElementById('supportReason').value;
         let type = document.querySelector('input[name="supportType"]:checked').value;
-        if(!memberId||!amount) { showMessage('❌ املأ الحقول'); return; }
-        let m = members.find(m=>m.id==memberId);
-        if(amount>emergencyBalance) { showMessage('❌ المبلغ أكبر من رصيد الطوارئ'); return; }
-        emergencyBalance -= amount;
-        emergencyLog.unshift({date:new Date().toLocaleDateString('ar-SA'), memberName:m.name, amount, type:type==='refundable'?'🔄 دعم مسترد':'❌ دعم غير مسترد', reason:reason||'بدون سبب'});
+        if(!memberId || !amount || amount <= 0) { showMessage('❌ املأ الحقول بشكل صحيح'); return; }
+        let m = members.find(m => m.id == memberId);
+        let remainingEmergency = getEmergencyRemaining();
+        if (amount > remainingEmergency) {
+            showMessage(`❌ المبلغ أكبر من رصيد الطوارئ المتبقي (${remainingEmergency.toLocaleString()} ريال)`);
+            return;
+        }
+        emergencyLog.unshift({
+            date: new Date().toLocaleDateString('ar-SA'),
+            memberName: m.name,
+            amount,
+            type: type === 'refundable' ? '🔄 دعم مسترد' : '❌ دعم غير مسترد',
+            reason: reason || 'بدون سبب'
+        });
         saveAllData();
         refreshAll();
         closeModal();
-        showMessage(`✅ تم صرف ${amount.toLocaleString()} ريال للعضو ${m.name}`);
-    }
-    
-    function confirmEmergencyAdd() {
-        let amount = parseFloat(document.getElementById('emergencyAddAmount').value);
-        if(!amount) { showMessage('❌ أدخل المبلغ'); return; }
-        emergencyBalance += amount;
-        saveAllData();
-        refreshAll();
-        closeModal();
-        showMessage(`✅ تم إضافة ${amount.toLocaleString()} ريال لبند الطوارئ`);
+        showMessage(`✅ تم صرف ${amount.toLocaleString()} ريال من بند الطوارئ للعضو ${m.name}`);
     }
     
     function restoreOriginalMembers() {
         if(confirm('⚠️ هل أنت متأكد؟ سيتم إعادة الأعضاء الـ 16 الأصليين')) {
             members = JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
             loans = JSON.parse(JSON.stringify(ORIGINAL_LOANS));
-            emergencyBalance = 9988;
             emergencyLog = [];
             zakatBalance = 0;
             zakatLog = [];
             subscriptionsHistory = [];
             loanPaymentsHistory = [];
             withdrawalsHistory = [];
-            customStatsData = { totalBalance: null, totalLoansAmount: null, availableAmount: null, emergencyBalance: null, zakatBalance: null, memberCount: null };
+            customStatsData = { totalBalance: null, totalLoansAmount: null, zakatBalance: null, memberCount: null };
             saveCustomStats();
             saveAllData();
             refreshAll();
@@ -1293,7 +1222,6 @@
     function saveAllData() {
         localStorage.setItem('family_members', JSON.stringify(members));
         localStorage.setItem('family_loans', JSON.stringify(loans));
-        localStorage.setItem('family_emergency', emergencyBalance);
         localStorage.setItem('family_emergency_log', JSON.stringify(emergencyLog));
         localStorage.setItem('family_zakat_balance', zakatBalance);
         localStorage.setItem('family_zakat_log', JSON.stringify(zakatLog));
@@ -1308,7 +1236,6 @@
     function loadData() {
         let savedMembers = localStorage.getItem('family_members');
         let savedLoans = localStorage.getItem('family_loans');
-        let savedEmergency = localStorage.getItem('family_emergency');
         let savedEmergencyLog = localStorage.getItem('family_emergency_log');
         let savedZakatBalance = localStorage.getItem('family_zakat_balance');
         let savedZakatLog = localStorage.getItem('family_zakat_log');
@@ -1320,11 +1247,8 @@
         
         if(savedMembers) members = JSON.parse(savedMembers);
         else members = JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
-        
         if(savedLoans) loans = JSON.parse(savedLoans);
         else loans = JSON.parse(JSON.stringify(ORIGINAL_LOANS));
-        
-        if(savedEmergency) emergencyBalance = parseFloat(savedEmergency);
         if(savedEmergencyLog) emergencyLog = JSON.parse(savedEmergencyLog);
         if(savedZakatBalance) zakatBalance = parseFloat(savedZakatBalance);
         if(savedZakatLog) zakatLog = JSON.parse(savedZakatLog);
@@ -1333,7 +1257,6 @@
         if(savedLoanPayments) loanPaymentsHistory = JSON.parse(savedLoanPayments);
         if(savedWithdrawals) withdrawalsHistory = JSON.parse(savedWithdrawals);
         if(savedApiUrl) apiUrl = savedApiUrl;
-        
         loadCustomStats();
         saveAllData();
     }
@@ -1388,14 +1311,17 @@
         let dateStr = today.toLocaleDateString('ar-EG');
         doc.setFontSize(9);
         doc.text(`التاريخ: ${dateStr}`, 250, 15, { align: 'right' });
-        let stats = calculateStats();
+        let emg = calculateEmergencyFund();
         let summaryBody = [
-            ['الرصيد الإجمالي الحالي', stats.totalBalance.toLocaleString() + ' ريال'],
-            ['إجمالي المبالغ المقترضة', stats.totalLoansAmount.toLocaleString() + ' ريال'],
-            ['المتاح للإقراض', stats.availableAmount.toLocaleString() + ' ريال'],
-            ['بند الطوارئ', stats.emergencyBalance.toLocaleString() + ' ريال'],
-            ['بند الزكاة', stats.zakatBalance.toLocaleString() + ' ريال'],
-            ['عدد الأعضاء', stats.memberCount.toString()]
+            ['إجمالي اشتراكات الأعضاء', emg.totalSubscriptions.toLocaleString() + ' ريال'],
+            ['الأساس للإقراض (85%)', emg.baseForLending.toLocaleString() + ' ريال'],
+            ['(-) المبالغ المقترضة حالياً', emg.totalLoansRemaining.toLocaleString() + ' ريال'],
+            ['المتاح للإقراض فعلياً', emg.availableForLending.toLocaleString() + ' ريال'],
+            ['بند الطوارئ (15%)', emg.emergencyAllocation.toLocaleString() + ' ريال'],
+            ['المصروف من الطوارئ', emg.spent.toLocaleString() + ' ريال'],
+            ['رصيد الطوارئ المتبقي', emg.remaining.toLocaleString() + ' ريال'],
+            ['بند الزكاة', zakatBalance.toLocaleString() + ' ريال'],
+            ['عدد الأعضاء', members.length.toString()]
         ];
         doc.autoTable({ head: [['الملخص المالي', 'القيمة']], body: summaryBody, startY: 48, theme: 'striped', styles: { fontSize: 9, halign: 'right', cellPadding: 4 }, headStyles: { fillColor: [26, 42, 74], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' }, alternateRowStyles: { fillColor: [245, 240, 230] } });
         let memberBody = members.map(m => [m.name, m.phone, m.joinDate, m.totalPaid.toLocaleString() + ' ريال', loans.filter(l => l.memberId === m.id).reduce((s,l) => s + l.remaining, 0).toLocaleString() + ' ريال']);
