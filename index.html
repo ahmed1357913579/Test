@@ -85,6 +85,7 @@
         .radio-group label { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px; }
         .radio-group input { width: auto; margin: 0; }
         .emergency-detail { font-size: 10px; opacity: 0.75; margin-top: 6px; line-height: 1.7; }
+        .balance-detail { text-align: left; font-size: 12px; line-height: 1.7; }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -156,7 +157,7 @@
             <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
         </div>
         
-        <div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 2.4.0</div></div>
+        <div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 2.5.0</div></div>
     </div>
 
     <!-- صفحة الإعدادات -->
@@ -454,24 +455,19 @@
     let autoSyncInterval = null;
     let isAutoSyncEnabled = localStorage.getItem('autoSyncEnabled') === 'true';
 
-    // ========== حساب بند الطوارئ (الحساب يبدأ من القيمة المُعيَّنة) ==========
+    // ========== حساب بند الطوارئ ==========
     function calculateEmergencyFund() {
         let totalSubscriptions = members.reduce((s, m) => s + m.totalPaid, 0);
-        
-        // فقط السجلات بعد وقت التعيين اليدوي
         let additions = subscriptionsHistory
             .filter(h => (h.timestamp || 0) >= emergencySetAt)
             .reduce((s, h) => s + (h.amount * 0.15), 0);
-        
         let spent = emergencyLog
             .filter(l => (l.timestamp || 0) >= emergencySetAt)
             .reduce((s, l) => s + l.amount, 0);
-        
         let currentBalance = emergencyStartingValue + additions - spent;
         let baseForLending = totalSubscriptions * 0.85;
         let totalLoansRemaining = loans.reduce((s, l) => s + l.remaining, 0);
         let availableForLending = baseForLending - totalLoansRemaining;
-        
         return {
             totalSubscriptions,
             currentBalance,
@@ -634,13 +630,17 @@
         } catch(err) { showMessage('❌ خطأ: ' + err.message); }
     }
 
-    // ========== حساب الانسحاب (الاشتراكات - القروض فقط) ==========
+    // ========== حساب الانسحاب (85% من الاشتراكات − القروض) ==========
     function calculateWithdrawalAmount(member) {
         let subscriptionAmount = member.totalPaid;
+        let emergencyDeduction = subscriptionAmount * 0.15;
+        let netSubscription = subscriptionAmount * 0.85;
         let loanDebt = loans.filter(l => l.memberId === member.id).reduce((s,l) => s + l.remaining, 0);
-        let withdrawal = subscriptionAmount - loanDebt;
+        let withdrawal = netSubscription - loanDebt;
         return {
             subscriptionAmount,
+            emergencyDeduction,
+            netSubscription,
             loanDebt,
             withdrawal: Math.max(0, withdrawal)
         };
@@ -694,6 +694,8 @@
             <div class="withdrawal-calculation">
                 <p><strong>👤 العضو:</strong> ${member.name}</p>
                 <p>💰 إجمالي الاشتراكات: ${calc.subscriptionAmount.toLocaleString()} ريال</p>
+                <p>🆘 (-) بند الطوارئ (15%): ${calc.emergencyDeduction.toLocaleString()} ريال</p>
+                <p>✅ صافي الاشتراك (85%): ${calc.netSubscription.toLocaleString()} ريال</p>
                 <p>🏦 (-) المتبقي من القروض: ${calc.loanDebt.toLocaleString()} ريال</p>
                 <hr>
         `;
@@ -701,8 +703,7 @@
             html += `<p style="color:#dc3545; font-weight:bold;">❌ لا يوجد حق انسحاب (القيمة صفر أو سالبة)</p></div>`;
             document.getElementById('confirmWithdrawalBtn').style.display = 'none';
         } else {
-            html += `<p style="font-size:20px; font-weight:bold; color:#2e7d32;">✅ حق الانسحاب = ${calc.withdrawal.toLocaleString()} ريال</p>
-                     <p style="font-size:11px; opacity:0.7; margin-top:8px;">ℹ️ لا يُسترد أي جزء من بند الطوارئ</p></div>`;
+            html += `<p style="font-size:20px; font-weight:bold; color:#2e7d32;">✅ حق الانسحاب = ${calc.withdrawal.toLocaleString()} ريال</p></div>`;
             document.getElementById('confirmWithdrawalBtn').style.display = 'block';
         }
         document.getElementById('withdrawalCalculation').innerHTML = html;
@@ -731,6 +732,8 @@
             remainingDebt: pendingWithdrawalCalc.loanDebt,
             calculation: {
                 subscriptionAmount: pendingWithdrawalCalc.subscriptionAmount,
+                emergencyDeduction: pendingWithdrawalCalc.emergencyDeduction,
+                netSubscription: pendingWithdrawalCalc.netSubscription,
                 loanDebt: pendingWithdrawalCalc.loanDebt
             }
         });
@@ -810,7 +813,6 @@
         let baseDisplay = document.getElementById('currentEmergencyBaseDisplay');
         if (baseDisplay) baseDisplay.innerText = emergencyStartingValue.toLocaleString();
         
-        // تفصيل بند الطوارئ في البطاقة الرئيسية
         let emergencyCard = document.querySelector('.emergency-card');
         if (emergencyCard) {
             let detail = emergencyCard.querySelector('.emergency-detail');
@@ -827,7 +829,6 @@
             `;
         }
         
-        // تفصيل بند الطوارئ والمتاح للإقراض في صفحة الإحصائيات
         let breakdown = document.getElementById('emergencyBreakdown');
         if (breakdown) {
             breakdown.innerHTML = `
@@ -893,11 +894,9 @@
     function saveEmergencyStartingValue() {
         let newValue = parseFloat(document.getElementById('editEmergencyBaseInput').value);
         if (isNaN(newValue) || newValue < 0) { showMessage('❌ أدخل قيمة صحيحة'); return; }
-        
         if (!confirm(`⚠️ سيتم تعيين رصيد الطوارئ إلى ${newValue.toLocaleString()} ريال.\n\nالحسابات من الآن ستنطلق من هذا الرقم فقط، والسجلات السابقة لن تؤثر عليه.\n\nهل تريد المتابعة؟`)) return;
-        
         emergencyStartingValue = newValue;
-        emergencySetAt = Date.now();  // وقت التعيين — من الآن يبدأ الاحتساب
+        emergencySetAt = Date.now();
         saveAllData();
         refreshAll();
         closeModal();
@@ -1079,10 +1078,31 @@
         let html = '';
         filtered.forEach(m => {
             let debt = loans.filter(l => l.memberId === m.id).reduce((s,l) => s + l.remaining, 0);
-            let balance = m.totalPaid - debt;
+            let emergencyDeduction = m.totalPaid * 0.15;
+            let netSubscription = m.totalPaid * 0.85;
+            let balance = netSubscription - debt;
             let level = getMembershipLevel(m.joinDate);
             let badge = level === 'diamond' ? '<span class="diamond-badge">💎 عضو ماسي</span>' : (level === 'gold' ? '<span class="gold-badge">⭐ عضو ذهبي</span>' : '');
-            html += `<div class="card"><div class="member-row"><div><div class="member-name-container"><div class="member-name">${m.name}</div>${badge}</div><div class="member-small">📅 ${m.joinDate} | 📞 ${m.phone}</div></div><div>💰 اشتراكات: ${m.totalPaid.toLocaleString()}<br>🏦 قروض: ${debt.toLocaleString()}<br>💵 <strong>الرصيد: ${balance.toLocaleString()}</strong></div></div><div class="flex-btns"><button class="btn-small btn-gold" onclick="openEditMember(${m.id})">✏️ تعديل</button><button class="btn-small btn-dark" onclick="openLoanRequest('${m.name}','${m.phone}')">📱 طلب قرض</button><button class="btn-small btn-warning" onclick="showWithdrawalCalculator(${m.id})">💰 حاسبة الانسحاب</button></div></div>`;
+            html += `<div class="card">
+                <div class="member-row">
+                    <div>
+                        <div class="member-name-container"><div class="member-name">${m.name}</div>${badge}</div>
+                        <div class="member-small">📅 ${m.joinDate} | 📞 ${m.phone}</div>
+                    </div>
+                    <div class="balance-detail">
+                        💰 اشتراكات: ${m.totalPaid.toLocaleString()}<br>
+                        <span style="opacity:0.7;">🆘 (-) طوارئ 15%: ${emergencyDeduction.toLocaleString()}</span><br>
+                        <span style="opacity:0.7;">✅ صافي الاشتراك: ${netSubscription.toLocaleString()}</span><br>
+                        🏦 (-) قروض: ${debt.toLocaleString()}<br>
+                        💵 <strong style="color:#2e7d32;">الرصيد: ${balance.toLocaleString()}</strong>
+                    </div>
+                </div>
+                <div class="flex-btns">
+                    <button class="btn-small btn-gold" onclick="openEditMember(${m.id})">✏️ تعديل</button>
+                    <button class="btn-small btn-dark" onclick="openLoanRequest('${m.name}','${m.phone}')">📱 طلب قرض</button>
+                    <button class="btn-small btn-warning" onclick="showWithdrawalCalculator(${m.id})">💰 حاسبة الانسحاب</button>
+                </div>
+            </div>`;
         });
         document.getElementById('membersList').innerHTML = html || '<p style="text-align:center">لا توجد نتائج</p>';
     }
@@ -1387,8 +1407,13 @@
             ['عدد الأعضاء', members.length.toString()]
         ];
         doc.autoTable({ head: [['الملخص المالي', 'القيمة']], body: summaryBody, startY: 48, theme: 'striped', styles: { fontSize: 9, halign: 'right', cellPadding: 4 }, headStyles: { fillColor: [26, 42, 74], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' }, alternateRowStyles: { fillColor: [245, 240, 230] } });
-        let memberBody = members.map(m => [m.name, m.phone, m.joinDate, m.totalPaid.toLocaleString() + ' ريال', loans.filter(l => l.memberId === m.id).reduce((s,l) => s + l.remaining, 0).toLocaleString() + ' ريال']);
-        doc.autoTable({ head: [['اسم العضو', 'رقم الجوال', 'تاريخ الاشتراك', 'إجمالي المدفوع', 'المتبقي من القروض']], body: memberBody, startY: doc.lastAutoTable.finalY + 8, theme: 'striped', styles: { fontSize: 8, halign: 'right', cellPadding: 3 }, headStyles: { fillColor: [26, 42, 74], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' }, alternateRowStyles: { fillColor: [245, 240, 230] } });
+        let memberBody = members.map(m => {
+            let debt = loans.filter(l => l.memberId === m.id).reduce((s,l) => s + l.remaining, 0);
+            let netSub = m.totalPaid * 0.85;
+            let balance = netSub - debt;
+            return [m.name, m.phone, m.joinDate, m.totalPaid.toLocaleString() + ' ريال', netSub.toLocaleString() + ' ريال', debt.toLocaleString() + ' ريال', balance.toLocaleString() + ' ريال'];
+        });
+        doc.autoTable({ head: [['اسم العضو', 'رقم الجوال', 'تاريخ الاشتراك', 'إجمالي المدفوع', 'صافي (85%)', 'المتبقي من القروض', 'الرصيد']], body: memberBody, startY: doc.lastAutoTable.finalY + 8, theme: 'striped', styles: { fontSize: 7, halign: 'right', cellPadding: 2 }, headStyles: { fillColor: [26, 42, 74], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' }, alternateRowStyles: { fillColor: [245, 240, 230] } });
         let pageCount = doc.internal.getNumberOfPages();
         for (let i = 1; i <= pageCount; i++) { doc.setPage(i); doc.setFontSize(7); doc.setTextColor(100, 100, 100); doc.text(`صفحة ${i} من ${pageCount} - صندوق عائلة الرشيدان`, 148, 287, { align: 'center' }); }
         doc.save(`تقرير_الرشيدان_${dateStr}.pdf`);
@@ -1396,7 +1421,20 @@
     }
     
     function exportToExcel() {
-        let ws = XLSX.utils.json_to_sheet(members.map(m => ({ 'اسم العضو': m.name, 'الجوال': m.phone, 'تاريخ الاشتراك': m.joinDate, 'إجمالي المدفوع': m.totalPaid, 'المتبقي من القروض': loans.filter(l=>l.memberId===m.id).reduce((s,l)=>s+l.remaining,0) })));
+        let ws = XLSX.utils.json_to_sheet(members.map(m => {
+            let debt = loans.filter(l => l.memberId === m.id).reduce((s,l) => s + l.remaining, 0);
+            let netSub = m.totalPaid * 0.85;
+            return { 
+                'اسم العضو': m.name, 
+                'الجوال': m.phone, 
+                'تاريخ الاشتراك': m.joinDate, 
+                'إجمالي المدفوع': m.totalPaid, 
+                'خصم الطوارئ (15%)': m.totalPaid * 0.15,
+                'صافي الاشتراك (85%)': netSub,
+                'المتبقي من القروض': debt,
+                'الرصيد': netSub - debt
+            };
+        }));
         let wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'الأعضاء');
         XLSX.writeFile(wb, `تقرير_الرشيدان_${new Date().toLocaleDateString()}.xlsx`);
