@@ -119,7 +119,7 @@
         <div class="card emergency-card" style="margin: 0 15px 10px 15px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div>
-                    <div style="font-size: 14px; opacity:0.8;">🆘 بند الطوارئ (15% من الاشتراكات)</div>
+                    <div style="font-size: 14px; opacity:0.8;">🆘 بند الطوارئ</div>
                     <div style="font-size: 24px; font-weight: bold; color: #1a2a4a;" id="emergencyBalance">0</div>
                     <div style="font-size: 10px; opacity:0.6;">ريال متبقي</div>
                 </div>
@@ -156,7 +156,7 @@
             <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
         </div>
         
-        <div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 2.2.0</div></div>
+        <div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 2.3.0</div></div>
     </div>
 
     <!-- صفحة الإعدادات -->
@@ -268,7 +268,7 @@
             <div class="stat-card"><div class="stat-label">إجمالي اشتراكات الأعضاء</div><div class="stat-value" id="totalBalance">0</div><div class="stat-label">ريال</div></div>
             <div class="stat-card"><div class="stat-label">إجمالي المبالغ المقترضة</div><div class="stat-value" id="totalLoansAmount">0</div><div class="stat-label">ريال</div></div>
             <div class="stat-card"><div class="stat-label">المتاح للإقراض (85% − القروض)</div><div class="stat-value" id="availableAmount">0</div><div class="stat-label">ريال</div></div>
-            <div class="stat-card"><div class="stat-label">بند الطوارئ المتبقي (15%)</div><div class="stat-value" id="statsEmergency">0</div><div class="stat-label">ريال</div></div>
+            <div class="stat-card"><div class="stat-label">بند الطوارئ المتبقي</div><div class="stat-value" id="statsEmergency">0</div><div class="stat-label">ريال</div></div>
             <div class="stat-card"><div class="stat-label">بند الزكاة</div><div class="stat-value" id="statsZakat">0</div><div class="stat-label">ريال</div></div>
             <div class="stat-card"><div class="stat-label">عدد الأعضاء</div><div class="stat-value" id="memberCountStat">0</div><div class="stat-label">عضو</div></div>
         </div>
@@ -288,6 +288,7 @@
         <div class="card"><h3>➕ إضافة عضو</h3><input type="text" id="newMemberName" placeholder="الاسم الكامل"><input type="tel" id="newMemberPhone" placeholder="رقم الجوال"><button class="btn btn-gold" onclick="addMember()">إضافة عضو</button></div>
         <div class="card"><h3>🏦 إضافة قرض</h3><select id="loanMember"></select><input type="number" id="loanAmount" placeholder="مبلغ القرض"><input type="number" id="loanInstallment" placeholder="القسط الشهري"><input type="date" id="loanDate"><button class="btn btn-gold" onclick="addLoan()">إضافة قرض</button></div>
         <div class="card"><h3>📞 أرقام المسؤولين</h3><input type="tel" id="phone1" placeholder="رقم المسؤول 1"><input type="tel" id="phone2" placeholder="رقم المسؤول 2"><input type="tel" id="phone3" placeholder="رقم المسؤول 3"><button class="btn btn-gold" onclick="savePhones()">حفظ</button></div>
+        <div class="card"><h3>🆘 تعديل الأساس الثابت لبند الطوارئ</h3><button class="btn btn-warning" onclick="openEmergencyBaseEdit()">✏️ تعديل الأساس (الحالي: <span id="currentEmergencyBaseDisplay">32410</span>)</button></div>
         <div class="card"><h3>👥 إعادة الأعضاء الأصليين</h3><button class="btn btn-warning" onclick="restoreOriginalMembers()">🔄 إعادة الـ 16 عضو الأصليين</button></div>
         <div class="card"><h3>🗑️ إعادة تعيين</h3><button class="btn btn-red" onclick="resetAll()">مسح جميع البيانات</button></div>
     </div>
@@ -313,6 +314,7 @@
 <div id="editMemberModal" class="modal"><div class="modal-content"><h3>✏️ تعديل العضو</h3><input type="hidden" id="editMemberId"><input type="text" id="editMemberName"><input type="tel" id="editMemberPhone"><input type="number" id="editMemberMonthlySub"><input type="number" id="editMemberTotalPaid"><button class="btn btn-gold" onclick="saveMemberEdit()">حفظ</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
 <div id="loanModal" class="modal"><div class="modal-content"><h3>📱 طلب قرض</h3><div id="whatsappLinks"></div><button class="btn btn-dark" onclick="closeModal()">إغلاق</button></div></div>
 <div id="editStatsModal" class="modal"><div class="modal-content"><h3>✏️ تعديل الإحصائيات</h3><input type="number" id="editTotalBalance" placeholder="إجمالي الاشتراكات"><input type="number" id="editTotalLoansAmount" placeholder="إجمالي القروض"><input type="number" id="editZakatBalance" placeholder="بند الزكاة"><input type="number" id="editMemberCount" placeholder="عدد الأعضاء"><button class="btn btn-gold" onclick="saveStatsEdit()">حفظ</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
+<div id="editEmergencyBaseModal" class="modal"><div class="modal-content"><h3>🆘 تعديل الأساس الثابت لبند الطوارئ</h3><p style="font-size:12px; opacity:0.7; margin-bottom:10px;">هذه القيمة هي نقطة البداية، وستُضاف إليها 15% من الاشتراكات الجديدة تلقائياً</p><input type="number" id="editEmergencyBaseInput" placeholder="الرصيد الأساسي"><div class="flex-btns"><button class="btn btn-success" onclick="saveEmergencyBase()">✅ حفظ</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
 
 <!-- نافذة اختيار الأعضاء للاشتراكات -->
 <div id="multiSubModal" class="modal">
@@ -417,6 +419,7 @@
     let pendingCloudAction = null;
     let members = [];
     let loans = [];
+    let emergencyBase = parseFloat(localStorage.getItem('family_emergency_base')) || 32410;
     let emergencyLog = [];
     let zakatBalance = 0;
     let zakatLog = [];
@@ -440,18 +443,22 @@
     let autoSyncInterval = null;
     let isAutoSyncEnabled = localStorage.getItem('autoSyncEnabled') === 'true';
 
-    // ========== حساب بند الطوارئ (15%) والمتاح للإقراض (85% - القروض) ==========
+    // ========== حساب بند الطوارئ (الأساس + 15% من الاشتراكات الجديدة - المصروف) ==========
     function calculateEmergencyFund() {
         let totalSubscriptions = members.reduce((s, m) => s + m.totalPaid, 0);
-        let emergencyAllocation = totalSubscriptions * 0.15;      // 15% للطوارئ
         let spent = emergencyLog.reduce((s, l) => s + l.amount, 0);
+        // إضافات: 15% من كل اشتراك جديد مسجّل بعد التأسيس
+        let additions = subscriptionsHistory.reduce((s, h) => s + (h.amount * 0.15), 0);
+        let emergencyAllocation = emergencyBase + additions;
         let remaining = emergencyAllocation - spent;
-        let baseForLending = totalSubscriptions * 0.85;           // 85% الأساس
+        let baseForLending = totalSubscriptions * 0.85;
         let totalLoansRemaining = loans.reduce((s, l) => s + l.remaining, 0);
-        let availableForLending = baseForLending - totalLoansRemaining; // المتبقي فعلياً
+        let availableForLending = baseForLending - totalLoansRemaining;
         return {
             totalSubscriptions,
             emergencyAllocation,
+            emergencyBase,
+            additions,
             baseForLending,
             totalLoansRemaining,
             availableForLending: Math.max(0, availableForLending),
@@ -461,7 +468,6 @@
     }
 
     function getEmergencyRemaining() { return calculateEmergencyFund().remaining; }
-    function getAvailableForLending() { return calculateEmergencyFund().availableForLending; }
 
     // ========== دوال إظهار/إخفاء السجلات ==========
     function toggleSubscriptionsHistory() {
@@ -545,7 +551,7 @@
         if (!apiUrl) { showMessage('❌ الرجاء إدخال رابط التطبيق أولاً'); return; }
         showMessage('⏳ جاري رفع البيانات إلى السحابة...');
         let data = { 
-            members, loans, emergencyLog, 
+            members, loans, emergencyBase, emergencyLog, 
             zakatBalance, zakatLog, adminPhones, subscriptionsHistory, 
             loanPaymentsHistory, withdrawalsHistory, customStatsData
         };
@@ -564,6 +570,7 @@
             let data = await response.json();
             if (data.members) members = data.members;
             if (data.loans) loans = data.loans;
+            if (data.emergencyBase !== undefined) emergencyBase = data.emergencyBase;
             if (data.emergencyLog) emergencyLog = data.emergencyLog;
             if (data.zakatBalance !== undefined) zakatBalance = data.zakatBalance;
             if (data.zakatLog) zakatLog = data.zakatLog;
@@ -589,6 +596,7 @@
             let data = await response.json();
             if (data.members) members = data.members;
             if (data.loans) loans = data.loans;
+            if (data.emergencyBase !== undefined) emergencyBase = data.emergencyBase;
             if (data.emergencyLog) emergencyLog = data.emergencyLog;
             if (data.zakatBalance !== undefined) zakatBalance = data.zakatBalance;
             if (data.zakatLog) zakatLog = data.zakatLog;
@@ -606,21 +614,14 @@
         } catch(err) { showMessage('❌ خطأ: ' + err.message); }
     }
 
-    // ========== حساب الانسحاب ==========
+    // ========== حساب الانسحاب (الاشتراكات - القروض فقط) ==========
     function calculateWithdrawalAmount(member) {
         let subscriptionAmount = member.totalPaid;
         let loanDebt = loans.filter(l => l.memberId === member.id).reduce((s,l) => s + l.remaining, 0);
-        let emergencyShare = subscriptionAmount * 0.15;
-        let nonRefundableSupport = emergencyLog.filter(l => l.type === '❌ دعم غير مسترد').reduce((s,l) => s + l.amount, 0);
-        let memberCount = members.length;
-        let memberShareNonRefundable = memberCount > 0 ? nonRefundableSupport / memberCount : 0;
-        let totalZakat = zakatBalance;
-        let memberShareZakat = memberCount > 0 ? totalZakat / memberCount : 0;
-        let withdrawal = (subscriptionAmount * 0.85) - loanDebt - memberShareNonRefundable - memberShareZakat;
+        let withdrawal = subscriptionAmount - loanDebt;
         return {
-            subscriptionAmount, emergencyShare, loanDebt,
-            nonRefundableSupport, memberShareNonRefundable,
-            totalZakat, memberShareZakat,
+            subscriptionAmount,
+            loanDebt,
             withdrawal: Math.max(0, withdrawal)
         };
     }
@@ -673,17 +674,15 @@
             <div class="withdrawal-calculation">
                 <p><strong>👤 العضو:</strong> ${member.name}</p>
                 <p>💰 إجمالي الاشتراكات: ${calc.subscriptionAmount.toLocaleString()} ريال</p>
-                <p>🆘 (-) بند الطوارئ (15%): ${calc.emergencyShare.toLocaleString()} ريال</p>
                 <p>🏦 (-) المتبقي من القروض: ${calc.loanDebt.toLocaleString()} ريال</p>
-                <p>📉 (-) نصيب الدعم غير المسترد: ${calc.memberShareNonRefundable.toLocaleString()} ريال</p>
-                <p>📿 (-) نصيب الزكاة: ${calc.memberShareZakat.toLocaleString()} ريال</p>
                 <hr>
         `;
         if (calc.withdrawal <= 0) {
             html += `<p style="color:#dc3545; font-weight:bold;">❌ لا يوجد حق انسحاب (القيمة صفر أو سالبة)</p></div>`;
             document.getElementById('confirmWithdrawalBtn').style.display = 'none';
         } else {
-            html += `<p style="font-size:20px; font-weight:bold; color:#2e7d32;">✅ حق الانسحاب = ${calc.withdrawal.toLocaleString()} ريال</p></div>`;
+            html += `<p style="font-size:20px; font-weight:bold; color:#2e7d32;">✅ حق الانسحاب = ${calc.withdrawal.toLocaleString()} ريال</p>
+                     <p style="font-size:11px; opacity:0.7; margin-top:8px;">ℹ️ لا يُسترد أي جزء من بند الطوارئ</p></div>`;
             document.getElementById('confirmWithdrawalBtn').style.display = 'block';
         }
         document.getElementById('withdrawalCalculation').innerHTML = html;
@@ -712,10 +711,7 @@
             remainingDebt: pendingWithdrawalCalc.loanDebt,
             calculation: {
                 subscriptionAmount: pendingWithdrawalCalc.subscriptionAmount,
-                emergencyShare: pendingWithdrawalCalc.emergencyShare,
-                loanDebt: pendingWithdrawalCalc.loanDebt,
-                memberShareNonRefundable: pendingWithdrawalCalc.memberShareNonRefundable,
-                memberShareZakat: pendingWithdrawalCalc.memberShareZakat
+                loanDebt: pendingWithdrawalCalc.loanDebt
             }
         });
         loans = loans.filter(l => l.memberId !== pendingWithdrawalMember.id);
@@ -791,6 +787,10 @@
         document.getElementById('emergencyBalance').innerHTML = emg.remaining.toLocaleString();
         document.getElementById('zakatBalance').innerHTML = stats.zakatBalance.toLocaleString();
         
+        // تحديث عرض الأساس الثابت في صفحة الإدارة
+        let baseDisplay = document.getElementById('currentEmergencyBaseDisplay');
+        if (baseDisplay) baseDisplay.innerText = emergencyBase.toLocaleString();
+        
         // تفصيل بند الطوارئ في البطاقة الرئيسية
         let emergencyCard = document.querySelector('.emergency-card');
         if (emergencyCard) {
@@ -801,7 +801,9 @@
                 emergencyCard.appendChild(detail);
             }
             detail.innerHTML = `
-                💰 إجمالي 15%: ${emg.emergencyAllocation.toLocaleString()} ريال<br>
+                💰 الأساس الثابت: ${emg.emergencyBase.toLocaleString()} ريال<br>
+                ➕ إضافات (15% من الاشتراكات الجديدة): ${emg.additions.toLocaleString()} ريال<br>
+                📊 الإجمالي: ${emg.emergencyAllocation.toLocaleString()} ريال<br>
                 📤 المصروف: ${emg.spent.toLocaleString()} ريال<br>
                 ✅ المتبقي: ${emg.remaining.toLocaleString()} ريال
             `;
@@ -812,10 +814,13 @@
         if (breakdown) {
             breakdown.innerHTML = `
                 <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                    <span>💰 إجمالي الاشتراكات:</span><strong>${emg.totalSubscriptions.toLocaleString()} ريال</strong>
+                    <span>🆘 الأساس الثابت للطوارئ:</span><strong>${emg.emergencyBase.toLocaleString()} ريال</strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                    <span>🆘 مخصص الطوارئ (15%):</span><strong>${emg.emergencyAllocation.toLocaleString()} ريال</strong>
+                    <span>➕ إضافات (15% من الاشتراكات الجديدة):</span><strong style="color:#2e7d32;">${emg.additions.toLocaleString()} ريال</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
+                    <span>📊 إجمالي الطوارئ:</span><strong>${emg.emergencyAllocation.toLocaleString()} ريال</strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
                     <span>📤 المصروف من الطوارئ:</span><strong style="color:#dc3545;">${emg.spent.toLocaleString()} ريال</strong>
@@ -860,6 +865,22 @@
         closeModal();
         showMessage('✅ تم حفظ تعديلات الإحصائيات بشكل دائم');
     }
+    
+    // ========== تعديل الأساس الثابت لبند الطوارئ ==========
+    function openEmergencyBaseEdit() {
+        document.getElementById('editEmergencyBaseInput').value = emergencyBase;
+        document.getElementById('editEmergencyBaseModal').style.display = 'flex';
+    }
+    
+    function saveEmergencyBase() {
+        let newBase = parseFloat(document.getElementById('editEmergencyBaseInput').value);
+        if (isNaN(newBase) || newBase < 0) { showMessage('❌ أدخل قيمة صحيحة'); return; }
+        emergencyBase = newBase;
+        saveAllData();
+        refreshAll();
+        closeModal();
+        showMessage(`✅ تم تحديث الأساس الثابت لبند الطوارئ إلى ${newBase.toLocaleString()} ريال`);
+    }
 
     // ========== دوال الاشتراكات ==========
     function recordMemberSubscription() {
@@ -872,7 +893,7 @@
         subscriptionsHistory.unshift({date, memberId, memberName:m.name, amount});
         saveAllData();
         refreshAll();
-        showMessage(`✅ تم تسجيل اشتراك ${amount} ريال للعضو ${m.name}`);
+        showMessage(`✅ تم تسجيل اشتراك ${amount} ريال للعضو ${m.name} (أضاف ${(amount*0.15).toFixed(0)} ريال للطوارئ)`);
         document.getElementById('subAmount').value = '';
     }
     
@@ -897,7 +918,7 @@
                 count++;
             }
         });
-        if (count > 0) { saveAllData(); refreshAll(); showMessage(`✅ تم تسجيل اشتراك ${amount} ريال لـ ${count} عضو/أعضاء`); }
+        if (count > 0) { saveAllData(); refreshAll(); showMessage(`✅ تم تسجيل اشتراك ${amount} ريال لـ ${count} عضو/أعضاء (أضاف ${(amount*0.15*count).toFixed(0)} ريال للطوارئ)`); }
         else { showMessage('❌ لم يتم اختيار أي عضو'); }
         closeModal();
     }
@@ -907,7 +928,7 @@
         if (subscriptionsHistory.length === 0) { container.innerHTML = '<p style="text-align:center">لا توجد سجلات</p>'; return; }
         container.innerHTML = subscriptionsHistory.map((log, i) => `
             <div class="history-item">
-                <div>📅 ${log.date} | ${log.memberName}<br>💰 ${log.amount.toLocaleString()} ريال</div>
+                <div>📅 ${log.date} | ${log.memberName}<br>💰 ${log.amount.toLocaleString()} ريال (يضيف ${(log.amount*0.15).toFixed(0)} للطوارئ)</div>
                 <button onclick="undoSubscription(${i})" style="background:#dc3545;color:white;border:none;padding:5px 10px;border-radius:8px">↩️ تراجع</button>
             </div>
         `).join('');
@@ -992,7 +1013,7 @@
     }
 
     // ========== دوال العرض العامة ==========
-    function showMessage(msg) { let toast = document.createElement('div'); toast.className = 'toast'; toast.innerHTML = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 2000); }
+    function showMessage(msg) { let toast = document.createElement('div'); toast.className = 'toast'; toast.innerHTML = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
     
     function showPage(pageId) {
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -1033,10 +1054,10 @@
         let html = '';
         filtered.forEach(m => {
             let debt = loans.filter(l => l.memberId === m.id).reduce((s,l) => s + l.remaining, 0);
-            let withdrawal = (m.totalPaid * 0.85) - debt;
+            let balance = m.totalPaid - debt;  // رصيد العضو = الاشتراكات - القروض
             let level = getMembershipLevel(m.joinDate);
             let badge = level === 'diamond' ? '<span class="diamond-badge">💎 عضو ماسي</span>' : (level === 'gold' ? '<span class="gold-badge">⭐ عضو ذهبي</span>' : '');
-            html += `<div class="card"><div class="member-row"><div><div class="member-name-container"><div class="member-name">${m.name}</div>${badge}</div><div class="member-small">📅 ${m.joinDate} | 📞 ${m.phone}</div></div><div>💰 ${m.totalPaid.toLocaleString()} | 🏦 ${debt.toLocaleString()}<br>💵 ${withdrawal.toLocaleString()}</div></div><div class="flex-btns"><button class="btn-small btn-gold" onclick="openEditMember(${m.id})">✏️ تعديل</button><button class="btn-small btn-dark" onclick="openLoanRequest('${m.name}','${m.phone}')">📱 طلب قرض</button><button class="btn-small btn-warning" onclick="showWithdrawalCalculator(${m.id})">💰 حاسبة الانسحاب</button></div></div>`;
+            html += `<div class="card"><div class="member-row"><div><div class="member-name-container"><div class="member-name">${m.name}</div>${badge}</div><div class="member-small">📅 ${m.joinDate} | 📞 ${m.phone}</div></div><div>💰 اشتراكات: ${m.totalPaid.toLocaleString()}<br>🏦 قروض: ${debt.toLocaleString()}<br>💵 <strong>الرصيد: ${balance.toLocaleString()}</strong></div></div><div class="flex-btns"><button class="btn-small btn-gold" onclick="openEditMember(${m.id})">✏️ تعديل</button><button class="btn-small btn-dark" onclick="openLoanRequest('${m.name}','${m.phone}')">📱 طلب قرض</button><button class="btn-small btn-warning" onclick="showWithdrawalCalculator(${m.id})">💰 حاسبة الانسحاب</button></div></div>`;
         });
         document.getElementById('membersList').innerHTML = html || '<p style="text-align:center">لا توجد نتائج</p>';
     }
@@ -1062,6 +1083,8 @@
         document.getElementById('phone1').value = adminPhones.phone1;
         document.getElementById('phone2').value = adminPhones.phone2;
         document.getElementById('phone3').value = adminPhones.phone3;
+        let baseDisplay = document.getElementById('currentEmergencyBaseDisplay');
+        if (baseDisplay) baseDisplay.innerText = emergencyBase.toLocaleString();
     }
     
     function fillSubSelects() { updateAdminSelects(); }
@@ -1203,6 +1226,7 @@
         if(confirm('⚠️ هل أنت متأكد؟ سيتم إعادة الأعضاء الـ 16 الأصليين')) {
             members = JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
             loans = JSON.parse(JSON.stringify(ORIGINAL_LOANS));
+            emergencyBase = 32410;
             emergencyLog = [];
             zakatBalance = 0;
             zakatLog = [];
@@ -1222,6 +1246,7 @@
     function saveAllData() {
         localStorage.setItem('family_members', JSON.stringify(members));
         localStorage.setItem('family_loans', JSON.stringify(loans));
+        localStorage.setItem('family_emergency_base', emergencyBase);
         localStorage.setItem('family_emergency_log', JSON.stringify(emergencyLog));
         localStorage.setItem('family_zakat_balance', zakatBalance);
         localStorage.setItem('family_zakat_log', JSON.stringify(zakatLog));
@@ -1236,6 +1261,7 @@
     function loadData() {
         let savedMembers = localStorage.getItem('family_members');
         let savedLoans = localStorage.getItem('family_loans');
+        let savedEmergencyBase = localStorage.getItem('family_emergency_base');
         let savedEmergencyLog = localStorage.getItem('family_emergency_log');
         let savedZakatBalance = localStorage.getItem('family_zakat_balance');
         let savedZakatLog = localStorage.getItem('family_zakat_log');
@@ -1249,6 +1275,7 @@
         else members = JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
         if(savedLoans) loans = JSON.parse(savedLoans);
         else loans = JSON.parse(JSON.stringify(ORIGINAL_LOANS));
+        if(savedEmergencyBase) emergencyBase = parseFloat(savedEmergencyBase);
         if(savedEmergencyLog) emergencyLog = JSON.parse(savedEmergencyLog);
         if(savedZakatBalance) zakatBalance = parseFloat(savedZakatBalance);
         if(savedZakatLog) zakatLog = JSON.parse(savedZakatLog);
@@ -1317,7 +1344,9 @@
             ['الأساس للإقراض (85%)', emg.baseForLending.toLocaleString() + ' ريال'],
             ['(-) المبالغ المقترضة حالياً', emg.totalLoansRemaining.toLocaleString() + ' ريال'],
             ['المتاح للإقراض فعلياً', emg.availableForLending.toLocaleString() + ' ريال'],
-            ['بند الطوارئ (15%)', emg.emergencyAllocation.toLocaleString() + ' ريال'],
+            ['الأساس الثابت للطوارئ', emg.emergencyBase.toLocaleString() + ' ريال'],
+            ['إضافات (15% من الاشتراكات الجديدة)', emg.additions.toLocaleString() + ' ريال'],
+            ['إجمالي الطوارئ', emg.emergencyAllocation.toLocaleString() + ' ريال'],
             ['المصروف من الطوارئ', emg.spent.toLocaleString() + ' ريال'],
             ['رصيد الطوارئ المتبقي', emg.remaining.toLocaleString() + ' ريال'],
             ['بند الزكاة', zakatBalance.toLocaleString() + ' ريال'],
