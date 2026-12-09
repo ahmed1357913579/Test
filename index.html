@@ -69,8 +69,6 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-<!-- مكتبة JSONP لتجاوز حظر الآيفون -->
-<script src="https://cdn.jsdelivr.net/npm/fetch-jsonp@1.2.1/build/fetch-jsonp.min.js"></script>
 </head>
 <body>
 
@@ -125,7 +123,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.2</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.3</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -293,7 +291,8 @@ const ORIGINAL_ZAKAT_LOG = [
 ];
 
 const AVAILABLE_LENDING_ADJUSTMENT = 2000;
-const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzM3m1565mKawQkxVlofHAugodsqI4hh9nEODYBAINcYbnOJY_iPWV6Qx1TbFVQ6ScJKQ/exec';
+// تم وضع الرابط الجديد هنا ⬇️
+const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbx_E83nwgAhueriWqdKSajElDWTgU50d8Y2C3n3yaL7VMd3J16M9S7PJ2pRm6idhmX8og/exec';
 
 // ============ الحالة ============
 let SECRET_CODE = localStorage.getItem('secretCode') || '13579';
@@ -392,15 +391,18 @@ function startAutoSync(){
 }
 function stopAutoSync(){if(autoSyncInterval){clearInterval(autoSyncInterval);autoSyncInterval=null;}}
 
+// دالة المزامنة المحدثة (تقرأ كـ JavaScript بدلاً من JSON لتجاوز حظر الآيفون)
 async function syncFromCloud(silent=false){
   if(!apiUrl){if(!silent)showMessage('❌ الرابط غير موجود');return;}
   if(!silent)showMessage('⏳ جاري التحميل...');
   
   try {
-    // استخدام JSONP لتجاوز حظر CORS في الآيفون
-    const data = await fetchJsonp(apiUrl + '?t=' + Date.now(), { timeout: 15000 })
-      .then(response => response.json())
-      .catch(err => { throw new Error('Network error'); });
+    const res = await fetch(apiUrl + '?t=' + Date.now(), {cache:'no-store'});
+    const text = await res.text();
+    const jsonStart = text.indexOf('{');
+    if (jsonStart === -1) throw new Error("Invalid response");
+    const jsonString = text.substring(jsonStart);
+    const data = JSON.parse(jsonString);
 
     if(data.error) throw new Error(data.error);
 
@@ -427,7 +429,7 @@ async function syncFromCloud(silent=false){
     document.getElementById('cloudStatus').innerHTML = '✅ آخر تحديث: ' + new Date().toLocaleTimeString();
   } catch(err) {
     console.error(err);
-    if(!silent) showMessage('❌ فشل التحميل. حاول تحديث الصفحة.');
+    if(!silent) showMessage('❌ فشل التحميل. تأكد من اتصالك بالإنترنت.');
   }
 }
 
