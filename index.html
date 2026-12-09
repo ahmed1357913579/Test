@@ -292,9 +292,9 @@ const ORIGINAL_ZAKAT_LOG = [
 
 const AVAILABLE_LENDING_ADJUSTMENT = 2000;
 
-// ⬇️⬇️⬇️ الرابط الصحيح والمفروض هنا ⬇️⬇️⬇️
+// ⬇️⬇️⬇️ الرابط الصحيح 100% (تم إصلاح حرف l) ⬇️⬇️⬇️
 const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzM3m1565mKawQkxVlofHAugodsqI4hh9nEODYBAINcYbnOJY_iPWV6Qx1TbFVQ6ScJKQ/exec';
-// ⬆️⬆️⬆️ الرابط الصحيح والمفروض هنا ⬆️⬆️⬆️
+// ⬆️⬆️⬆️ الرابط الصحيح 100% ⬆️⬆️⬆️
 
 // ============ الحالة ============
 let SECRET_CODE = localStorage.getItem('secretCode') || '13579';
@@ -303,7 +303,7 @@ let members=[],loans=[],emergencyLog=[],zakatLog=[],totalLent=144700;
 let adminPhones={phone1:'966501234567',phone2:'966501234568',phone3:'966501234569'};
 let subscriptionsHistory=[],loanPaymentsHistory=[],withdrawalsHistory=[];
 let showSubscriptionsHistory=false,showLoanPaymentsHistory=false;
-let apiUrl = CLOUD_URL; // إجبار الرابط دائماً
+let apiUrl = CLOUD_URL;
 let autoSyncInterval=null;
 let isAutoSyncEnabled=localStorage.getItem('autoSyncEnabled')==='true';
 
