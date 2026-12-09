@@ -1,1501 +1,823 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>صندوق عائلة الرشيدان - نظام سحابي</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f0e6; min-height: 100vh; color: #1a2a4a; padding-bottom: 70px; }
-        .splash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #f5f0e6 0%, #e8e0d0 100%); display: flex; justify-content: center; align-items: center; z-index: 1000; flex-direction: column; transition: opacity 0.5s; }
-        .splash h1 { font-size: 60px; }
-        .splash h2 { color: #1a2a4a; }
-        .splash p { opacity: 0.7; margin-top: 10px; }
-        .app { display: none; max-width: 500px; margin: 0 auto; background: #f5f0e6; min-height: 100vh; }
-        .hero { text-align: center; padding: 30px 20px; background: linear-gradient(135deg, #e8e0d0, #f5f0e6); margin: 20px; border-radius: 30px; border: 2px solid #1a2a4a; }
-        .hero-icon { font-size: 64px; margin-bottom: 10px; }
-        .hero-title { font-size: 28px; font-weight: bold; color: #1a2a4a; }
-        .hero-sub { font-size: 12px; opacity: 0.6; margin: 5px 0; }
-        .hero-tags { display: flex; justify-content: center; gap: 15px; margin-top: 15px; }
-        .hero-tags span { background: rgba(26,42,74,0.1); padding: 5px 12px; border-radius: 20px; font-size: 12px; color: #1a2a4a; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 15px; }
-        .icon-card { background: #ffffff; border: 2px solid #1a2a4a; border-radius: 20px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; }
-        .icon-card:hover { background: #e8e0d0; transform: translateY(-3px); }
-        .icon-card .icon { font-size: 35px; margin-bottom: 8px; }
-        .icon-card .title { color: #1a2a4a; font-size: 13px; font-weight: bold; }
-        .icon-card .info { font-size: 11px; opacity: 0.6; margin-top: 5px; }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 500px; margin: 0 auto; background: #ffffff; display: flex; justify-content: space-around; padding: 10px 15px; border-top: 2px solid #1a2a4a; z-index: 100; overflow-x: auto; }
-        .nav-btn { background: none; border: none; color: #1a2a4a; opacity: 0.6; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 55px; }
-        .nav-btn span:first-child { font-size: 20px; }
-        .nav-btn.active { opacity: 1; font-weight: bold; }
-        .page { display: none; padding: 20px; }
-        .page.active { display: block; animation: fadeIn 0.3s; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .page-header { text-align: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #1a2a4a; }
-        .page-header h2 { color: #1a2a4a; font-size: 22px; }
-        .card { background: #ffffff; border: 1px solid #1a2a4a; border-radius: 15px; padding: 15px; margin-bottom: 12px; }
-        .member-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .member-name-container { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .member-name { font-size: 16px; font-weight: bold; color: #1a2a4a; }
-        .member-small { font-size: 11px; opacity: 0.6; color: #1a2a4a; }
-        .gold-badge { display: inline-flex; align-items: center; background: linear-gradient(135deg, #FFD700, #FFA500); color: #1a2a4a; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 20px; gap: 4px; }
-        .diamond-badge { display: inline-flex; align-items: center; background: linear-gradient(135deg, #00BFFF, #1E90FF); color: white; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 20px; gap: 4px; }
-        .progress-bar { background: #e0d5c0; border-radius: 10px; height: 6px; margin: 10px 0; }
-        .progress-fill { background: linear-gradient(90deg, #1a2a4a, #2a4a7a); height: 100%; border-radius: 10px; width: 0%; }
-        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-        .stat-card { background: #ffffff; border: 1px solid #1a2a4a; border-radius: 15px; padding: 15px; text-align: center; }
-        .stat-value { font-size: 24px; font-weight: bold; color: #1a2a4a; margin: 5px 0; }
-        .stat-label { font-size: 11px; opacity: 0.7; }
-        .btn { padding: 12px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer; width: 100%; margin-bottom: 10px; }
-        .btn-gold { background: linear-gradient(135deg, #1a2a4a, #2a4a7a); color: #ffffff; }
-        .btn-dark { background: rgba(26,42,74,0.1); border: 1px solid #1a2a4a; color: #1a2a4a; }
-        .btn-red { background: rgba(220,53,69,0.1); border: 1px solid #dc3545; color: #dc3545; }
-        .btn-success { background: #2e7d32; color: white; }
-        .btn-warning { background: #ff9800; color: white; border: none; }
-        .btn-small { padding: 6px 12px; font-size: 12px; width: auto; display: inline-block; margin: 0 5px; }
-        .btn-icon { background: none; border: 1px solid #1a2a4a; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 12px; }
-        .btn-eye { background: none; border: none; font-size: 20px; cursor: pointer; padding: 5px; }
-        input, select { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #1a2a4a; background: #ffffff; color: #1a2a4a; margin-bottom: 10px; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; justify-content: center; align-items: center; }
-        .modal-content { background: #ffffff; border: 2px solid #1a2a4a; border-radius: 25px; padding: 25px; width: 90%; max-width: 400px; text-align: center; max-height: 80vh; overflow-y: auto; }
-        .whatsapp-link { background: #25D366; color: white; padding: 12px; border-radius: 12px; text-decoration: none; display: block; margin-bottom: 10px; }
-        .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #1a2a4a; color: #ffffff; padding: 10px 20px; border-radius: 30px; font-size: 14px; font-weight: bold; z-index: 300; }
-        .flex-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-        .emergency-card, .zakat-card { background: #ffffff; border: 2px solid #1a2a4a; }
-        .code-input { text-align: center; font-size: 24px; letter-spacing: 8px; direction: ltr; }
-        .home-footer { text-align: center; padding: 20px; margin-top: 20px; border-top: 1px solid rgba(26,42,74,0.1); }
-        .home-footer .developer { font-size: 12px; opacity: 0.7; }
-        .home-footer .version { font-size: 10px; opacity: 0.5; margin-top: 4px; }
-        .form-group { margin-bottom: 15px; text-align: right; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
-        .sync-status { font-size: 11px; margin-top: 5px; text-align: center; }
-        .setup-box { background: #e8e0d0; border-radius: 15px; padding: 15px; margin: 10px; }
-        .member-checkbox-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid #e0d5c0; }
-        .member-checkbox-item input { width: auto; margin: 0; }
-        .member-checkbox-item label { flex: 1; margin: 0; cursor: pointer; }
-        .history-item { background: #f5f0e6; padding: 10px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .loan-payment-item { background: #f5f0e6; padding: 10px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .auto-sync-badge { position: fixed; bottom: 70px; right: 10px; background: #2e7d32; color: white; padding: 4px 8px; border-radius: 20px; font-size: 9px; z-index: 100; opacity: 0.7; }
-        .withdrawal-calculation { background: #e8e0d0; padding: 15px; border-radius: 10px; margin: 10px 0; text-align: right; }
-        .loan-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .hidden-section { display: none; }
-        .hidden-section.show { display: block; }
-        .radio-group { display: flex; gap: 15px; margin: 10px 0; justify-content: center; }
-        .radio-group label { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px; }
-        .radio-group input { width: auto; margin: 0; }
-        .emergency-detail { font-size: 10px; opacity: 0.75; margin-top: 6px; line-height: 1.7; }
-        .balance-detail { text-align: left; font-size: 12px; line-height: 1.7; }
-    </style>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>صندوق عائلة الرشيدان - سحابي</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',Tahoma,Verdana,sans-serif; background:#f5f0e6; min-height:100vh; color:#1a2a4a; padding-bottom:70px; }
+.splash{position:fixed;inset:0;background:linear-gradient(135deg,#f5f0e6,#e8e0d0);display:flex;justify-content:center;align-items:center;z-index:1000;flex-direction:column;transition:opacity .5s;}
+.splash h1{font-size:60px;} .splash h2{color:#1a2a4a;} .splash p{opacity:.7;margin-top:10px;}
+.app{display:none;max-width:500px;margin:0 auto;background:#f5f0e6;min-height:100vh;}
+.hero{text-align:center;padding:30px 20px;background:linear-gradient(135deg,#e8e0d0,#f5f0e6);margin:20px;border-radius:30px;border:2px solid #1a2a4a;}
+.hero-icon{font-size:64px;margin-bottom:10px;} .hero-title{font-size:28px;font-weight:bold;color:#1a2a4a;}
+.hero-sub{font-size:12px;opacity:.6;margin:5px 0;} .hero-tags{display:flex;justify-content:center;gap:15px;margin-top:15px;}
+.hero-tags span{background:rgba(26,42,74,.1);padding:5px 12px;border-radius:20px;font-size:12px;color:#1a2a4a;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:0 15px;}
+.icon-card{background:#fff;border:2px solid #1a2a4a;border-radius:20px;padding:20px;text-align:center;cursor:pointer;transition:.3s;}
+.icon-card:hover{background:#e8e0d0;transform:translateY(-3px);}
+.icon-card .icon{font-size:35px;margin-bottom:8px;} .icon-card .title{color:#1a2a4a;font-size:13px;font-weight:bold;} .icon-card .info{font-size:11px;opacity:.6;margin-top:5px;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;max-width:500px;margin:0 auto;background:#fff;display:flex;justify-content:space-around;padding:10px 15px;border-top:2px solid #1a2a4a;z-index:100;overflow-x:auto;}
+.nav-btn{background:none;border:none;color:#1a2a4a;opacity:.6;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:55px;}
+.nav-btn span:first-child{font-size:20px;} .nav-btn.active{opacity:1;font-weight:bold;}
+.page{display:none;padding:20px;} .page.active{display:block;animation:fadeIn .3s;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.page-header{text-align:center;margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid #1a2a4a;}
+.page-header h2{color:#1a2a4a;font-size:22px;}
+.card{background:#fff;border:1px solid #1a2a4a;border-radius:15px;padding:15px;margin-bottom:12px;}
+.member-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.member-name{font-size:16px;font-weight:bold;color:#1a2a4a;}
+.member-small{font-size:11px;opacity:.6;color:#1a2a4a;}
+.gold-badge{display:inline-flex;align-items:center;background:linear-gradient(135deg,#FFD700,#FFA500);color:#1a2a4a;font-size:10px;font-weight:bold;padding:3px 8px;border-radius:20px;gap:4px;}
+.diamond-badge{display:inline-flex;align-items:center;background:linear-gradient(135deg,#00BFFF,#1E90FF);color:#fff;font-size:10px;font-weight:bold;padding:3px 8px;border-radius:20px;gap:4px;}
+.progress-bar{background:#e0d5c0;border-radius:10px;height:6px;margin:10px 0;}
+.progress-fill{background:linear-gradient(90deg,#1a2a4a,#2a4a7a);height:100%;border-radius:10px;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.stat-card{background:#fff;border:1px solid #1a2a4a;border-radius:15px;padding:15px;text-align:center;}
+.stat-value{font-size:24px;font-weight:bold;color:#1a2a4a;margin:5px 0;} .stat-label{font-size:11px;opacity:.7;}
+.btn{padding:12px;border-radius:12px;border:none;font-weight:bold;cursor:pointer;width:100%;margin-bottom:10px;}
+.btn-gold{background:linear-gradient(135deg,#1a2a4a,#2a4a7a);color:#fff;}
+.btn-dark{background:rgba(26,42,74,.1);border:1px solid #1a2a4a;color:#1a2a4a;}
+.btn-red{background:rgba(220,53,69,.1);border:1px solid #dc3545;color:#dc3545;}
+.btn-success{background:#2e7d32;color:#fff;} .btn-warning{background:#ff9800;color:#fff;}
+.btn-small{padding:6px 12px;font-size:12px;width:auto;display:inline-block;margin:0 5px;}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a;background:#fff;color:#1a2a4a;margin-bottom:10px;}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;justify-content:center;align-items:center;}
+.modal-content{background:#fff;border:2px solid #1a2a4a;border-radius:25px;padding:25px;width:90%;max-width:400px;text-align:center;max-height:80vh;overflow-y:auto;}
+.whatsapp-link{background:#25D366;color:#fff;padding:12px;border-radius:12px;text-decoration:none;display:block;margin-bottom:10px;}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#1a2a4a;color:#fff;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:bold;z-index:300;}
+.flex-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.code-input{text-align:center;font-size:24px;letter-spacing:8px;direction:ltr;}
+.home-footer{text-align:center;padding:20px;margin-top:20px;border-top:1px solid rgba(26,42,74,.1);}
+.home-footer .developer{font-size:12px;opacity:.7;} .home-footer .version{font-size:10px;opacity:.5;margin-top:4px;}
+.form-group{margin-bottom:15px;text-align:right;} .form-group label{display:block;margin-bottom:5px;font-weight:bold;}
+.sync-status{font-size:11px;margin-top:5px;text-align:center;}
+.setup-box{background:#e8e0d0;border-radius:15px;padding:15px;margin:10px;}
+.member-checkbox-item{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #e0d5c0;}
+.member-checkbox-item input{width:auto;margin:0;} .member-checkbox-item label{flex:1;margin:0;cursor:pointer;}
+.history-item,.loan-payment-item{background:#f5f0e6;padding:10px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.auto-sync-badge{position:fixed;bottom:70px;right:10px;background:#2e7d32;color:#fff;padding:4px 8px;border-radius:20px;font-size:9px;z-index:100;opacity:.7;}
+.withdrawal-calculation{background:#e8e0d0;padding:15px;border-radius:10px;margin:10px 0;text-align:right;}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.hidden-section{display:none;} .hidden-section.show{display:block;}
+.radio-group{display:flex;gap:15px;margin:10px 0;justify-content:center;}
+.radio-group label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:13px;} .radio-group input{width:auto;margin:0;}
+.emergency-detail{font-size:10px;opacity:.75;margin-top:6px;line-height:1.7;}
+.balance-detail{text-align:left;font-size:12px;line-height:1.7;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
 
-<div class="splash" id="splash">
-    <div style="text-align:center">
-        <h1>🏦</h1>
-        <h2>صندوق الرشيدان</h2>
-        <p>ALRUSHAYDAN FAMILY FUND</p>
-    </div>
-</div>
+<div class="splash" id="splash"><div style="text-align:center"><h1>🏦</h1><h2>صندوق الرشيدان</h2><p>ALRUSHAYDAN FAMILY FUND</p></div></div>
 
 <div class="app" id="app">
-    <div class="auto-sync-badge" id="autoSyncBadge">🔄 تزامن تلقائي</div>
+<div class="auto-sync-badge" id="autoSyncBadge">🔄 تزامن تلقائي</div>
 
-    <!-- الصفحة الرئيسية -->
-    <div id="homePage" class="page active">
-        <div class="hero">
-            <div class="hero-icon">🏦</div>
-            <div class="hero-title">صندوق الرشيدان</div>
-            <div class="hero-sub">ALRUSHAYDAN FAMILY FUND</div>
-            <div class="hero-tags">
-                <span>🤝 التعاون</span>
-                <span>🎯 المساعدة</span>
-                <span>🌱 النماء</span>
-            </div>
-        </div>
-
-        <div class="card emergency-card" style="margin: 0 15px 10px 15px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <div style="font-size: 14px; opacity:0.8;">🆘 بند الطوارئ</div>
-                    <div style="font-size: 24px; font-weight: bold; color: #1a2a4a;" id="emergencyBalance">0</div>
-                    <div style="font-size: 10px; opacity:0.6;">ريال متبقي</div>
-                </div>
-            </div>
-            <div class="emergency-detail"></div>
-            <div class="flex-btns" style="margin-top: 10px;">
-                <button class="btn-small btn-gold" onclick="showEmergencySupport()">🎁 دعم</button>
-                <button class="btn-small btn-dark" onclick="showEmergencyLog()">📋 السجل</button>
-            </div>
-        </div>
-
-        <div class="card zakat-card" style="margin: 0 15px 15px 15px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <div style="font-size: 14px; opacity:0.8;">📿 بند الزكاة</div>
-                    <div style="font-size: 24px; font-weight: bold; color: #1a2a4a;" id="zakatBalance">0</div>
-                    <div style="font-size: 10px; opacity:0.6;">ريال</div>
-                </div>
-                <div>
-                    <button class="btn-small btn-gold" onclick="openZakatPayment()">💳 دفع الزكاة</button>
-                </div>
-            </div>
-            <button class="btn-small btn-dark" style="margin-top:10px;" onclick="showZakatLog()">📋 سجل الزكاة</button>
-        </div>
-
-        <div class="grid">
-            <div class="icon-card" onclick="showPage('membersPage')"><div class="icon">👥</div><div class="title">الأعضاء</div><div class="info" id="homeMemberCount">0 عضو</div></div>
-            <div class="icon-card" onclick="showPage('loansPage')"><div class="icon">🏦</div><div class="title">القروض</div><div class="info" id="homeLoanCount">0 قرض</div></div>
-            <div class="icon-card" onclick="checkSubscriptionsAccess()"><div class="icon">📅</div><div class="title">الاشتراكات</div><div class="info">محمية</div></div>
-            <div class="icon-card" onclick="showPage('statsPage')"><div class="icon">📊</div><div class="title">الإحصائيات</div><div class="info">الميزانية</div></div>
-            <div class="icon-card" onclick="showSettingsPage()"><div class="icon">⚙️</div><div class="title">الإعدادات</div><div class="info">السحابة</div></div>
-            <div class="icon-card" onclick="checkAdminAccess()"><div class="icon">🔐</div><div class="title">الإدارة</div><div class="info">محمية</div></div>
-            <div class="icon-card" onclick="exportToPDF()"><div class="icon">📄</div><div class="title">تقرير PDF</div><div class="info">تصدير</div></div>
-            <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
-        </div>
-        
-        <div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 3.0.0</div></div>
-    </div>
-
-    <!-- صفحة الإعدادات -->
-    <div id="settingsPage" class="page">
-        <div class="page-header">
-            <h2>⚙️ إعدادات السحابة</h2>
-            <p style="font-size:12px; opacity:0.7;">أدخل رابط Google Apps Script</p>
-        </div>
-        
-        <div class="setup-box">
-            <div class="form-group">
-                <label>رابط Google Apps Script:</label>
-                <input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" value="https://script.google.com/macros/s/AKfycbzTj1u3_I83cqYITxZk-YER33mO21jbnuk3OZ_Rkd8S2nOd6g87CCyCYCKtBnbL8b9veQ/exec">
-                <small>⚠️ تأكد من نشر التطبيق كـ Web App مع صلاحية Anyone</small>
-            </div>
-            <button class="btn btn-gold" onclick="saveApiUrl()">💾 حفظ الإعدادات</button>
-            <button class="btn btn-success" onclick="syncFromCloud()">📥 تحميل من السحابة</button>
-            <button class="btn btn-warning" onclick="checkCloudPassword()">💾 حفظ إلى السحابة</button>
-            <button class="btn btn-dark" onclick="forceSyncFromCloud()">🔄 تحميل قسري (تحديث كامل)</button>
-            <div id="cloudStatus" class="sync-status"></div>
-            <p style="font-size:11px; margin-top:10px; opacity:0.7;">
-                📌 التحميل التلقائي يعمل كل 15 دقيقة تلقائياً<br>
-                🔹 حفظ إلى السحابة: رفع آخر التعديلات<br>
-                🔹 تحميل من السحابة: جلب آخر البيانات
-            </p>
-        </div>
-        
-        <div class="card">
-            <h3>🔄 المزامنة التلقائية</h3>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span>🤖 تفعيل المزامنة التلقائية كل 15 دقيقة</span>
-                <label style="position: relative; display: inline-block; width: 50px; height: 24px;">
-                    <input type="checkbox" id="autoSyncToggle" onchange="toggleAutoSync()" style="opacity:0; width:0; height:0;">
-                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: 0.3s; border-radius: 24px;"></span>
-                    <span style="position: absolute; content: ''; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: 0.3s; border-radius: 50%;"></span>
-                </label>
-            </div>
-            <div id="autoSyncStatus" style="font-size:11px; margin-top:8px; text-align:center;"></div>
-        </div>
-    </div>
-
-    <!-- صفحة الأعضاء -->
-    <div id="membersPage" class="page">
-        <div class="page-header"><h2>👥 الأعضاء</h2></div>
-        <input type="text" id="searchMember" placeholder="🔍 بحث باسم العضو...">
-        <div id="membersList"></div>
-    </div>
-
-    <!-- صفحة القروض -->
-    <div id="loansPage" class="page">
-        <div class="page-header"><h2>🏦 القروض النشطة</h2></div>
-        <div id="loansList"></div>
-    </div>
-
-    <!-- صفحة الاشتراكات -->
-    <div id="subscriptionsPage" class="page">
-        <div class="page-header"><h2>📅 الاشتراكات</h2></div>
-        
-        <div class="card">
-            <h3>💰 تسجيل اشتراك للعضو</h3>
-            <select id="subMemberSelect"></select>
-            <input type="number" id="subAmount" placeholder="مبلغ الاشتراك (200)">
-            <input type="date" id="subDate">
-            <button class="btn btn-gold" onclick="recordMemberSubscription()">تسجيل اشتراك</button>
-        </div>
-        
-        <div class="card">
-            <h3>👥 تسجيل اشتراك لعدة أعضاء</h3>
-            <button class="btn btn-dark" onclick="showMultiSubscriptionsModal()">اختيار الأعضاء</button>
-        </div>
-        
-        <div class="card">
-            <div class="section-header">
-                <h3 style="margin:0;">📋 سجل الاشتراكات</h3>
-                <button class="btn-eye" onclick="toggleSubscriptionsHistory()" title="إظهار/إخفاء السجل">👁️</button>
-            </div>
-            <div id="subscriptionsHistoryContainer" class="hidden-section">
-                <div id="subscriptionsHistoryList"></div>
-            </div>
-        </div>
-        
-        <div class="card">
-            <h3>🏦 سداد أقساط القروض</h3>
-            <select id="loanPaymentMember"></select>
-            <input type="date" id="loanPaymentDate">
-            <button class="btn btn-gold" onclick="makeLoanPayment()">سداد قسط</button>
-        </div>
-        
-        <div class="card">
-            <h3>👥 سداد أقساط لعدة مقترضين</h3>
-            <button class="btn btn-dark" onclick="showMultiLoansModal()">اختيار المقترضين</button>
-        </div>
-        
-        <div class="card">
-            <div class="section-header">
-                <h3 style="margin:0;">📋 سجل سداد القروض</h3>
-                <button class="btn-eye" onclick="toggleLoanPaymentsHistory()" title="إظهار/إخفاء السجل">👁️</button>
-            </div>
-            <div id="loanPaymentsHistoryContainer" class="hidden-section">
-                <div id="loanPaymentsHistoryList"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- صفحة الإحصائيات -->
-    <div id="statsPage" class="page">
-        <div class="page-header"><h2>📊 الإحصائيات</h2></div>
-        <div class="stats-grid">
-            <div class="stat-card"><div class="stat-label">إجمالي اشتراكات الأعضاء</div><div class="stat-value" id="totalBalance">0</div><div class="stat-label">ريال</div></div>
-            <div class="stat-card"><div class="stat-label">إجمالي المبالغ المقترضة</div><div class="stat-value" id="totalLoansAmount">0</div><div class="stat-label">ريال</div></div>
-            <div class="stat-card"><div class="stat-label">المتاح للإقراض</div><div class="stat-value" id="availableAmount">0</div><div class="stat-label">ريال</div></div>
-            <div class="stat-card"><div class="stat-label">بند الطوارئ الحالي</div><div class="stat-value" id="statsEmergency">0</div><div class="stat-label">ريال</div></div>
-            <div class="stat-card"><div class="stat-label">بند الزكاة</div><div class="stat-value" id="statsZakat">0</div><div class="stat-label">ريال</div></div>
-            <div class="stat-card"><div class="stat-label">عدد الأعضاء</div><div class="stat-value" id="memberCountStat">0</div><div class="stat-label">عضو</div></div>
-        </div>
-        <div class="card" style="background:#e8e0d0;">
-            <h3 style="margin-bottom:10px;">🆘 تفصيل بند الطوارئ والمتاح للإقراض</h3>
-            <div id="emergencyBreakdown" style="font-size:13px; line-height:2;"></div>
-        </div>
-        <button class="btn btn-dark" onclick="refreshAll()">🔄 تحديث</button>
-        <button class="btn btn-dark" onclick="openStatsEdit()" style="margin-top:5px;">✏️ تعديل الإحصائيات</button>
-    </div>
-
-    <!-- صفحة الإدارة المحمية -->
-    <div id="adminControlPage" class="page">
-        <div class="page-header"><h2>🔐 الإدارة والتحكم</h2><p style="font-size:12px; opacity:0.7;">هذه الصفحة محمية بالرمز السري</p></div>
-        <div class="card"><h3>🔐 تغيير الرقم السري</h3><button class="btn btn-gold" onclick="openChangePasswordModal()">تغيير الرقم السري</button></div>
-        <div class="card"><h3>👥 إدارة المنسحبين</h3><button class="btn btn-warning" onclick="showWithdrawalLog()">📋 عرض سجل المنسحبين</button></div>
-        <div class="card"><h3>➕ إضافة عضو</h3><input type="text" id="newMemberName" placeholder="الاسم الكامل"><input type="tel" id="newMemberPhone" placeholder="رقم الجوال"><button class="btn btn-gold" onclick="addMember()">إضافة عضو</button></div>
-        <div class="card"><h3>🏦 إضافة قرض</h3><select id="loanMember"></select><input type="number" id="loanAmount" placeholder="مبلغ القرض"><input type="number" id="loanInstallment" placeholder="القسط الشهري"><input type="date" id="loanDate"><button class="btn btn-gold" onclick="addLoan()">إضافة قرض</button></div>
-        <div class="card"><h3>📞 أرقام المسؤولين</h3><input type="tel" id="phone1" placeholder="رقم المسؤول 1"><input type="tel" id="phone2" placeholder="رقم المسؤول 2"><input type="tel" id="phone3" placeholder="رقم المسؤول 3"><button class="btn btn-gold" onclick="savePhones()">حفظ</button></div>
-        <div class="card">
-            <h3>🆘 تعيين رصيد الطوارئ الحالي</h3>
-            <p style="font-size:11px; opacity:0.7; margin-bottom:8px;">
-                عند تغيير القيمة، يُعاد حساب الطوارئ من الرقم الجديد، وكل اشتراك/دعم لاحق يؤثر عليه تلقائياً.
-            </p>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding:8px; background:#f5f0e6; border-radius:8px;">
-                <span>الرصيد الحالي:</span>
-                <strong id="currentEmergencyBaseDisplay" style="color:#2e7d32;">32,410</strong>
-            </div>
-            <button class="btn btn-warning" onclick="openEmergencyBaseEdit()">✏️ تعيين رصيد جديد</button>
-        </div>
-        <div class="card">
-            <h3>⚙️ القيمة الثابتة المخفية للإقراض</h3>
-            <p style="font-size:11px; opacity:0.7; margin-bottom:8px;">
-                تُضاف إلى المتاح للإقراض دون أن تظهر في تفصيل الحساب.
-            </p>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding:8px; background:#f5f0e6; border-radius:8px;">
-                <span>القيمة الحالية:</span>
-                <strong id="currentHiddenAdjustmentDisplay" style="color:#2e7d32;">6,653.25</strong>
-            </div>
-            <button class="btn btn-warning" onclick="openHiddenAdjustmentEdit()">✏️ تعديل القيمة</button>
-        </div>
-        <div class="card"><h3>👥 إعادة الأعضاء الأصليين</h3><button class="btn btn-warning" onclick="restoreOriginalMembers()">🔄 إعادة الـ 17 عضو الأصليين</button></div>
-        <div class="card"><h3>🗑️ إعادة تعيين</h3><button class="btn btn-red" onclick="resetAll()">مسح جميع البيانات</button></div>
-    </div>
-
-    <div class="bottom-nav">
-        <button class="nav-btn" onclick="showPage('homePage')"><span>🏠</span><span>الرئيسية</span></button>
-        <button class="nav-btn" onclick="showPage('membersPage')"><span>👥</span><span>الأعضاء</span></button>
-        <button class="nav-btn" onclick="showPage('loansPage')"><span>🏦</span><span>القروض</span></button>
-        <button class="nav-btn" onclick="checkSubscriptionsAccess()"><span>📅</span><span>الاشتراكات</span></button>
-        <button class="nav-btn" onclick="showPage('statsPage')"><span>📊</span><span>الإحصائيات</span></button>
-        <button class="nav-btn" onclick="showSettingsPage()"><span>⚙️</span><span>الإعدادات</span></button>
-        <button class="nav-btn" onclick="checkAdminAccess()"><span>🔐</span><span>الإدارة</span></button>
-    </div>
+<!-- الرئيسية -->
+<div id="homePage" class="page active">
+<div class="hero">
+<div class="hero-icon">🏦</div><div class="hero-title">صندوق الرشيدان</div>
+<div class="hero-sub">ALRUSHAYDAN FAMILY FUND</div>
+<div class="hero-tags"><span>🤝 التعاون</span><span>🎯 المساعدة</span><span>🌱 النماء</span></div>
 </div>
 
-<!-- النوافذ المنبثقة -->
-<div id="codeModal" class="modal"><div class="modal-content"><h3>🔐 رمز الدخول</h3><input type="password" id="secretCode" class="code-input" placeholder="•••••" maxlength="20"><button class="btn btn-gold" onclick="verifyCode()">تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
-<div id="changePasswordModal" class="modal"><div class="modal-content"><h3>🔐 تغيير الرقم السري</h3><div class="form-group"><label>الرقم السري القديم:</label><input type="password" id="oldPassword" class="code-input" maxlength="20"></div><div class="form-group"><label>الرقم السري الجديد:</label><input type="password" id="newPassword" class="code-input" maxlength="20"></div><div class="form-group"><label>تأكيد الرقم السري الجديد:</label><input type="password" id="confirmNewPassword" class="code-input" maxlength="20"></div><div class="flex-btns"><button class="btn btn-success" onclick="changePassword()">تأكيد التغيير</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
-<div id="zakatPaymentModal" class="modal"><div class="modal-content"><h3>📿 دفع الزكاة</h3><div class="form-group"><label>المبلغ (ريال):</label><input type="number" id="zakatAmount" placeholder="المبلغ"></div><div class="form-group"><label>التاريخ:</label><input type="date" id="zakatDate"></div><div class="flex-btns"><button class="btn btn-success" onclick="confirmZakatPayment()">✅ تأكيد الدفع</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
+<div class="card" style="margin:0 15px 10px;border:2px solid #1a2a4a;">
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<div>
+<div style="font-size:14px;opacity:.8;">🆘 بند الطوارئ</div>
+<div style="font-size:24px;font-weight:bold;" id="emergencyBalance">0</div>
+<div style="font-size:10px;opacity:.6;">ريال</div>
+</div>
+</div>
+<div class="emergency-detail"></div>
+<div class="flex-btns" style="margin-top:10px;">
+<button class="btn-small btn-gold" onclick="showEmergencySupport()">🎁 دعم</button>
+<button class="btn-small btn-dark" onclick="showEmergencyLog()">📋 السجل</button>
+</div>
+</div>
+
+<div class="card" style="margin:0 15px 15px;border:2px solid #1a2a4a;">
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<div>
+<div style="font-size:14px;opacity:.8;">📿 بند الزكاة</div>
+<div style="font-size:24px;font-weight:bold;" id="zakatBalance">0</div>
+<div style="font-size:10px;opacity:.6;">ريال</div>
+</div>
+<div><button class="btn-small btn-gold" onclick="openZakatPayment()">💳 دفع الزكاة</button></div>
+</div>
+<button class="btn-small btn-dark" style="margin-top:10px;" onclick="showZakatLog()">📋 سجل الزكاة</button>
+</div>
+
+<div class="grid">
+<div class="icon-card" onclick="showPage('membersPage')"><div class="icon">👥</div><div class="title">الأعضاء</div><div class="info" id="homeMemberCount">0 عضو</div></div>
+<div class="icon-card" onclick="showPage('loansPage')"><div class="icon">🏦</div><div class="title">القروض</div><div class="info" id="homeLoanCount">0 قرض</div></div>
+<div class="icon-card" onclick="checkSubscriptionsAccess()"><div class="icon">📅</div><div class="title">الاشتراكات</div><div class="info">محمية</div></div>
+<div class="icon-card" onclick="showPage('statsPage')"><div class="icon">📊</div><div class="title">لوحة المعلومات</div><div class="info">الميزانية</div></div>
+<div class="icon-card" onclick="showSettingsPage()"><div class="icon">⚙️</div><div class="title">الإعدادات</div><div class="info">السحابة</div></div>
+<div class="icon-card" onclick="checkAdminAccess()"><div class="icon">🔐</div><div class="title">الإدارة</div><div class="info">محمية</div></div>
+<div class="icon-card" onclick="exportToPDF()"><div class="icon">📄</div><div class="title">تقرير PDF</div><div class="info">تصدير</div></div>
+<div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
+</div>
+
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.0</div></div>
+</div>
+
+<!-- الإعدادات -->
+<div id="settingsPage" class="page">
+<div class="page-header"><h2>⚙️ إعدادات السحابة</h2><p style="font-size:12px;opacity:.7;">أدخل رابط Google Apps Script</p></div>
+<div class="setup-box">
+<div class="form-group">
+<label>رابط Google Apps Script:</label>
+<input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+<small>⚠️ انشر التطبيق كـ Web App (Anyone)</small>
+</div>
+<button class="btn btn-gold" onclick="saveApiUrl()">💾 حفظ الإعدادات</button>
+<button class="btn btn-success" onclick="syncFromCloud()">📥 تحميل من السحابة</button>
+<button class="btn btn-warning" onclick="saveToCloud()">💾 حفظ إلى السحابة</button>
+<button class="btn btn-dark" onclick="forceSyncFromCloud()">🔄 تحميل قسري</button>
+<div id="cloudStatus" class="sync-status"></div>
+</div>
+<div class="card">
+<h3>🔄 المزامنة التلقائية</h3>
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<span>🤖 تفعيل كل 15 دقيقة</span>
+<label style="position:relative;display:inline-block;width:50px;height:24px;">
+<input type="checkbox" id="autoSyncToggle" onchange="toggleAutoSync()" style="opacity:0;width:0;height:0;">
+<span style="position:absolute;top:0;left:0;right:0;bottom:0;background:#ccc;border-radius:24px;transition:.3s;"></span>
+<span style="position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;"></span>
+</label>
+</div>
+<div id="autoSyncStatus" style="font-size:11px;margin-top:8px;text-align:center;"></div>
+</div>
+</div>
+
+<!-- الأعضاء -->
+<div id="membersPage" class="page">
+<div class="page-header"><h2>👥 الأعضاء</h2></div>
+<input type="text" id="searchMember" placeholder="🔍 بحث باسم العضو...">
+<div id="membersList"></div>
+</div>
+
+<!-- القروض -->
+<div id="loansPage" class="page">
+<div class="page-header"><h2>🏦 القروض النشطة</h2></div>
+<div id="loansList"></div>
+</div>
+
+<!-- الاشتراكات -->
+<div id="subscriptionsPage" class="page">
+<div class="page-header"><h2>📅 الاشتراكات</h2></div>
+<div class="card"><h3>💰 تسجيل اشتراك</h3><select id="subMemberSelect"></select><input type="number" id="subAmount" placeholder="مبلغ (200)" value="200"><input type="date" id="subDate"><button class="btn btn-gold" onclick="recordMemberSubscription()">تسجيل اشتراك</button></div>
+<div class="card"><h3>👥 لعدة أعضاء</h3><button class="btn btn-dark" onclick="showMultiSubscriptionsModal()">اختيار الأعضاء</button></div>
+<div class="card"><div class="section-header"><h3 style="margin:0;">📋 سجل الاشتراكات</h3><button class="btn-eye" onclick="toggleSubscriptionsHistory()">👁️</button></div><div id="subscriptionsHistoryContainer" class="hidden-section"><div id="subscriptionsHistoryList"></div></div></div>
+<div class="card"><h3>🏦 سداد أقساط</h3><select id="loanPaymentMember"></select><input type="date" id="loanPaymentDate"><button class="btn btn-gold" onclick="makeLoanPayment()">سداد قسط</button></div>
+<div class="card"><h3>👥 لعدة مقترضين</h3><button class="btn btn-dark" onclick="showMultiLoansModal()">اختيار المقترضين</button></div>
+<div class="card"><div class="section-header"><h3 style="margin:0;">📋 سجل سداد القروض</h3><button class="btn-eye" onclick="toggleLoanPaymentsHistory()">👁️</button></div><div id="loanPaymentsHistoryContainer" class="hidden-section"><div id="loanPaymentsHistoryList"></div></div></div>
+</div>
+
+<!-- لوحة المعلومات -->
+<div id="statsPage" class="page">
+<div class="page-header"><h2>📊 لوحة المعلومات</h2></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-label">الرصيد الإجمالي</div><div class="stat-value" id="totalBalance">0</div><div class="stat-label">ريال</div></div>
+<div class="stat-card"><div class="stat-label">المتاح للإقراض</div><div class="stat-value" id="availableAmount">0</div><div class="stat-label">ريال</div></div>
+<div class="stat-card"><div class="stat-label">القروض القائمة</div><div class="stat-value" id="totalLoansAmount">0</div><div class="stat-label">ريال</div></div>
+<div class="stat-card"><div class="stat-label">رصيد الطوارئ</div><div class="stat-value" id="statsEmergency">0</div><div class="stat-label">ريال</div></div>
+<div class="stat-card"><div class="stat-label">إجمالي الاشتراكات</div><div class="stat-value" id="statsTotalSub">0</div><div class="stat-label">ريال</div></div>
+<div class="stat-card"><div class="stat-label">عدد الأعضاء</div><div class="stat-value" id="memberCountStat">0</div><div class="stat-label">عضو</div></div>
+</div>
+<div class="card" style="background:#e8e0d0;"><h3>🆘 تفصيل بند الطوارئ والمتاح للإقراض</h3><div id="emergencyBreakdown" style="font-size:13px;line-height:2;"></div></div>
+<div class="card"><h3>📈 مؤشرات إضافية</h3>
+<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #1a2a4a;"><span>إجمالي الإقراض منذ التأسيس</span><strong id="totalLentDisplay">0</strong></div>
+<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #1a2a4a;"><span>صافي الاشتراكات (85%)</span><strong id="netSubDisplay">0</strong></div>
+<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #1a2a4a;"><span>حالات الانسحاب السالبة</span><strong id="negWithdrawalsDisplay">0</strong></div>
+<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>نسبة القروض للاشتراكات</span><strong id="loanRatioDisplay">0%</strong></div>
+</div>
+<button class="btn btn-dark" onclick="refreshAll()">🔄 تحديث</button>
+</div>
+
+<!-- الإدارة -->
+<div id="adminControlPage" class="page">
+<div class="page-header"><h2>🔐 الإدارة والتحكم</h2></div>
+<div class="card"><h3>🔐 تغيير الرقم السري</h3><button class="btn btn-gold" onclick="openChangePasswordModal()">تغيير الرقم السري</button></div>
+<div class="card"><h3>👥 إدارة المنسحبين</h3><button class="btn btn-warning" onclick="showWithdrawalLog()">📋 سجل المنسحبين</button></div>
+<div class="card"><h3>➕ إضافة عضو</h3><input type="text" id="newMemberName" placeholder="الاسم الكامل"><input type="tel" id="newMemberPhone" placeholder="رقم الجوال"><button class="btn btn-gold" onclick="addMember()">إضافة عضو</button></div>
+<div class="card"><h3>🏦 إضافة قرض</h3><select id="loanMember"></select><input type="number" id="loanAmount" placeholder="مبلغ القرض"><input type="number" id="loanInstallment" placeholder="القسط الشهري"><input type="date" id="loanDate"><button class="btn btn-gold" onclick="addLoan()">إضافة قرض</button></div>
+<div class="card"><h3>📞 أرقام المسؤولين</h3><input type="tel" id="phone1" placeholder="رقم 1"><input type="tel" id="phone2" placeholder="رقم 2"><input type="tel" id="phone3" placeholder="رقم 3"><button class="btn btn-gold" onclick="savePhones()">حفظ</button></div>
+<div class="card"><h3>👥 إعادة الأعضاء الأصليين</h3><button class="btn btn-warning" onclick="restoreOriginalMembers()">🔄 إعادة الـ 17 عضو</button></div>
+<div class="card"><h3>🗑️ إعادة تعيين</h3><button class="btn btn-red" onclick="resetAll()">مسح جميع البيانات</button></div>
+</div>
+
+<div class="bottom-nav">
+<button class="nav-btn" onclick="showPage('homePage')"><span>🏠</span><span>الرئيسية</span></button>
+<button class="nav-btn" onclick="showPage('membersPage')"><span>👥</span><span>الأعضاء</span></button>
+<button class="nav-btn" onclick="showPage('loansPage')"><span>🏦</span><span>القروض</span></button>
+<button class="nav-btn" onclick="checkSubscriptionsAccess()"><span>📅</span><span>الاشتراكات</span></button>
+<button class="nav-btn" onclick="showPage('statsPage')"><span>📊</span><span>لوحة المعلومات</span></button>
+<button class="nav-btn" onclick="showSettingsPage()"><span>⚙️</span><span>الإعدادات</span></button>
+<button class="nav-btn" onclick="checkAdminAccess()"><span>🔐</span><span>الإدارة</span></button>
+</div>
+</div>
+
+<!-- Modals -->
+<div id="codeModal" class="modal"><div class="modal-content"><h3>🔐 رمز الدخول</h3><input type="password" id="secretCode" class="code-input" maxlength="20"><button class="btn btn-gold" onclick="verifyCode()">تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
+<div id="changePasswordModal" class="modal"><div class="modal-content"><h3>🔐 تغيير الرقم السري</h3><div class="form-group"><label>الرقم القديم:</label><input type="password" id="oldPassword" class="code-input"></div><div class="form-group"><label>الجديد:</label><input type="password" id="newPassword" class="code-input"></div><div class="form-group"><label>تأكيد الجديد:</label><input type="password" id="confirmNewPassword" class="code-input"></div><div class="flex-btns"><button class="btn btn-success" onclick="changePassword()">تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
+<div id="zakatPaymentModal" class="modal"><div class="modal-content"><h3>📿 دفع الزكاة</h3><input type="number" id="zakatAmount" placeholder="المبلغ"><input type="date" id="zakatDate"><div class="flex-btns"><button class="btn btn-success" onclick="confirmZakatPayment()">✅ تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
 <div id="zakatLogModal" class="modal"><div class="modal-content"><h3>📋 سجل الزكاة</h3><div id="zakatLogList"></div><button class="btn btn-dark" onclick="closeModal()">إغلاق</button></div></div>
-<div id="emergencySupportModal" class="modal"><div class="modal-content"><h3>🎁 دعم من الطوارئ</h3><select id="supportMember"></select><input type="number" id="supportAmount" placeholder="المبلغ"><div class="radio-group"><label><input type="radio" name="supportType" value="refundable" checked> 🔄 دعم مسترد</label><label><input type="radio" name="supportType" value="nonRefundable"> ❌ دعم غير مسترد</label></div><input type="text" id="supportReason" placeholder="السبب"><button class="btn btn-gold" onclick="confirmSupport()">تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
+<div id="emergencySupportModal" class="modal"><div class="modal-content"><h3>🎁 دعم من الطوارئ</h3><select id="supportMember"></select><input type="number" id="supportAmount" placeholder="المبلغ"><div class="radio-group"><label><input type="radio" name="supportType" value="refundable" checked> 🔄 مسترد</label><label><input type="radio" name="supportType" value="nonRefundable"> ❌ غير مسترد</label></div><input type="text" id="supportReason" placeholder="السبب"><button class="btn btn-gold" onclick="confirmSupport()">تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
 <div id="emergencyLogModal" class="modal"><div class="modal-content"><h3>📋 سجل دعم الطوارئ</h3><div id="emergencyLogList"></div><button class="btn btn-dark" onclick="closeModal()">إغلاق</button></div></div>
-<div id="editMemberModal" class="modal"><div class="modal-content"><h3>✏️ تعديل العضو</h3><input type="hidden" id="editMemberId"><input type="text" id="editMemberName"><input type="tel" id="editMemberPhone"><input type="number" id="editMemberMonthlySub"><input type="number" id="editMemberTotalPaid"><button class="btn btn-gold" onclick="saveMemberEdit()">حفظ</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
+<div id="editMemberModal" class="modal"><div class="modal-content"><h3>✏️ تعديل العضو</h3><input type="hidden" id="editMemberId"><input type="text" id="editMemberName"><input type="tel" id="editMemberPhone"><input type="number" id="editMemberCurrentBalance" placeholder="رصيد الإشتراك"><input type="number" id="editMemberLastMonth" placeholder="مبلغ الإشتراك المحول"><button class="btn btn-gold" onclick="saveMemberEdit()">حفظ</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
 <div id="loanModal" class="modal"><div class="modal-content"><h3>📱 طلب قرض</h3><div id="whatsappLinks"></div><button class="btn btn-dark" onclick="closeModal()">إغلاق</button></div></div>
-<div id="editStatsModal" class="modal"><div class="modal-content"><h3>✏️ تعديل الإحصائيات</h3><input type="number" id="editTotalBalance" placeholder="إجمالي الاشتراكات"><input type="number" id="editTotalLoansAmount" placeholder="إجمالي القروض"><input type="number" id="editZakatBalance" placeholder="بند الزكاة"><input type="number" id="editMemberCount" placeholder="عدد الأعضاء"><button class="btn btn-gold" onclick="saveStatsEdit()">حفظ</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div>
-<div id="editEmergencyBaseModal" class="modal"><div class="modal-content"><h3>🆘 تعيين رصيد الطوارئ الحالي</h3><p style="font-size:12px; opacity:0.7; margin-bottom:10px;">سيتم إعادة تعيين الرصيد، والحساب سيبدأ من القيمة الجديدة. الاشتراكات والدعم بعد هذا التعيين فقط ستؤثر عليه.</p><input type="number" id="editEmergencyBaseInput" placeholder="الرصيد الجديد"><div class="flex-btns"><button class="btn btn-success" onclick="saveEmergencyStartingValue()">✅ حفظ وتعيين</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
-<div id="editHiddenAdjustmentModal" class="modal"><div class="modal-content"><h3>⚙️ تعديل القيمة الثابتة المخفية</h3><p style="font-size:12px; opacity:0.7; margin-bottom:10px;">هذه القيمة تُضاف إلى المتاح للإقراض فقط، ولا تظهر في تفصيل الحساب.</p><input type="number" id="editHiddenAdjustmentInput" placeholder="القيمة" step="0.01"><div class="flex-btns"><button class="btn btn-success" onclick="saveHiddenAdjustment()">✅ حفظ</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
-
-<!-- نافذة اختيار الأعضاء للاشتراكات -->
-<div id="multiSubModal" class="modal">
-    <div class="modal-content">
-        <h3>👥 اختر الأعضاء لتسجيل الاشتراك</h3>
-        <div id="membersCheckboxList" class="member-checkbox-list"></div>
-        <input type="number" id="bulkSubAmount" placeholder="مبلغ الاشتراك (200)" value="200">
-        <input type="date" id="bulkSubDate">
-        <div class="flex-btns">
-            <button class="btn btn-success" onclick="confirmMultiSubscriptions()">✅ تأكيد</button>
-            <button class="btn btn-dark" onclick="closeModal()">إلغاء</button>
-        </div>
-    </div>
-</div>
-
-<!-- نافذة اختيار المقترضين لسداد الأقساط -->
-<div id="multiLoansModal" class="modal">
-    <div class="modal-content">
-        <h3>👥 اختر المقترضين لسداد الأقساط</h3>
-        <div id="loansCheckboxList" class="member-checkbox-list"></div>
-        <input type="date" id="bulkLoanDate">
-        <div class="flex-btns">
-            <button class="btn btn-success" onclick="confirmMultiLoans()">✅ تأكيد</button>
-            <button class="btn btn-dark" onclick="closeModal()">إلغاء</button>
-        </div>
-    </div>
-</div>
-
-<!-- نافذة سجل المنسحبين -->
-<div id="withdrawalLogModal" class="modal">
-    <div class="modal-content">
-        <h3>📋 سجل المنسحبين</h3>
-        <div id="withdrawalLogList"></div>
-        <button class="btn btn-dark" onclick="closeModal()">إغلاق</button>
-    </div>
-</div>
-
-<!-- نافذة حاسبة الانسحاب -->
-<div id="withdrawalCalculatorModal" class="modal">
-    <div class="modal-content">
-        <h3>💰 حاسبة حق الانسحاب</h3>
-        <div id="withdrawalCalculation"></div>
-        <div class="flex-btns">
-            <button class="btn btn-warning" onclick="requestWithdrawalCode()" id="confirmWithdrawalBtn">✅ تأكيد تنفيذ الانسحاب</button>
-            <button class="btn btn-dark" onclick="closeModal()">إغلاق</button>
-        </div>
-    </div>
-</div>
-
-<!-- نافذة تأكيد السداد المبكر -->
-<div id="earlyRepaymentModal" class="modal">
-    <div class="modal-content">
-        <h3>🚀 سداد مبكر للقرض</h3>
-        <p id="earlyRepaymentInfo"></p>
-        <p style="color: #e65100; margin: 10px 0;">⚠️ سيتم تسجيل كامل المبلغ المتبقي كدفعة واحدة</p>
-        <div class="flex-btns">
-            <button class="btn btn-success" onclick="confirmEarlyRepayment()">✅ تأكيد السداد المبكر</button>
-            <button class="btn btn-dark" onclick="closeModal()">إلغاء</button>
-        </div>
-    </div>
-</div>
+<div id="multiSubModal" class="modal"><div class="modal-content"><h3>👥 اختر الأعضاء</h3><div id="membersCheckboxList"></div><input type="number" id="bulkSubAmount" value="200"><input type="date" id="bulkSubDate"><div class="flex-btns"><button class="btn btn-success" onclick="confirmMultiSubscriptions()">✅ تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
+<div id="multiLoansModal" class="modal"><div class="modal-content"><h3>👥 اختر المقترضين</h3><div id="loansCheckboxList"></div><input type="date" id="bulkLoanDate"><div class="flex-btns"><button class="btn btn-success" onclick="confirmMultiLoans()">✅ تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
+<div id="withdrawalLogModal" class="modal"><div class="modal-content"><h3>📋 سجل المنسحبين</h3><div id="withdrawalLogList"></div><button class="btn btn-dark" onclick="closeModal()">إغلاق</button></div></div>
+<div id="withdrawalCalculatorModal" class="modal"><div class="modal-content"><h3>💰 حاسبة الانسحاب</h3><div id="withdrawalCalculation"></div><div class="flex-btns"><button class="btn btn-warning" onclick="requestWithdrawalCode()" id="confirmWithdrawalBtn">✅ تأكيد الانسحاب</button><button class="btn btn-dark" onclick="closeModal()">إغلاق</button></div></div></div>
+<div id="earlyRepaymentModal" class="modal"><div class="modal-content"><h3>🚀 سداد مبكر</h3><p id="earlyRepaymentInfo"></p><div class="flex-btns"><button class="btn btn-success" onclick="confirmEarlyRepayment()">✅ تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
 
 <script>
-    // ========== البيانات الأساسية (مطابقة لملف Excel) ==========
-    // 17 عضو مع بياناتهم الكاملة
-    const ORIGINAL_MEMBERS = [
-        {id:1, name:'محمد عبد المصلح الرشيدان', phone:'966501234567', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''},
-        {id:2, name:'أحمد عبد المصلح الرشيدان', phone:'966501234568', joinDate:'2023-04-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2026-11-01', loanMaxLimit:20000, loanPaidDate:'2026-12-06'},
-        {id:3, name:'حمود عبد المصلح الرشيدان', phone:'966501234569', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2024-03-01', loanMaxLimit:7600, loanPaidDate:''},
-        {id:4, name:'عبد الله عبد المصلح الرشيدان', phone:'966501234570', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2023-10-01', loanMaxLimit:5600, loanPaidDate:'2026-03-01'},
-        {id:5, name:'ماجد خليل الرشيدان', phone:'966501234571', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2025-09-01', loanMaxLimit:14400, loanPaidDate:''},
-        {id:6, name:'أمجد خليل الرشيدان', phone:'966501234572', joinDate:'2025-02-01', currentSubBalance:4200, lastMonthSubAmount:200, totalPaid:4400, monthlySub:200, loanRequestDate:'2026-02-01', loanMaxLimit:5200, loanPaidDate:''},
-        {id:7, name:'أحمد خليل الرشيدان', phone:'966501234573', joinDate:'2026-08-01', currentSubBalance:800, lastMonthSubAmount:200, totalPaid:1000, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''},
-        {id:8, name:'أيمن خليل الرشيدان', phone:'966501234574', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2024-04-01', loanMaxLimit:8000, loanPaidDate:'2026-01-01'},
-        {id:9, name:'خالد محمد الرشيدان', phone:'966501234575', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2025-11-01', loanMaxLimit:15200, loanPaidDate:''},
-        {id:10, name:'سامي خالد الرشيدان', phone:'966501234576', joinDate:'2025-10-01', currentSubBalance:2400, lastMonthSubAmount:200, totalPaid:2600, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''},
-        {id:11, name:'عبد الله حمدان الرشيدان', phone:'966501234577', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2025-11-01', loanMaxLimit:15200, loanPaidDate:''},
-        {id:12, name:'عبد العزيز حمدان الرشيدان', phone:'966501234583', joinDate:'2026-05-01', currentSubBalance:1200, lastMonthSubAmount:200, totalPaid:1400, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''},
-        {id:13, name:'محمد عبد الله الرشيدان', phone:'966501234578', joinDate:'2022-09-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2024-01-01', loanMaxLimit:6600, loanPaidDate:''},
-        {id:14, name:'فيصل حمود الرشيدان', phone:'966501234579', joinDate:'2024-09-01', currentSubBalance:5200, lastMonthSubAmount:200, totalPaid:5400, monthlySub:200, loanRequestDate:'2025-11-01', loanMaxLimit:5600, loanPaidDate:''},
-        {id:15, name:'عمر عبد الله الرشيدان', phone:'966501234580', joinDate:'2024-09-01', currentSubBalance:5200, lastMonthSubAmount:200, totalPaid:5400, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''},
-        {id:16, name:'محمد خالد محمد الرشيدان', phone:'966501234581', joinDate:'2024-09-01', currentSubBalance:5200, lastMonthSubAmount:200, totalPaid:5400, monthlySub:200, loanRequestDate:'2025-08-01', loanMaxLimit:4800, loanPaidDate:''},
-        {id:17, name:'نايف أيمن الرشيدان', phone:'966501234582', joinDate:'2024-09-01', currentSubBalance:5200, lastMonthSubAmount:200, totalPaid:5400, monthlySub:200, loanRequestDate:'2026-01-01', loanMaxLimit:6400, loanPaidDate:''}
-    ];
+// ============ البيانات الأصلية (من ملف Excel) ============
+const ORIGINAL_MEMBERS = [
+{id:1,name:'محمد عبد المصلح الرشيدان',phone:'966501234567',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:2,name:'أحمد عبد المصلح الرشيدان',phone:'966501234568',joinDate:'2023-04-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-11-01',loanMaxLimit:20000,loanPaidDate:'2026-12-06'},
+{id:3,name:'حمود عبد المصلح الرشيدان',phone:'966501234569',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-03-01',loanMaxLimit:7600,loanPaidDate:''},
+{id:4,name:'عبد الله عبد المصلح الرشيدان',phone:'966501234570',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2023-10-01',loanMaxLimit:5600,loanPaidDate:'2026-03-01'},
+{id:5,name:'ماجد خليل الرشيدان',phone:'966501234571',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-09-01',loanMaxLimit:14400,loanPaidDate:''},
+{id:6,name:'أمجد خليل الرشيدان',phone:'966501234572',joinDate:'2025-02-01',currentSubBalance:4200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-02-01',loanMaxLimit:5200,loanPaidDate:''},
+{id:7,name:'أحمد خليل الرشيدان',phone:'966501234573',joinDate:'2026-08-01',currentSubBalance:800,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:8,name:'أيمن خليل الرشيدان',phone:'966501234574',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-04-01',loanMaxLimit:8000,loanPaidDate:'2026-01-01'},
+{id:9,name:'خالد محمد الرشيدان',phone:'966501234575',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:15200,loanPaidDate:''},
+{id:10,name:'سامي خالد الرشيدان',phone:'966501234576',joinDate:'2025-10-01',currentSubBalance:2400,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:11,name:'عبد الله حمدان الرشيدان',phone:'966501234577',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:15200,loanPaidDate:''},
+{id:12,name:'عبد العزيز حمدان الرشيدان',phone:'966501234583',joinDate:'2026-05-01',currentSubBalance:1200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:13,name:'محمد عبد الله الرشيدان',phone:'966501234578',joinDate:'2022-09-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-01-01',loanMaxLimit:6600,loanPaidDate:''},
+{id:14,name:'فيصل حمود الرشيدان',phone:'966501234579',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:5600,loanPaidDate:''},
+{id:15,name:'عمر عبد الله الرشيدان',phone:'966501234580',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:16,name:'محمد خالد محمد الرشيدان',phone:'966501234581',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-08-01',loanMaxLimit:4800,loanPaidDate:''},
+{id:17,name:'نايف أيمن الرشيدان',phone:'966501234582',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-01-01',loanMaxLimit:6400,loanPaidDate:''}
+];
 
-    // القروض (مطابقة لملف Excel - عمود H قسط القرض المحول، I المتبقي من القرض الشهر الماضي)
-    const ORIGINAL_LOANS = [
-        {id:1, memberId:1, memberName:'محمد عبد المصلح الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'', nextDueDate:''},
-        {id:2, memberId:2, memberName:'أحمد عبد المصلح الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'2026-11-01', nextDueDate:''},
-        {id:3, memberId:3, memberName:'حمود عبد المصلح الرشيدان', monthlyPayment:200, remainingLastMonth:1400, amount:0, loanDate:'2024-03-01', nextDueDate:''},
-        {id:4, memberId:4, memberName:'عبد الله عبد المصلح الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'2023-10-01', nextDueDate:''},
-        {id:5, memberId:5, memberName:'ماجد خليل الرشيدان', monthlyPayment:400, remainingLastMonth:9200, amount:0, loanDate:'2025-09-01', nextDueDate:''},
-        {id:6, memberId:6, memberName:'أمجد خليل الرشيدان', monthlyPayment:145, remainingLastMonth:4185, amount:0, loanDate:'2026-02-01', nextDueDate:''},
-        {id:7, memberId:7, memberName:'أحمد خليل الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'', nextDueDate:''},
-        {id:8, memberId:8, memberName:'أيمن خليل الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'2024-04-01', nextDueDate:''},
-        {id:9, memberId:9, memberName:'خالد محمد الرشيدان', monthlyPayment:400, remainingLastMonth:10700, amount:0, loanDate:'2025-11-01', nextDueDate:''},
-        {id:10, memberId:10, memberName:'سامي خالد الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'', nextDueDate:''},
-        {id:11, memberId:11, memberName:'عبد الله حمدان الرشيدان', monthlyPayment:250, remainingLastMonth:12200, amount:0, loanDate:'2025-11-01', nextDueDate:''},
-        {id:12, memberId:12, memberName:'عبد العزيز حمدان الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'', nextDueDate:''},
-        {id:13, memberId:13, memberName:'محمد عبد الله الرشيدان', monthlyPayment:200, remainingLastMonth:200, amount:0, loanDate:'2024-01-01', nextDueDate:''},
-        {id:14, memberId:14, memberName:'فيصل حمود الرشيدان', monthlyPayment:200, remainingLastMonth:3400, amount:0, loanDate:'2025-11-01', nextDueDate:''},
-        {id:15, memberId:15, memberName:'عمر عبد الله الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'', nextDueDate:''},
-        {id:16, memberId:16, memberName:'محمد خالد محمد الرشيدان', monthlyPayment:200, remainingLastMonth:2000, amount:0, loanDate:'2025-08-01', nextDueDate:''},
-        {id:17, memberId:17, memberName:'نايف أيمن الرشيدان', monthlyPayment:200, remainingLastMonth:4400, amount:0, loanDate:'2026-01-01', nextDueDate:''}
-    ];
+const ORIGINAL_LOANS = [
+{id:1,memberId:1,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
+{id:2,memberId:2,monthlyPayment:0,remainingLastMonth:0,loanDate:'2026-11-01'},
+{id:3,memberId:3,monthlyPayment:200,remainingLastMonth:1400,loanDate:'2024-03-01'},
+{id:4,memberId:4,monthlyPayment:0,remainingLastMonth:0,loanDate:'2023-10-01'},
+{id:5,memberId:5,monthlyPayment:400,remainingLastMonth:9200,loanDate:'2025-09-01'},
+{id:6,memberId:6,monthlyPayment:145,remainingLastMonth:4185,loanDate:'2026-02-01'},
+{id:7,memberId:7,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
+{id:8,memberId:8,monthlyPayment:0,remainingLastMonth:0,loanDate:'2024-04-01'},
+{id:9,memberId:9,monthlyPayment:400,remainingLastMonth:10700,loanDate:'2025-11-01'},
+{id:10,memberId:10,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
+{id:11,memberId:11,monthlyPayment:250,remainingLastMonth:12200,loanDate:'2025-11-01'},
+{id:12,memberId:12,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
+{id:13,memberId:13,monthlyPayment:200,remainingLastMonth:200,loanDate:'2024-01-01'},
+{id:14,memberId:14,monthlyPayment:200,remainingLastMonth:3400,loanDate:'2025-11-01'},
+{id:15,memberId:15,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
+{id:16,memberId:16,monthlyPayment:200,remainingLastMonth:2000,loanDate:'2025-08-01'},
+{id:17,memberId:17,monthlyPayment:200,remainingLastMonth:4400,loanDate:'2026-01-01'}
+];
 
-    // بند الطوارئ: الدعم المصروف (من ملف Excel)
-    const ORIGINAL_EMERGENCY_LOG = [
-        {date:'2025-03', memberName:'دعم زواج', amount:6000, type:'❌ دعم غير مسترد', reason:'دعم زواج 03/2025', timestamp: new Date('2025-03-01').getTime()},
-        {date:'2025-08', memberName:'دعم نزالة بيت', amount:3000, type:'❌ دعم غير مسترد', reason:'دعم نزالة بيت 08/2025', timestamp: new Date('2025-08-01').getTime()},
-        {date:'2025-09', memberName:'دعم زواج', amount:3000, type:'❌ دعم غير مسترد', reason:'دعم زواج 09/2025', timestamp: new Date('2025-09-01').getTime()},
-        {date:'2025-11', memberName:'ماجد خليل الرشيدان', amount:3000, type:'🔄 دعم مسترد', reason:'دعم مسترد ماجد', timestamp: new Date('2025-11-01').getTime()}
-    ];
+const ORIGINAL_EMERGENCY_LOG = [
+{date:'2025-03',label:'دعم زواج 03/2025',amount:6000,type:'غير مسترد'},
+{date:'2025-08',label:'دعم نزالة بيت 08/2025',amount:3000,type:'غير مسترد'},
+{date:'2025-09',label:'دعم زواج 09/2025',amount:3000,type:'غير مسترد'},
+{date:'2025-11',label:'دعم مسترد ماجد',amount:3000,type:'مسترد'}
+];
 
-    // بند الزكاة (من ملف Excel)
-    const ORIGINAL_ZAKAT_LOG = [
-        {date:'2023', amount:720, type:'دفع زكاة'},
-        {date:'2025-11', amount:698.25, type:'دفع زكاة'},
-        {date:'2026', amount:1595.45, type:'دفع زكاة'}
-    ];
+const ORIGINAL_ZAKAT_LOG = [
+{year:'2023',amount:720},{year:'2025-11',amount:698.25},{year:'2026',amount:1595.45}
+];
 
-    // إجمالي ما تم إقراضه منذ التأسيس
-    const TOTAL_LENT_SINCE_FOUNDING = 144700;
+const AVAILABLE_LENDING_ADJUSTMENT = 2000;
 
-    // القيمة الثابتة المضافة في معادلة المتاح للإقراض (= +2000 في Excel)
-    const AVAILABLE_LENDING_ADJUSTMENT = 2000;
+// ============ الحالة ============
+let SECRET_CODE = localStorage.getItem('secretCode') || '13579';
+let pendingAction=null,pendingMemberId=null,pendingLoanId=null,pendingWithdrawalMember=null,pendingWithdrawalCalc=null;
+let members=[],loans=[],emergencyLog=[],zakatLog=[],totalLent=144700;
+let adminPhones={phone1:'966501234567',phone2:'966501234568',phone3:'966501234569'};
+let subscriptionsHistory=[],loanPaymentsHistory=[],withdrawalsHistory=[];
+let showSubscriptionsHistory=false,showLoanPaymentsHistory=false;
 
-    let SECRET_CODE = localStorage.getItem('secretCode') || '13579';
-    let pendingAction = null;
-    let pendingMemberId = null;
-    let pendingLoanId = null;
-    let pendingWithdrawalMember = null;
-    let pendingWithdrawalCalc = null;
-    let pendingCloudAction = null;
-    let members = [];
-    let loans = [];
-    let emergencyLog = [];
-    let zakatBalance = 0;
-    let zakatLog = [];
-    let adminPhones = { phone1: '966501234567', phone2: '966501234568', phone3: '966501234569' };
-    let subscriptionsHistory = [];
-    let loanPaymentsHistory = [];
-    let withdrawalsHistory = [];
-    
-    let showSubscriptionsHistory = false;
-    let showLoanPaymentsHistory = false;
-    
-    let apiUrl = localStorage.getItem('apiUrl') || 'https://script.google.com/macros/s/AKfycbzTj1u3_I83cqYITxZk-YER33mO21jbnuk3OZ_Rkd8S2nOd6g87CCyCYCKtBnbL8b9veQ/exec';
-    
-    let customStatsData = {
-        totalBalance: null,
-        totalLoansAmount: null,
-        zakatBalance: null,
-        memberCount: null
-    };
-    
-    let autoSyncInterval = null;
-    let isAutoSyncEnabled = localStorage.getItem('autoSyncEnabled') === 'true';
+// ⬇️⬇️⬇️ تم إضافة الرابط هنا مباشرة ⬇️⬇️⬇️
+let apiUrl='https://script.google.com/macros/s/AKfycbzM3m1565mKawQkxVlofHAugodsqI4hh9nEODYBAINcYbnOJY_iPWV6Qx1TbFVQ6ScJKQ/exec';
+// ⬆️⬆️⬆️ تم إضافة الرابط هنا مباشرة ⬆️⬆️⬆️
 
-    // ========== حساب بند الطوارئ (مطابق لمعادلة Excel) ==========
-    // معادلة Excel: =(F22*15%)-(J28+K28+L28)-(I30+J30+K30+L30)
-    // F22 = مجموع الاشتراكات الكلي
-    // J28+K28+L28 = الدعم غير المسترد (6000+3000+3000)
-    // I30+J30+K30+L30 = الزكاة (720+698.25+1595.45)
-    function calculateEmergencyFund() {
-        // إجمالي الاشتراكات (F22 = SUM(F5:F21))
-        let totalSubscriptions = members.reduce((s, m) => s + getMemberTotalSubscription(m), 0);
-        
-        // 15% من إجمالي الاشتراكات
-        let emergencyFromSubs = totalSubscriptions * 0.15;
-        
-        // الدعم غير المسترد (J28+K28+L28 = 6000+3000+3000 = 12000)
-        let nonRefundableSupport = emergencyLog
-            .filter(l => l.type && l.type.includes('غير مسترد'))
-            .reduce((s, l) => s + l.amount, 0);
-        
-        // الزكاة المخرجة (I30+J30+K30+L30 = 720+698.25+1595.45 = 3013.70)
-        let totalZakat = zakatLog.reduce((s, l) => s + l.amount, 0);
-        
-        // رصيد الطوارئ = 15% من الاشتراكات - الدعم غير المسترد - الزكاة
-        let currentBalance = emergencyFromSubs - nonRefundableSupport - totalZakat;
-        
-        // إجمالي القروض المتبقية (J22 = مجموع عمود J)
-        let totalLoansRemaining = loans.reduce((s, l) => s + getLoanRemaining(l), 0);
-        
-        // مجموع صافي الاشتراكات 85% (G22 = SUM(G5:G21))
-        let totalNetSubscriptions = totalSubscriptions * 0.85;
-        
-        // المتاح للإقراض = G22 - J22 - (G28+H28+I28) + 2000
-        // حيث G28+H28+I28 = الدعم غير المسترد (6000+3000+3000)
-        let availableForLending = totalNetSubscriptions - totalLoansRemaining - nonRefundableSupport + AVAILABLE_LENDING_ADJUSTMENT;
-        
-        return {
-            totalSubscriptions,
-            totalNetSubscriptions,
-            emergencyFromSubs,
-            nonRefundableSupport,
-            totalZakat,
-            currentBalance,
-            totalLoansRemaining,
-            availableForLending: Math.max(0, availableForLending)
-        };
-    }
+let autoSyncInterval=null;
+let isAutoSyncEnabled=localStorage.getItem('autoSyncEnabled')==='true';
 
-    // مجموع الإشتراك للعضو = رصيد الإشتراك + مبلغ الإشتراك المحول
-    function getMemberTotalSubscription(member) {
-        return (member.currentSubBalance || 0) + (member.lastMonthSubAmount || 0);
-    }
+// ============ معادلات Excel ============
+function getMemberTotalSubscription(m){return (m.currentSubBalance||0)+(m.lastMonthSubAmount||0);}
+function getMemberNetSubscription(m){return getMemberTotalSubscription(m)*0.85;}
+function getLoanRemaining(loan){return Math.max(0,(loan.remainingLastMonth||0)-(loan.monthlyPayment||0));}
+function getMemberLoanRemaining(memberId){const l=loans.find(x=>x.memberId===memberId);return l?getLoanRemaining(l):0;}
+function getMemberWithdrawal(member){return getMemberNetSubscription(member)-getMemberLoanRemaining(member.id);}
 
-    // صافي الاشتراك 85%
-    function getMemberNetSubscription(member) {
-        return getMemberTotalSubscription(member) * 0.85;
-    }
+function calculateEmergencyFund(){
+  const totalSubscriptions=members.reduce((s,m)=>s+getMemberTotalSubscription(m),0);
+  const emergencyFromSubs=totalSubscriptions*0.15;
+  const nonRefundable=emergencyLog.filter(l=>l.type==='غير مسترد').reduce((s,l)=>s+l.amount,0);
+  const totalZakat=zakatLog.reduce((s,l)=>s+l.amount,0);
+  const currentBalance=emergencyFromSubs-nonRefundable-totalZakat;
+  const totalLoansRemaining=loans.reduce((s,l)=>s+getLoanRemaining(l),0);
+  const netSubs=totalSubscriptions*0.85;
+  const available=netSubs-totalLoansRemaining-nonRefundable+AVAILABLE_LENDING_ADJUSTMENT;
+  return {totalSubscriptions,netSubs,emergencyFromSubs,nonRefundable,totalZakat,currentBalance,totalLoansRemaining,available:Math.max(0,available)};
+}
 
-    // مجموع المتبقي من القرض = المتبقي من القرض الشهر الماضي - قسط القرض المحول
-    function getLoanRemaining(loan) {
-        let remaining = (loan.remainingLastMonth || 0) - (loan.monthlyPayment || 0);
-        return Math.max(0, remaining);
-    }
+function updateStatsDisplay(){
+  const e=calculateEmergencyFund();
+  const totalBalance=e.available+e.currentBalance;
+  setText('emergencyBalance',Math.round(e.currentBalance).toLocaleString());
+  setText('zakatBalance',Math.round(e.totalZakat).toLocaleString());
+  setText('totalBalance',Math.round(totalBalance).toLocaleString());
+  setText('availableAmount',Math.round(e.available).toLocaleString());
+  setText('totalLoansAmount',Math.round(e.totalLoansRemaining).toLocaleString());
+  setText('statsEmergency',Math.round(e.currentBalance).toLocaleString());
+  setText('statsTotalSub',Math.round(e.totalSubscriptions).toLocaleString());
+  setText('memberCountStat',members.length);
+  setText('netSubDisplay',Math.round(e.netSubs).toLocaleString());
+  setText('totalLentDisplay',Number(totalLent||0).toLocaleString());
+  let neg=members.filter(m=>getMemberWithdrawal(m)<0).length;
+  setText('negWithdrawalsDisplay',neg);
+  setText('loanRatioDisplay',e.totalSubscriptions?((e.totalLoansRemaining/e.totalSubscriptions)*100).toFixed(2)+'%':'0%');
+  const emgDetail=document.querySelector('.emergency-detail');
+  if(emgDetail){
+    emgDetail.innerHTML=`💰 15% من الاشتراكات: ${Math.round(e.emergencyFromSubs).toLocaleString()} ريال<br>
+    📤 (-) دعم غير مسترد: ${Math.round(e.nonRefundable).toLocaleString()} ريال<br>
+    📿 (-) الزكاة: ${Math.round(e.totalZakat).toLocaleString()} ريال<br>
+    ✅ الرصيد: ${Math.round(e.currentBalance).toLocaleString()} ريال`;
+  }
+  const bd=document.getElementById('emergencyBreakdown');
+  if(bd){
+    bd.innerHTML=`
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>💰 إجمالي الاشتراكات</span><strong>${Math.round(e.totalSubscriptions).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>✅ صافي (85%)</span><strong>${Math.round(e.netSubs).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>🏦 (-) القروض</span><strong style="color:#dc3545">${Math.round(e.totalLoansRemaining).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>🆘 (-) دعم غير مسترد</span><strong style="color:#dc3545">${Math.round(e.nonRefundable).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>➕ (+) قيمة ثابتة</span><strong style="color:#2e7d32">2,000</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:8px;background:#d4e8d4;border-radius:8px;margin-top:5px;"><span><strong>💵 المتاح للإقراض</strong></span><strong style="color:#2e7d32;font-size:15px">${Math.round(e.available).toLocaleString()}</strong></div>
+    <div style="margin-top:15px;padding-top:10px;border-top:2px solid #1a2a4a;">
+    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>🆘 15% من الاشتراكات</span><strong>${Math.round(e.emergencyFromSubs).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>📤 (-) دعم غير مسترد</span><strong style="color:#dc3545">${Math.round(e.nonRefundable).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>📿 (-) الزكاة</span><strong style="color:#dc3545">${Math.round(e.totalZakat).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>✅ رصيد الطوارئ</span><strong style="color:#2e7d32">${Math.round(e.currentBalance).toLocaleString()}</strong></div>
+    </div>`;
+  }
+}
+function setText(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
 
-    // حاسبة الانسحاب = صافي الاشتراك 85% - مجموع المتبقي من القرض
-    function getMemberWithdrawal(member) {
-        let loan = loans.find(l => l.memberId === member.id);
-        let loanRemaining = loan ? getLoanRemaining(loan) : 0;
-        return getMemberNetSubscription(member) - loanRemaining;
-    }
+// ============ المزامنة ============
+function showSettingsPage(){
+  showPage('settingsPage');
+  document.getElementById('apiUrl').value=apiUrl;
+  document.getElementById('autoSyncToggle').checked=isAutoSyncEnabled;
+  updateAutoSyncStatus();updateCloudStatus();
+}
+function saveApiUrl(){apiUrl=document.getElementById('apiUrl').value.trim();localStorage.setItem('apiUrl',apiUrl);showMessage('✅ تم الحفظ');updateCloudStatus();}
+function updateCloudStatus(){const d=document.getElementById('cloudStatus');if(apiUrl){d.innerHTML='✅ الرابط محفوظ';d.style.color='#2e7d32';}else{d.innerHTML='⚠️ أدخل الرابط';d.style.color='#e65100';}}
+function updateAutoSyncStatus(){
+  const s=document.getElementById('autoSyncStatus'),b=document.getElementById('autoSyncBadge');
+  if(isAutoSyncEnabled&&autoSyncInterval){s.innerHTML='🟢 مفعلة كل 15 دقيقة';s.style.color='#2e7d32';b.innerHTML='🔄 تزامن مفعل';b.style.background='#2e7d32';}
+  else{s.innerHTML='⚪ غير مفعلة';s.style.color='#666';b.innerHTML='⏸ متوقف';b.style.background='#666';}
+}
+function toggleAutoSync(){
+  isAutoSyncEnabled=document.getElementById('autoSyncToggle').checked;
+  localStorage.setItem('autoSyncEnabled',isAutoSyncEnabled);
+  if(isAutoSyncEnabled){startAutoSync();showMessage('🟢 تم التفعيل');}else{stopAutoSync();showMessage('⚪ تم الإيقاف');}
+  updateAutoSyncStatus();
+}
+function startAutoSync(){
+  stopAutoSync();
+  if(apiUrl&&isAutoSyncEnabled){setTimeout(()=>{if(isAutoSyncEnabled)syncFromCloud(true);},3000);autoSyncInterval=setInterval(()=>{if(isAutoSyncEnabled&&apiUrl)syncFromCloud(true);},900000);}
+}
+function stopAutoSync(){if(autoSyncInterval){clearInterval(autoSyncInterval);autoSyncInterval=null;}}
 
-    function getEmergencyRemaining() { return calculateEmergencyFund().currentBalance; }
+async function syncFromCloud(silent=false){
+  if(!apiUrl){if(!silent)showMessage('❌ أدخل الرابط');return;}
+  if(!silent)showMessage('⏳ جاري التحميل...');
+  try{
+    const res=await fetch(apiUrl+'?t='+Date.now(),{cache:'no-store'});
+    const data=await res.json();
+    if(data.error)throw new Error(data.error);
+    if(data.members&&data.members.length){
+      members=members.map((m,i)=>{
+        const s=data.members[i];
+        if(!s)return m;
+        return {...m, name:s.name||m.name, joinDate:s.joinDate||m.joinDate,
+          currentSubBalance:num(s.currentSubBalance), lastMonthSubAmount:num(s.lastMonthSubAmount),
+          loanRequestDate:s.loanRequestDate||m.loanRequestDate, loanMaxLimit:num(s.loanMaxLimit), loanPaidDate:s.loanPaidDate||m.loanPaidDate};
+      });
+      loans=loans.map((l,i)=>{
+        const s=(data.members||[]).find(x=>x.name===members.find(m=>m.id===l.memberId)?.name);
+        if(!s)return l;
+        return {...l, monthlyPayment:num(s.monthlyPayment), remainingLastMonth:num(s.remainingLastMonth)};
+      });
+    }
+    if(data.emergencyLog)emergencyLog=data.emergencyLog.map((e,i)=>({date:e.date||'',label:e.label||'',amount:num(e.amount),type:e.type||'غير مسترد'}));
+    if(data.zakatLog)zakatLog=data.zakatLog.map(z=>({year:z.year,amount:num(z.amount)}));
+    if(data.totalLent!==undefined&&data.totalLent>0)totalLent=num(data.totalLent);
+    saveAllData();refreshAll();
+    if(!silent)showMessage('✅ تم التحميل');
+    document.getElementById('cloudStatus').innerHTML='✅ آخر تحديث: '+new Date().toLocaleTimeString();
+  }catch(err){if(!silent)showMessage('❌ '+err.message);}
+}
+async function forceSyncFromCloud(){await syncFromCloud(false);}
+function saveToCloud(){
+  if(!apiUrl){showMessage('❌ أدخل الرابط');return;}
+  document.getElementById('codeModal').style.display='flex';
+  document.getElementById('secretCode').focus();
+  pendingAction='saveToCloud';
+}
+async function executeSaveToCloud(){
+  showMessage('⏳ جاري الرفع...');
+  const payload={
+    members:members.map(m=>({
+      name:m.name,joinDate:m.joinDate,
+      lastMonthSubAmount:m.lastMonthSubAmount||0,
+      currentSubBalance:m.currentSubBalance||0,
+      monthlyPayment:(loans.find(l=>l.memberId===m.id)||{}).monthlyPayment||0,
+      remainingLastMonth:(loans.find(l=>l.memberId===m.id)||{}).remainingLastMonth||0,
+      loanRequestDate:m.loanRequestDate||'',loanMaxLimit:m.loanMaxLimit||0,loanPaidDate:m.loanPaidDate||''
+    })),
+    emergencyLog,zakatLog,totalLent
+  };
+  try{
+    await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    showMessage('✅ تم الرفع');document.getElementById('cloudStatus').innerHTML='✅ تم الرفع '+new Date().toLocaleTimeString();
+  }catch(err){showMessage('❌ '+err.message);}
+}
 
-    // ========== دوال إظهار/إخفاء السجلات ==========
-    function toggleSubscriptionsHistory() {
-        showSubscriptionsHistory = !showSubscriptionsHistory;
-        const container = document.getElementById('subscriptionsHistoryContainer');
-        if (showSubscriptionsHistory) { container.classList.add('show'); displaySubscriptionsHistory(); }
-        else { container.classList.remove('show'); }
-    }
-    
-    function toggleLoanPaymentsHistory() {
-        showLoanPaymentsHistory = !showLoanPaymentsHistory;
-        const container = document.getElementById('loanPaymentsHistoryContainer');
-        if (showLoanPaymentsHistory) { container.classList.add('show'); displayLoanPaymentsHistory(); }
-        else { container.classList.remove('show'); }
-    }
+// ============ CRUD ============
+function saveAllData(){
+  localStorage.setItem('family_members',JSON.stringify(members));
+  localStorage.setItem('family_loans',JSON.stringify(loans));
+  localStorage.setItem('family_emergency_log',JSON.stringify(emergencyLog));
+  localStorage.setItem('family_zakat_log',JSON.stringify(zakatLog));
+  localStorage.setItem('family_total_lent',String(totalLent));
+  localStorage.setItem('family_phones',JSON.stringify(adminPhones));
+  localStorage.setItem('family_subscriptions_history',JSON.stringify(subscriptionsHistory));
+  localStorage.setItem('family_loan_payments_history',JSON.stringify(loanPaymentsHistory));
+  localStorage.setItem('family_withdrawals_history',JSON.stringify(withdrawalsHistory));
+  localStorage.setItem('apiUrl',apiUrl);
+}
+function loadData(){
+  const sM=localStorage.getItem('family_members');
+  members=sM?JSON.parse(sM):JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
+  const sL=localStorage.getItem('family_loans');
+  loans=sL?JSON.parse(sL):JSON.parse(JSON.stringify(ORIGINAL_LOANS));
+  const sE=localStorage.getItem('family_emergency_log');
+  emergencyLog=sE?JSON.parse(sE):JSON.parse(JSON.stringify(ORIGINAL_EMERGENCY_LOG));
+  const sZ=localStorage.getItem('family_zakat_log');
+  zakatLog=sZ?JSON.parse(sZ):JSON.parse(JSON.stringify(ORIGINAL_ZAKAT_LOG));
+  totalLent=parseFloat(localStorage.getItem('family_total_lent'))||144700;
+  const sP=localStorage.getItem('family_phones');if(sP)adminPhones=JSON.parse(sP);
+  const sS=localStorage.getItem('family_subscriptions_history');if(sS)subscriptionsHistory=JSON.parse(sS);
+  const sLP=localStorage.getItem('family_loan_payments_history');if(sLP)loanPaymentsHistory=JSON.parse(sLP);
+  const sW=localStorage.getItem('family_withdrawals_history');if(sW)withdrawalsHistory=JSON.parse(sW);
+  saveAllData();
+}
+function num(v){return (v===null||v===''||isNaN(v))?0:Number(v);}
 
-    // ========== دوال المزامنة ==========
-    function showSettingsPage() { 
-        showPage('settingsPage'); 
-        document.getElementById('apiUrl').value = apiUrl;
-        document.getElementById('autoSyncToggle').checked = isAutoSyncEnabled;
-        updateAutoSyncStatus();
-        updateCloudStatus();
-    }
-    
-    function saveApiUrl() {
-        apiUrl = document.getElementById('apiUrl').value;
-        localStorage.setItem('apiUrl', apiUrl);
-        showMessage('✅ تم حفظ رابط التطبيق');
-        updateCloudStatus();
-    }
-    
-    function updateCloudStatus() {
-        let statusDiv = document.getElementById('cloudStatus');
-        if (apiUrl) { statusDiv.innerHTML = '✅ الرابط محفوظ - جاهز للمزامنة'; statusDiv.style.color = '#2e7d32'; }
-        else { statusDiv.innerHTML = '⚠️ الرجاء إدخال رابط التطبيق'; statusDiv.style.color = '#e65100'; }
-    }
-    
-    function updateAutoSyncStatus() {
-        let statusDiv = document.getElementById('autoSyncStatus');
-        if (isAutoSyncEnabled && autoSyncInterval) {
-            statusDiv.innerHTML = '🟢 المزامنة التلقائية مفعلة - سيتم التحميل كل 15 دقيقة';
-            statusDiv.style.color = '#2e7d32';
-            document.getElementById('autoSyncBadge').innerHTML = '🔄 تزامن تلقائي مفعل';
-            document.getElementById('autoSyncBadge').style.background = '#2e7d32';
-        } else {
-            statusDiv.innerHTML = '⚪ المزامنة التلقائية غير مفعلة';
-            statusDiv.style.color = '#666';
-            document.getElementById('autoSyncBadge').innerHTML = '⏸ تزامن تلقائي متوقف';
-            document.getElementById('autoSyncBadge').style.background = '#666';
-        }
-    }
-    
-    function toggleAutoSync() {
-        isAutoSyncEnabled = document.getElementById('autoSyncToggle').checked;
-        localStorage.setItem('autoSyncEnabled', isAutoSyncEnabled);
-        if (isAutoSyncEnabled) { startAutoSync(); showMessage('🟢 تم تفعيل المزامنة التلقائية (كل 15 دقيقة)'); }
-        else { stopAutoSync(); showMessage('⚪ تم إيقاف المزامنة التلقائية'); }
-        updateAutoSyncStatus();
-    }
-    
-    function startAutoSync() {
-        if (autoSyncInterval) clearInterval(autoSyncInterval);
-        if (apiUrl && isAutoSyncEnabled) {
-            setTimeout(() => { if (isAutoSyncEnabled) syncFromCloud(true); }, 3000);
-            autoSyncInterval = setInterval(() => { if (isAutoSyncEnabled && apiUrl) syncFromCloud(true); }, 900000);
-        }
-    }
-    
-    function stopAutoSync() {
-        if (autoSyncInterval) { clearInterval(autoSyncInterval); autoSyncInterval = null; }
-    }
-    
-    function checkCloudPassword() {
-        pendingCloudAction = 'saveToCloud';
-        document.getElementById('codeModal').style.display = 'flex';
-        document.getElementById('secretCode').focus();
-    }
-    
-    async function executeSaveToCloud() {
-        if (!apiUrl) { showMessage('❌ الرجاء إدخال رابط التطبيق أولاً'); return; }
-        showMessage('⏳ جاري رفع البيانات إلى السحابة...');
-        let data = { 
-            members, loans, emergencyLog, 
-            zakatBalance, zakatLog, adminPhones, subscriptionsHistory, 
-            loanPaymentsHistory, withdrawalsHistory, customStatsData
-        };
-        try {
-            await fetch(apiUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-            showMessage('✅ تم رفع البيانات إلى السحابة بنجاح');
-            document.getElementById('cloudStatus').innerHTML = '✅ تم الرفع بنجاح ' + new Date().toLocaleTimeString();
-        } catch(err) { showMessage('❌ خطأ في الرفع: ' + err.message); }
-    }
-    
-    async function syncFromCloud(silent = false) {
-        if (!apiUrl) { if (!silent) showMessage('❌ الرجاء إدخال رابط التطبيق أولاً'); return; }
-        if (!silent) showMessage('⏳ جاري التحميل من السحابة...');
-        try {
-            let response = await fetch(apiUrl);
-            let data = await response.json();
-            if (data.members) members = data.members;
-            if (data.loans) loans = data.loans;
-            if (data.emergencyLog) emergencyLog = data.emergencyLog;
-            if (data.zakatBalance !== undefined) zakatBalance = data.zakatBalance;
-            if (data.zakatLog) zakatLog = data.zakatLog;
-            if (data.adminPhones) adminPhones = data.adminPhones;
-            if (data.subscriptionsHistory) subscriptionsHistory = data.subscriptionsHistory;
-            if (data.loanPaymentsHistory) loanPaymentsHistory = data.loanPaymentsHistory;
-            if (data.withdrawalsHistory) withdrawalsHistory = data.withdrawalsHistory;
-            if (data.customStatsData) customStatsData = data.customStatsData;
-            if (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) zakatBalance = customStatsData.zakatBalance;
-            localStorage.setItem('customStatsData', JSON.stringify(customStatsData));
-            saveAllData();
-            refreshAll();
-            if (!silent) showMessage('✅ تم تحميل أحدث البيانات من السحابة');
-            document.getElementById('cloudStatus').innerHTML = '✅ آخر تحديث: ' + new Date().toLocaleTimeString();
-        } catch(err) { if (!silent) showMessage('❌ خطأ في التحميل: ' + err.message); }
-    }
-    
-    async function forceSyncFromCloud() {
-        if (!apiUrl) { showMessage('❌ الرجاء إدخال رابط التطبيق أولاً'); return; }
-        showMessage('⏳ جاري التحميل القسري...');
-        try {
-            let response = await fetch(apiUrl + '?t=' + Date.now(), { cache: 'no-store' });
-            let data = await response.json();
-            if (data.members) members = data.members;
-            if (data.loans) loans = data.loans;
-            if (data.emergencyLog) emergencyLog = data.emergencyLog;
-            if (data.zakatBalance !== undefined) zakatBalance = data.zakatBalance;
-            if (data.zakatLog) zakatLog = data.zakatLog;
-            if (data.adminPhones) adminPhones = data.adminPhones;
-            if (data.subscriptionsHistory) subscriptionsHistory = data.subscriptionsHistory;
-            if (data.loanPaymentsHistory) loanPaymentsHistory = data.loanPaymentsHistory;
-            if (data.withdrawalsHistory) withdrawalsHistory = data.withdrawalsHistory;
-            if (data.customStatsData) customStatsData = data.customStatsData;
-            if (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) zakatBalance = customStatsData.zakatBalance;
-            localStorage.setItem('customStatsData', JSON.stringify(customStatsData));
-            saveAllData();
-            refreshAll();
-            showMessage('✅ تم التحميل القسري بنجاح');
-            document.getElementById('cloudStatus').innerHTML = '✅ تم التحديث القسري: ' + new Date().toLocaleTimeString();
-        } catch(err) { showMessage('❌ خطأ: ' + err.message); }
-    }
+// ============ عرض ============
+function showMessage(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='membersPage')displayMembers();
+  if(id==='loansPage')displayLoans();
+  if(id==='subscriptionsPage'){fillSelects();if(showSubscriptionsHistory)displaySubscriptionsHistory();if(showLoanPaymentsHistory)displayLoanPaymentsHistory();}
+  if(id==='statsPage')updateStatsDisplay();
+  if(id==='adminControlPage')updateAdminSelects();
+  updateHomeCounts();
+}
+function updateHomeCounts(){
+  setText('homeMemberCount',members.length+' عضو');
+  setText('homeLoanCount',loans.filter(l=>getLoanRemaining(l)>0).length+' قرض');
+}
+function getMembershipLevel(jd){
+  const t=new Date(),j=new Date(jd);
+  let y=t.getFullYear()-j.getFullYear();
+  if(t.getMonth()<j.getMonth())y--;
+  if(y>=5)return 'diamond';if(y>=3)return 'gold';return 'normal';
+}
+function displayMembers(){
+  const q=(document.getElementById('searchMember')?.value||'').toLowerCase();
+  const list=members.filter(m=>m.name.toLowerCase().includes(q));
+  let html='';
+  list.forEach(m=>{
+    const total=getMemberTotalSubscription(m),net=getMemberNetSubscription(m);
+    const lr=getMemberLoanRemaining(m.id),wd=net-lr;
+    const lvl=getMembershipLevel(m.joinDate);
+    const badge=lvl==='diamond'?'<span class="diamond-badge">💎 ماسي</span>':(lvl==='gold'?'<span class="gold-badge">⭐ ذهبي</span>':'');
+    html+=`<div class="card"><div class="member-row"><div><div class="member-name">${m.name} ${badge}</div><div class="member-small">📅 ${m.joinDate} | 📞 ${m.phone}</div></div>
+    <div class="balance-detail">💰 رصيد: ${(m.currentSubBalance||0).toLocaleString()}<br>➕ محول: ${(m.lastMonthSubAmount||0).toLocaleString()}<br>📊 مجموع: ${total.toLocaleString()}<br>✅ صافي: ${Math.round(net).toLocaleString()}<br>🏦 (-) قرض: ${lr.toLocaleString()}<br>💵 <strong style="color:${wd>=0?'#2e7d32':'#dc3545'}">انسحاب: ${Math.round(wd).toLocaleString()}</strong></div></div>
+    <div class="flex-btns"><button class="btn-small btn-gold" onclick="openEditMember(${m.id})">✏️ تعديل</button><button class="btn-small btn-dark" onclick="openLoanRequest('${m.name}','${m.phone}')">📱 طلب قرض</button><button class="btn-small btn-warning" onclick="showWithdrawalCalculator(${m.id})">💰 انسحاب</button></div></div>`;
+  });
+  document.getElementById('membersList').innerHTML=html||'<p style="text-align:center">لا نتائج</p>';
+}
+function displayLoans(){
+  const act=loans.filter(l=>getLoanRemaining(l)>0||(l.remainingLastMonth||0)>0);
+  if(!act.length){document.getElementById('loansList').innerHTML='<p style="text-align:center">لا قروض نشطة</p>';return;}
+  let html='';
+  act.forEach(l=>{
+    const m=members.find(x=>x.id===l.memberId);const rem=getLoanRemaining(l);
+    html+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="member-name">${m?m.name:'-'}</div><button class="btn-small btn-warning" onclick="showEarlyRepayment(${l.id})">🚀 سداد مبكر</button></div>
+    <div style="display:flex;justify-content:space-between"><span>📅 قسط: ${(l.monthlyPayment||0).toLocaleString()}</span><span>📆 متبقي سابق: ${(l.remainingLastMonth||0).toLocaleString()}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-top:5px;"><span style="color:#e65100">⚡ المتبقي: ${rem.toLocaleString()}</span><span>📅 ${l.loanDate||'-'}</span></div></div>`;
+  });
+  document.getElementById('loansList').innerHTML=html;
+}
+function updateAdminSelects(){
+  const opt='<option value="">اختر العضو</option>'+members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  ['loanMember','subMemberSelect','loanPaymentMember','supportMember'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opt;});
+  document.getElementById('phone1').value=adminPhones.phone1;
+  document.getElementById('phone2').value=adminPhones.phone2;
+  document.getElementById('phone3').value=adminPhones.phone3;
+}
+function fillSelects(){updateAdminSelects();}
 
-    // ========== حساب الانسحاب ==========
-    function calculateWithdrawalAmount(member) {
-        let totalSubscription = getMemberTotalSubscription(member);
-        let netSubscription = getMemberNetSubscription(member);
-        let loan = loans.find(l => l.memberId === member.id);
-        let loanRemaining = loan ? getLoanRemaining(loan) : 0;
-        let withdrawal = netSubscription - loanRemaining;
-        return { totalSubscription, netSubscription, loanRemaining, withdrawal };
-    }
-    
-    // ========== السداد المبكر ==========
-    function showEarlyRepayment(loanId) {
-        pendingLoanId = loanId;
-        let loan = loans.find(l => l.id == loanId);
-        if (!loan) { showMessage('❌ القرض غير موجود'); return; }
-        let remaining = getLoanRemaining(loan);
-        document.getElementById('earlyRepaymentInfo').innerHTML = `
-            <div style="text-align:right">
-                <p><strong>👤 المقترض:</strong> ${loan.memberName}</p>
-                <p><strong>📅 القسط الشهري:</strong> ${(loan.monthlyPayment||0).toLocaleString()} ريال</p>
-                <p><strong>⚡ المتبقي من الشهر الماضي:</strong> ${(loan.remainingLastMonth||0).toLocaleString()} ريال</p>
-                <p><strong>🚀 سيتم تسديد:</strong> ${remaining.toLocaleString()} ريال دفعة واحدة</p>
-            </div>
-        `;
-        document.getElementById('codeModal').style.display = 'flex';
-        document.getElementById('secretCode').focus();
-        pendingAction = 'earlyRepayment';
-    }
-    
-    function confirmEarlyRepayment() {
-        let loan = loans.find(l => l.id == pendingLoanId);
-        if (!loan) { showMessage('❌ القرض غير موجود'); closeModal(); return; }
-        let remainingAmount = getLoanRemaining(loan);
-        if (remainingAmount <= 0) { showMessage('❌ لا يوجد مبلغ متبقي للسداد'); closeModal(); return; }
-        loanPaymentsHistory.unshift({
-            date: new Date().toISOString().split('T')[0],
-            memberId: loan.memberId, memberName: loan.memberName,
-            amount: remainingAmount, remainingAfter: 0,
-            loanId: loan.id, type: 'السداد المبكر'
-        });
-        loan.remainingLastMonth = loan.monthlyPayment;
-        loan.monthlyPayment = 0;
-        saveAllData();
-        refreshAll();
-        showMessage(`✅ تم تسجيل السداد المبكر للقرض بقيمة ${remainingAmount.toLocaleString()} ريال`);
-        closeModal();
-    }
-    
-    // ========== تنفيذ الانسحاب ==========
-    function showWithdrawalCalculator(memberId) {
-        let member = members.find(m => m.id == memberId);
-        if (!member) { showMessage('❌ العضو غير موجود'); return; }
-        let calc = calculateWithdrawalAmount(member);
-        pendingWithdrawalMember = member;
-        pendingWithdrawalCalc = calc;
-        let html = `
-            <div class="withdrawal-calculation">
-                <p><strong>👤 العضو:</strong> ${member.name}</p>
-                <p>💰 مجموع الاشتراك: ${calc.totalSubscription.toLocaleString()} ريال</p>
-                <p>✅ صافي الاشتراك (85%): ${calc.netSubscription.toLocaleString()} ريال</p>
-                <p>🏦 (-) مجموع المتبقي من القرض: ${calc.loanRemaining.toLocaleString()} ريال</p>
-                <hr>
-        `;
-        if (calc.withdrawal <= 0) {
-            html += `<p style="color:#dc3545; font-weight:bold;">❌ لا يوجد حق انسحاب (عليه مبلغ)</p></div>`;
-            document.getElementById('confirmWithdrawalBtn').style.display = 'none';
-        } else {
-            html += `<p style="font-size:20px; font-weight:bold; color:#2e7d32;">✅ حق الانسحاب = ${calc.withdrawal.toLocaleString()} ريال</p></div>`;
-            document.getElementById('confirmWithdrawalBtn').style.display = 'block';
-        }
-        document.getElementById('withdrawalCalculation').innerHTML = html;
-        document.getElementById('withdrawalCalculatorModal').style.display = 'flex';
-    }
-    
-    function requestWithdrawalCode() {
-        if (!pendingWithdrawalMember || !pendingWithdrawalCalc) { showMessage('❌ خطأ في بيانات الانسحاب'); closeModal(); return; }
-        if (pendingWithdrawalCalc.withdrawal <= 0) { showMessage('❌ لا يمكن تنفيذ الانسحاب (القيمة صفر أو سالبة)'); closeModal(); return; }
-        document.getElementById('withdrawalCalculatorModal').style.display = 'none';
-        document.getElementById('codeModal').style.display = 'flex';
-        document.getElementById('secretCode').focus();
-        pendingAction = 'executeWithdrawal';
-    }
-    
-    function executeWithdrawal() {
-        if (!pendingWithdrawalMember || !pendingWithdrawalCalc) { showMessage('❌ خطأ في بيانات الانسحاب'); closeModal(); return; }
-        let withdrawalAmount = pendingWithdrawalCalc.withdrawal;
-        withdrawalsHistory.push({
-            date: new Date().toISOString().split('T')[0],
-            memberId: pendingWithdrawalMember.id,
-            memberName: pendingWithdrawalMember.name,
-            memberPhone: pendingWithdrawalMember.phone,
-            joinDate: pendingWithdrawalMember.joinDate,
-            amount: withdrawalAmount,
-            remainingDebt: pendingWithdrawalCalc.loanRemaining,
-            calculation: {
-                totalSubscription: pendingWithdrawalCalc.totalSubscription,
-                netSubscription: pendingWithdrawalCalc.netSubscription,
-                loanRemaining: pendingWithdrawalCalc.loanRemaining
-            }
-        });
-        loans = loans.filter(l => l.memberId !== pendingWithdrawalMember.id);
-        members = members.filter(m => m.id !== pendingWithdrawalMember.id);
-        saveAllData();
-        refreshAll();
-        showMessage(`✅ تم تنفيذ انسحاب العضو ${pendingWithdrawalMember.name} بمبلغ ${withdrawalAmount.toLocaleString()} ريال`);
-        pendingWithdrawalMember = null;
-        pendingWithdrawalCalc = null;
-        closeModal();
-    }
-    
-    function showWithdrawalLog() {
-        let container = document.getElementById('withdrawalLogList');
-        if (withdrawalsHistory.length === 0) { container.innerHTML = '<p style="text-align:center; opacity:0.6;">لا توجد سجلات انسحاب</p>'; }
-        else {
-            container.innerHTML = withdrawalsHistory.map((log, index) => `
-                <div style="background:#f5f0e6; padding:10px; border-radius:10px; margin-bottom:8px;">
-                    <div><span>📅 ${log.date}</span> | <span>👤 ${log.memberName}</span></div>
-                    <div>💰 مبلغ الانسحاب: ${log.amount.toLocaleString()} ريال</div>
-                    <div>📊 المتبقي من القروض: ${log.remainingDebt ? log.remainingDebt.toLocaleString() : '0'} ريال</div>
-                    <div style="margin-top:8px;"><button class="btn-small btn-success" onclick="restoreWithdrawnMember(${index})">🔄 إعادة العضو</button></div>
-                </div>
-            `).join('');
-        }
-        document.getElementById('withdrawalLogModal').style.display = 'flex';
-    }
-    
-    function restoreWithdrawnMember(index) {
-        let log = withdrawalsHistory[index];
-        if (!log) { showMessage('❌ السجل غير موجود'); return; }
-        let existingMember = members.find(m => m.id == log.memberId);
-        if (existingMember) { showMessage(`❌ العضو ${log.memberName} موجود بالفعل في القائمة`); return; }
-        if (confirm(`⚠️ هل أنت متأكد من إعادة العضو "${log.memberName}"؟`)) {
-            let newMember = {
-                id: log.memberId, name: log.memberName,
-                phone: log.memberPhone || 'رقم غير متوفر',
-                joinDate: log.joinDate || new Date().toISOString().split('T')[0],
-                currentSubBalance: log.calculation?.totalSubscription || 0,
-                lastMonthSubAmount: 0,
-                totalPaid: log.calculation?.totalSubscription || 0,
-                monthlySub: 200,
-                loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''
-            };
-            members.push(newMember);
-            withdrawalsHistory.splice(index, 1);
-            saveAllData();
-            refreshAll();
-            closeModal();
-            showMessage(`✅ تم إعادة العضو ${log.memberName} بنجاح`);
-        }
-    }
+// ============ العمليات ============
+function addMember(){
+  const name=document.getElementById('newMemberName').value.trim(),phone=document.getElementById('newMemberPhone').value.trim();
+  if(!name||!phone){showMessage('❌ أدخل الاسم والجوال');return;}
+  const id=Math.max(0,...members.map(m=>m.id))+1;
+  members.push({id,name,phone,joinDate:new Date().toISOString().split('T')[0],currentSubBalance:0,lastMonthSubAmount:0,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''});
+  saveAllData();refreshAll();showMessage('✅ تمت الإضافة');
+  document.getElementById('newMemberName').value='';document.getElementById('newMemberPhone').value='';
+}
+function addLoan(){
+  const memberId=parseInt(document.getElementById('loanMember').value);
+  const amount=parseFloat(document.getElementById('loanAmount').value);
+  const inst=parseFloat(document.getElementById('loanInstallment').value);
+  const ld=document.getElementById('loanDate').value||new Date().toISOString().split('T')[0];
+  if(!memberId||!amount||!inst){showMessage('❌ املأ الحقول');return;}
+  const existing=loans.find(l=>l.memberId===memberId);
+  if(existing){existing.monthlyPayment=inst;existing.remainingLastMonth=amount;existing.loanDate=ld;}
+  else{loans.push({id:Math.max(0,...loans.map(l=>l.id))+1,memberId,monthlyPayment:inst,remainingLastMonth:amount,loanDate:ld});}
+  saveAllData();refreshAll();showMessage('✅ تمت إضافة القرض');
+  document.getElementById('loanAmount').value='';document.getElementById('loanInstallment').value='';document.getElementById('loanDate').value='';
+}
+function savePhones(){adminPhones={phone1:document.getElementById('phone1').value,phone2:document.getElementById('phone2').value,phone3:document.getElementById('phone3').value};saveAllData();showMessage('✅ تم الحفظ');}
+function openLoanRequest(name,phone){
+  const msg=`السلام عليكم، أنا ${name} أود طلب قرض. رقمي: ${phone}`;
+  document.getElementById('whatsappLinks').innerHTML=`<a href="https://wa.me/${adminPhones.phone1}?text=${encodeURIComponent(msg)}" class="whatsapp-link">📱 الأول - ${adminPhones.phone1}</a><a href="https://wa.me/${adminPhones.phone2}?text=${encodeURIComponent(msg)}" class="whatsapp-link">📱 الثاني - ${adminPhones.phone2}</a><a href="https://wa.me/${adminPhones.phone3}?text=${encodeURIComponent(msg)}" class="whatsapp-link">📱 الثالث - ${adminPhones.phone3}</a>`;
+  document.getElementById('loanModal').style.display='flex';
+}
+function openEditMember(id){pendingMemberId=id;document.getElementById('codeModal').style.display='flex';document.getElementById('secretCode').focus();pendingAction='editMember';}
+function showEditMemberModal(){
+  const m=members.find(x=>x.id===pendingMemberId);if(!m)return;
+  document.getElementById('editMemberId').value=m.id;
+  document.getElementById('editMemberName').value=m.name;
+  document.getElementById('editMemberPhone').value=m.phone;
+  document.getElementById('editMemberCurrentBalance').value=m.currentSubBalance||0;
+  document.getElementById('editMemberLastMonth').value=m.lastMonthSubAmount||0;
+  document.getElementById('editMemberModal').style.display='flex';pendingMemberId=null;
+}
+function saveMemberEdit(){
+  const id=parseInt(document.getElementById('editMemberId').value);
+  const m=members.find(x=>x.id===id);if(!m)return;
+  m.name=document.getElementById('editMemberName').value;
+  m.phone=document.getElementById('editMemberPhone').value;
+  m.currentSubBalance=parseFloat(document.getElementById('editMemberCurrentBalance').value)||0;
+  m.lastMonthSubAmount=parseFloat(document.getElementById('editMemberLastMonth').value)||0;
+  saveAllData();refreshAll();showMessage('✅ تم التعديل');closeModal();
+}
+function recordMemberSubscription(){
+  const mid=document.getElementById('subMemberSelect').value;
+  const amt=parseFloat(document.getElementById('subAmount').value)||200;
+  const date=document.getElementById('subDate').value||new Date().toISOString().split('T')[0];
+  if(!mid){showMessage('❌ اختر العضو');return;}
+  const m=members.find(x=>x.id==mid);
+  m.lastMonthSubAmount=amt;
+  subscriptionsHistory.unshift({date,memberId:m.id,memberName:m.name,amount:amt});
+  saveAllData();refreshAll();showMessage(`✅ تم تسجيل ${amt} للعضو ${m.name}`);
+  document.getElementById('subAmount').value='';
+}
+function showMultiSubscriptionsModal(){
+  document.getElementById('membersCheckboxList').innerHTML=members.map(m=>`<div class="member-checkbox-item"><input type="checkbox" value="${m.id}" id="ms_${m.id}"><label for="ms_${m.id}">${m.name}</label></div>`).join('');
+  document.getElementById('bulkSubAmount').value='200';
+  document.getElementById('bulkSubDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('multiSubModal').style.display='flex';
+}
+function confirmMultiSubscriptions(){
+  const cbs=document.querySelectorAll('#membersCheckboxList input:checked');
+  const amt=parseFloat(document.getElementById('bulkSubAmount').value)||200;
+  const date=document.getElementById('bulkSubDate').value;
+  let c=0;
+  cbs.forEach(cb=>{const m=members.find(x=>x.id==cb.value);if(m){m.lastMonthSubAmount=amt;subscriptionsHistory.unshift({date,memberId:m.id,memberName:m.name,amount:amt});c++;}});
+  if(c>0){saveAllData();refreshAll();showMessage(`✅ تم لـ ${c} عضو`);}else showMessage('❌ لم يتم اختيار');
+  closeModal();
+}
+function displaySubscriptionsHistory(){
+  const c=document.getElementById('subscriptionsHistoryList');
+  if(!subscriptionsHistory.length){c.innerHTML='<p style="text-align:center">لا سجلات</p>';return;}
+  c.innerHTML=subscriptionsHistory.map((h,i)=>`<div class="history-item"><div>📅 ${h.date} | ${h.memberName}<br>💰 ${h.amount.toLocaleString()}</div><button onclick="undoSubscription(${i})" style="background:#dc3545;color:#fff;border:none;padding:5px 10px;border-radius:8px;">↩️</button></div>`).join('');
+}
+function undoSubscription(i){subscriptionsHistory.splice(i,1);saveAllData();refreshAll();}
+function makeLoanPayment(){
+  const mid=document.getElementById('loanPaymentMember').value;
+  const date=document.getElementById('loanPaymentDate').value||new Date().toISOString().split('T')[0];
+  if(!mid){showMessage('❌ اختر العضو');return;}
+  const loan=loans.find(l=>l.memberId==mid);
+  if(!loan||getLoanRemaining(loan)<=0){showMessage('❌ لا قرض نشط');return;}
+  const amt=loan.monthlyPayment;const rem=getLoanRemaining(loan);
+  loanPaymentsHistory.unshift({date,memberId:loan.memberId,memberName:(members.find(m=>m.id===loan.memberId)||{}).name,amount:amt,remainingAfter:rem,loanId:loan.id});
+  loan.remainingLastMonth=rem;loan.monthlyPayment=0;
+  saveAllData();refreshAll();showMessage(`✅ سداد ${amt}`);
+  document.getElementById('loanPaymentDate').value='';
+}
+function showMultiLoansModal(){
+  const act=loans.filter(l=>getLoanRemaining(l)>0);
+  if(!act.length){showMessage('❌ لا قروض نشطة');return;}
+  document.getElementById('loansCheckboxList').innerHTML=act.map(l=>{const m=members.find(x=>x.id===l.memberId);return `<div class="member-checkbox-item"><input type="checkbox" value="${l.memberId}" id="ml_${l.memberId}"><label for="ml_${l.memberId}">${m?m.name:'-'} - قسط: ${l.monthlyPayment} (متبقي: ${getLoanRemaining(l)})</label></div>`;}).join('');
+  document.getElementById('bulkLoanDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('multiLoansModal').style.display='flex';
+}
+function confirmMultiLoans(){
+  const cbs=document.querySelectorAll('#loansCheckboxList input:checked');
+  const date=document.getElementById('bulkLoanDate').value;
+  let c=0;
+  cbs.forEach(cb=>{const loan=loans.find(l=>l.memberId==cb.value);if(loan&&getLoanRemaining(loan)>0){const amt=loan.monthlyPayment;const rem=getLoanRemaining(loan);loanPaymentsHistory.unshift({date,memberId:loan.memberId,memberName:(members.find(m=>m.id===loan.memberId)||{}).name,amount:amt,remainingAfter:rem,loanId:loan.id});loan.remainingLastMonth=rem;loan.monthlyPayment=0;c++;}});
+  if(c>0){saveAllData();refreshAll();showMessage(`✅ ${c} مقترض`);}else showMessage('❌ لم يتم اختيار');
+  closeModal();
+}
+function displayLoanPaymentsHistory(){
+  const c=document.getElementById('loanPaymentsHistoryList');
+  if(!loanPaymentsHistory.length){c.innerHTML='<p style="text-align:center">لا سجلات</p>';return;}
+  c.innerHTML=loanPaymentsHistory.map((h,i)=>`<div class="loan-payment-item"><div>📅 ${h.date} | ${h.memberName}<br>💰 ${h.amount.toLocaleString()} | متبقي: ${h.remainingAfter.toLocaleString()}</div><button onclick="undoLoanPayment(${i})" style="background:#dc3545;color:#fff;border:none;padding:5px 10px;border-radius:8px;">↩️</button></div>`).join('');
+}
+function undoLoanPayment(i){loanPaymentsHistory.splice(i,1);saveAllData();refreshAll();}
+function toggleSubscriptionsHistory(){showSubscriptionsHistory=!showSubscriptionsHistory;const c=document.getElementById('subscriptionsHistoryContainer');if(showSubscriptionsHistory){c.classList.add('show');displaySubscriptionsHistory();}else c.classList.remove('show');}
+function toggleLoanPaymentsHistory(){showLoanPaymentsHistory=!showLoanPaymentsHistory;const c=document.getElementById('loanPaymentsHistoryContainer');if(showLoanPaymentsHistory){c.classList.add('show');displayLoanPaymentsHistory();}else c.classList.remove('show');}
 
-    // ========== دوال الإحصائيات ==========
-    function calculateStats() {
-        let emg = calculateEmergencyFund();
-        return {
-            totalBalance: customStatsData.totalBalance !== null ? customStatsData.totalBalance : emg.totalSubscriptions,
-            totalLoansAmount: customStatsData.totalLoansAmount !== null ? customStatsData.totalLoansAmount : emg.totalLoansRemaining,
-            availableAmount: emg.availableForLending,
-            emergencyBalance: emg.currentBalance,
-            zakatBalance: (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) ? customStatsData.zakatBalance : zakatLog.reduce((s,l)=>s+l.amount,0),
-            memberCount: customStatsData.memberCount !== null ? customStatsData.memberCount : members.length
-        };
-    }
-    
-    function updateStatsDisplay() {
-        let stats = calculateStats();
-        let emg = calculateEmergencyFund();
-        document.getElementById('totalBalance').innerHTML = stats.totalBalance.toLocaleString();
-        document.getElementById('totalLoansAmount').innerHTML = stats.totalLoansAmount.toLocaleString();
-        document.getElementById('availableAmount').innerHTML = emg.availableForLending.toLocaleString();
-        document.getElementById('statsEmergency').innerHTML = emg.currentBalance.toLocaleString();
-        document.getElementById('statsZakat').innerHTML = stats.zakatBalance.toLocaleString();
-        document.getElementById('memberCountStat').innerHTML = stats.memberCount;
-        document.getElementById('emergencyBalance').innerHTML = emg.currentBalance.toLocaleString();
-        document.getElementById('zakatBalance').innerHTML = stats.zakatBalance.toLocaleString();
-        
-        let emergencyCard = document.querySelector('.emergency-card');
-        if (emergencyCard) {
-            let detail = emergencyCard.querySelector('.emergency-detail');
-            if (!detail) {
-                detail = document.createElement('div');
-                detail.className = 'emergency-detail';
-                emergencyCard.appendChild(detail);
-            }
-            detail.innerHTML = `
-                💰 15% من إجمالي الاشتراكات: ${emg.emergencyFromSubs.toLocaleString()} ريال<br>
-                📤 (-) دعم غير مسترد: ${emg.nonRefundableSupport.toLocaleString()} ريال<br>
-                📿 (-) الزكاة المخرجة: ${emg.totalZakat.toLocaleString()} ريال<br>
-                ✅ الرصيد الحالي: ${emg.currentBalance.toLocaleString()} ريال
-            `;
-        }
-        
-        let breakdown = document.getElementById('emergencyBreakdown');
-        if (breakdown) {
-            breakdown.innerHTML = `
-                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                    <span>💰 إجمالي الاشتراكات:</span><strong>${emg.totalSubscriptions.toLocaleString()} ريال</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                    <span>✅ صافي الاشتراكات (85%):</span><strong>${emg.totalNetSubscriptions.toLocaleString()} ريال</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                    <span>🏦 (-) إجمالي المبالغ المقترضة:</span><strong style="color:#dc3545;">${emg.totalLoansRemaining.toLocaleString()} ريال</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                    <span>🆘 (-) الدعم غير المسترد:</span><strong style="color:#dc3545;">${emg.nonRefundableSupport.toLocaleString()} ريال</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                    <span>➕ (+) قيمة ثابتة:</span><strong style="color:#2e7d32;">${AVAILABLE_LENDING_ADJUSTMENT.toLocaleString()} ريال</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between; padding:8px; background:#d4e8d4; border-radius:8px; margin-top:5px;">
-                    <span><strong>💵 المتاح للإقراض:</strong></span><strong style="color:#2e7d32; font-size:15px;">${emg.availableForLending.toLocaleString()} ريال</strong>
-                </div>
-                <div style="margin-top:15px; padding-top:10px; border-top:2px solid #1a2a4a;">
-                    <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                        <span>🆘 15% من إجمالي الاشتراكات:</span><strong>${emg.emergencyFromSubs.toLocaleString()} ريال</strong>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                        <span>📤 (-) دعم غير مسترد:</span><strong style="color:#dc3545;">${emg.nonRefundableSupport.toLocaleString()} ريال</strong>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                        <span>📿 (-) الزكاة المخرجة:</span><strong style="color:#dc3545;">${emg.totalZakat.toLocaleString()} ريال</strong>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; padding:5px 0;">
-                        <span>✅ رصيد الطوارئ الحالي:</span><strong style="color:#2e7d32;">${emg.currentBalance.toLocaleString()} ريال</strong>
-                    </div>
-                </div>
-            `;
-        }
-    }
-    
-    function saveCustomStats() { localStorage.setItem('customStatsData', JSON.stringify(customStatsData)); }
-    function loadCustomStats() { let saved = localStorage.getItem('customStatsData'); if (saved) customStatsData = JSON.parse(saved); }
-    
-    function openStatsEdit() {
-        let stats = calculateStats();
-        document.getElementById('editTotalBalance').value = stats.totalBalance;
-        document.getElementById('editTotalLoansAmount').value = stats.totalLoansAmount;
-        document.getElementById('editZakatBalance').value = stats.zakatBalance;
-        document.getElementById('editMemberCount').value = stats.memberCount;
-        document.getElementById('editStatsModal').style.display = 'flex';
-    }
-    
-    function saveStatsEdit() {
-        customStatsData.totalBalance = parseFloat(document.getElementById('editTotalBalance').value) || 0;
-        customStatsData.totalLoansAmount = parseFloat(document.getElementById('editTotalLoansAmount').value) || 0;
-        customStatsData.zakatBalance = parseFloat(document.getElementById('editZakatBalance').value) || 0;
-        customStatsData.memberCount = parseFloat(document.getElementById('editMemberCount').value) || 0;
-        saveCustomStats();
-        saveAllData();
-        updateStatsDisplay();
-        closeModal();
-        showMessage('✅ تم حفظ تعديلات الإحصائيات بشكل دائم');
-    }
-    
-    // ========== دوال الاشتراكات ==========
-    function recordMemberSubscription() {
-        let memberId = document.getElementById('subMemberSelect').value;
-        let amount = parseFloat(document.getElementById('subAmount').value) || 200;
-        let date = document.getElementById('subDate').value || new Date().toISOString().split('T')[0];
-        if(!memberId) { showMessage('❌ اختر العضو'); return; }
-        let m = members.find(m=>m.id==memberId);
-        // في Excel: مبلغ الإشتراك المحول (D) يُضاف إلى رصيد الإشتراك (E) لينتج مجموع الإشتراك (F)
-        m.lastMonthSubAmount = amount;
-        subscriptionsHistory.unshift({date, memberId, memberName:m.name, amount, timestamp: Date.now()});
-        saveAllData();
-        refreshAll();
-        showMessage(`✅ تم تسجيل اشتراك ${amount} ريال للعضو ${m.name}`);
-        document.getElementById('subAmount').value = '';
-    }
-    
-    function showMultiSubscriptionsModal() {
-        let container = document.getElementById('membersCheckboxList');
-        container.innerHTML = members.map(m => `<div class="member-checkbox-item"><input type="checkbox" id="subMember_${m.id}" value="${m.id}"> <label>${m.name}</label></div>`).join('');
-        document.getElementById('bulkSubAmount').value = '200';
-        document.getElementById('bulkSubDate').value = new Date().toISOString().split('T')[0];
-        document.getElementById('multiSubModal').style.display = 'flex';
-    }
-    
-    function confirmMultiSubscriptions() {
-        let checkboxes = document.querySelectorAll('#membersCheckboxList input[type="checkbox"]:checked');
-        let amount = parseFloat(document.getElementById('bulkSubAmount').value) || 200;
-        let date = document.getElementById('bulkSubDate').value;
-        let count = 0;
-        checkboxes.forEach(cb => {
-            let member = members.find(m => m.id == cb.value);
-            if (member) {
-                member.lastMonthSubAmount = amount;
-                subscriptionsHistory.unshift({date, memberId: member.id, memberName: member.name, amount, timestamp: Date.now()});
-                count++;
-            }
-        });
-        if (count > 0) { saveAllData(); refreshAll(); showMessage(`✅ تم تسجيل اشتراك ${amount} ريال لـ ${count} عضو/أعضاء`); }
-        else { showMessage('❌ لم يتم اختيار أي عضو'); }
-        closeModal();
-    }
-    
-    function displaySubscriptionsHistory() {
-        let container = document.getElementById('subscriptionsHistoryList');
-        if (subscriptionsHistory.length === 0) { container.innerHTML = '<p style="text-align:center">لا توجد سجلات</p>'; return; }
-        container.innerHTML = subscriptionsHistory.map((log, i) => `
-            <div class="history-item">
-                <div>📅 ${log.date} | ${log.memberName}<br>💰 ${log.amount.toLocaleString()} ريال</div>
-                <button onclick="undoSubscription(${i})" style="background:#dc3545;color:white;border:none;padding:5px 10px;border-radius:8px">↩️ تراجع</button>
-            </div>
-        `).join('');
-    }
-    
-    function undoSubscription(index) {
-        let log = subscriptionsHistory[index];
-        subscriptionsHistory.splice(index, 1);
-        saveAllData();
-        refreshAll();
-        showMessage(`✅ تم التراجع عن اشتراك ${log.memberName}`);
-    }
-    
-    // ========== دوال سداد القروض ==========
-    function makeLoanPayment() {
-        let memberId = document.getElementById('loanPaymentMember').value;
-        let date = document.getElementById('loanPaymentDate').value || new Date().toISOString().split('T')[0];
-        if(!memberId) { showMessage('❌ اختر العضو'); return; }
-        let loan = loans.find(l => l.memberId == memberId);
-        if(!loan) { showMessage('❌ لا يوجد قرض نشط'); return; }
-        let amount = loan.monthlyPayment;
-        let remainingAfter = getLoanRemaining(loan);
-        loanPaymentsHistory.unshift({date, memberId, memberName: loan.memberName, amount, remainingAfter, loanId: loan.id, type: 'قسط شهري'});
-        // في Excel: القسط يُسجّل في H، والمتبقي من الشهر الماضي في I، والنتيجة في J
-        loan.remainingLastMonth = remainingAfter;
-        loan.monthlyPayment = 0;
-        saveAllData();
-        refreshAll();
-        showMessage(`✅ تم سداد قسط ${amount.toLocaleString()} ريال للعضو ${loan.memberName}`);
-        document.getElementById('loanPaymentDate').value = '';
-    }
-    
-    function showMultiLoansModal() {
-        let activeLoans = loans.filter(l => getLoanRemaining(l) > 0);
-        if (activeLoans.length === 0) { showMessage('❌ لا توجد قروض نشطة'); return; }
-        let container = document.getElementById('loansCheckboxList');
-        container.innerHTML = activeLoans.map(l => `<div class="member-checkbox-item"><input type="checkbox" id="loanMember_${l.memberId}" value="${l.memberId}" data-loan-id="${l.id}" data-amount="${l.monthlyPayment}"> <label>${l.memberName} - القسط: ${l.monthlyPayment} ريال (المتبقي: ${getLoanRemaining(l).toLocaleString()})</label></div>`).join('');
-        document.getElementById('bulkLoanDate').value = new Date().toISOString().split('T')[0];
-        document.getElementById('multiLoansModal').style.display = 'flex';
-    }
-    
-    function confirmMultiLoans() {
-        let checkboxes = document.querySelectorAll('#loansCheckboxList input[type="checkbox"]:checked');
-        let date = document.getElementById('bulkLoanDate').value;
-        let count = 0;
-        checkboxes.forEach(cb => {
-            let loan = loans.find(l => l.memberId == cb.value && getLoanRemaining(l) > 0);
-            if (loan) {
-                let amount = loan.monthlyPayment;
-                let remainingAfter = getLoanRemaining(loan);
-                loanPaymentsHistory.unshift({date, memberId: loan.memberId, memberName: loan.memberName, amount, remainingAfter, loanId: loan.id, type: 'قسط شهري'});
-                loan.remainingLastMonth = remainingAfter;
-                loan.monthlyPayment = 0;
-                count++;
-            }
-        });
-        if (count > 0) { saveAllData(); refreshAll(); showMessage(`✅ تم سداد أقساط لـ ${count} مقترض`); }
-        else { showMessage('❌ لم يتم اختيار أي مقترض'); }
-        closeModal();
-    }
-    
-    function displayLoanPaymentsHistory() {
-        let container = document.getElementById('loanPaymentsHistoryList');
-        if (loanPaymentsHistory.length === 0) { container.innerHTML = '<p style="text-align:center">لا توجد سجلات</p>'; return; }
-        container.innerHTML = loanPaymentsHistory.map((log, i) => `
-            <div class="loan-payment-item">
-                <div>📅 ${log.date} | ${log.memberName}<br>💰 ${log.amount.toLocaleString()} ريال | متبقي: ${log.remainingAfter.toLocaleString()}<br>📌 ${log.type || 'قسط شهري'}</div>
-                <button onclick="undoLoanPayment(${i})" style="background:#dc3545;color:white;border:none;padding:5px 10px;border-radius:8px">↩️ تراجع</button>
-            </div>
-        `).join('');
-    }
-    
-    function undoLoanPayment(index) {
-        let log = loanPaymentsHistory[index];
-        loanPaymentsHistory.splice(index, 1);
-        saveAllData();
-        refreshAll();
-        showMessage(`✅ تم التراجع عن سداد ${log.type || 'قسط'} ${log.memberName}`);
-    }
+// ============ الانسحاب ============
+function showWithdrawalCalculator(id){
+  const m=members.find(x=>x.id==id);if(!m){showMessage('❌');return;}
+  const total=getMemberTotalSubscription(m),net=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=net-lr;
+  pendingWithdrawalMember=m;pendingWithdrawalCalc={total,net,lr,wd};
+  let html=`<div class="withdrawal-calculation"><p><strong>👤 ${m.name}</strong></p><p>💰 مجموع: ${total.toLocaleString()}</p><p>✅ صافي (85%): ${Math.round(net).toLocaleString()}</p><p>🏦 (-) قرض: ${lr.toLocaleString()}</p><hr>`;
+  if(wd<=0){html+=`<p style="color:#dc3545;font-weight:bold;">❌ لا حق انسحاب</p></div>`;document.getElementById('confirmWithdrawalBtn').style.display='none';}
+  else{html+=`<p style="font-size:20px;font-weight:bold;color:#2e7d32;">✅ حق الانسحاب: ${Math.round(wd).toLocaleString()}</p></div>`;document.getElementById('confirmWithdrawalBtn').style.display='block';}
+  document.getElementById('withdrawalCalculation').innerHTML=html;
+  document.getElementById('withdrawalCalculatorModal').style.display='flex';
+}
+function requestWithdrawalCode(){
+  if(!pendingWithdrawalCalc||pendingWithdrawalCalc.wd<=0){showMessage('❌');closeModal();return;}
+  document.getElementById('withdrawalCalculatorModal').style.display='none';
+  document.getElementById('codeModal').style.display='flex';
+  document.getElementById('secretCode').focus();
+  pendingAction='executeWithdrawal';
+}
+function executeWithdrawal(){
+  if(!pendingWithdrawalMember||!pendingWithdrawalCalc){showMessage('❌');return;}
+  withdrawalsHistory.push({date:new Date().toISOString().split('T')[0],memberId:pendingWithdrawalMember.id,memberName:pendingWithdrawalMember.name,amount:pendingWithdrawalCalc.wd,remainingDebt:pendingWithdrawalCalc.lr});
+  loans=loans.filter(l=>l.memberId!==pendingWithdrawalMember.id);
+  members=members.filter(m=>m.id!==pendingWithdrawalMember.id);
+  saveAllData();refreshAll();showMessage(`✅ انسحاب ${pendingWithdrawalMember.name}`);
+  pendingWithdrawalMember=null;pendingWithdrawalCalc=null;closeModal();
+}
+function showWithdrawalLog(){
+  const c=document.getElementById('withdrawalLogList');
+  if(!withdrawalsHistory.length){c.innerHTML='<p style="text-align:center">لا سجلات</p>';}
+  else c.innerHTML=withdrawalsHistory.map((l,i)=>`<div style="background:#f5f0e6;padding:10px;border-radius:10px;margin-bottom:8px;"><div>📅 ${l.date} | ${l.memberName}</div><div>💰 ${l.amount.toLocaleString()} | دين: ${l.remainingDebt||0}</div><button class="btn-small btn-success" style="margin-top:6px;" onclick="restoreWithdrawn(${i})">🔄 إعادة</button></div>`).join('');
+  document.getElementById('withdrawalLogModal').style.display='flex';
+}
+function restoreWithdrawn(i){
+  const log=withdrawalsHistory[i];if(!log)return;
+  if(members.find(m=>m.id===log.memberId)){showMessage('❌ موجود');return;}
+  if(confirm(`إعادة ${log.memberName}؟`)){
+    members.push({id:log.memberId,name:log.memberName,phone:'غير متوفر',joinDate:new Date().toISOString().split('T')[0],currentSubBalance:0,lastMonthSubAmount:0,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''});
+    withdrawalsHistory.splice(i,1);saveAllData();refreshAll();closeModal();showMessage('✅');
+  }
+}
+function showEarlyRepayment(loanId){
+  pendingLoanId=loanId;const l=loans.find(x=>x.id===loanId);if(!l)return;
+  document.getElementById('earlyRepaymentInfo').innerHTML=`<div style="text-align:right"><p>👤 ${(members.find(m=>m.id===l.memberId)||{}).name}</p><p>💰 قسط: ${l.monthlyPayment||0}</p><p>⚡ متبقي سابق: ${l.remainingLastMonth||0}</p><p>🚀 سيتم تسديد: <strong>${getLoanRemaining(l).toLocaleString()}</strong></p></div>`;
+  document.getElementById('earlyRepaymentModal').style.display='flex';
+}
+function confirmEarlyRepayment(){
+  const l=loans.find(x=>x.id===pendingLoanId);if(!l)return;
+  const rem=getLoanRemaining(l);if(rem<=0){showMessage('❌');closeModal();return;}
+  loanPaymentsHistory.unshift({date:new Date().toISOString().split('T')[0],memberId:l.memberId,memberName:(members.find(m=>m.id===l.memberId)||{}).name,amount:rem,remainingAfter:0,loanId:l.id});
+  l.remainingLastMonth=l.monthlyPayment;l.monthlyPayment=0;
+  saveAllData();refreshAll();showMessage('✅ سداد مبكر');closeModal();
+}
 
-    // ========== دوال العرض العامة ==========
-    function showMessage(msg) { let toast = document.createElement('div'); toast.className = 'toast'; toast.innerHTML = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
-    
-    function showPage(pageId) {
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.getElementById(pageId).classList.add('active');
-        if (pageId === 'membersPage') displayMembers();
-        if (pageId === 'loansPage') displayLoans();
-        if (pageId === 'subscriptionsPage') {
-            fillSubSelects();
-            fillLoanPaymentSelect();
-            if (showSubscriptionsHistory) displaySubscriptionsHistory();
-            if (showLoanPaymentsHistory) displayLoanPaymentsHistory();
-        }
-        if (pageId === 'statsPage') updateStatsDisplay();
-        if (pageId === 'adminControlPage') updateAdminSelects();
-        updateHomeCounts();
-    }
-    
-    function updateHomeCounts() {
-        document.getElementById('homeMemberCount').innerHTML = members.length + ' عضو';
-        let activeLoans = loans.filter(l => getLoanRemaining(l) > 0).length;
-        document.getElementById('homeLoanCount').innerHTML = activeLoans + ' قرض';
-    }
-    
-    function getMembershipLevel(joinDate) {
-        const today = new Date();
-        const join = new Date(joinDate);
-        const yearsDiff = today.getFullYear() - join.getFullYear();
-        const monthDiff = today.getMonth() - join.getMonth();
-        const totalYears = yearsDiff + (monthDiff >= 0 ? 0 : -1);
-        if (totalYears >= 5) return 'diamond';
-        if (totalYears >= 3) return 'gold';
-        return 'normal';
-    }
-    
-    function displayMembers() {
-        let search = document.getElementById('searchMember')?.value.toLowerCase() || '';
-        let filtered = members.filter(m => m.name.toLowerCase().includes(search));
-        let html = '';
-        filtered.forEach(m => {
-            let totalSub = getMemberTotalSubscription(m);
-            let netSub = getMemberNetSubscription(m);
-            let loan = loans.find(l => l.memberId === m.id);
-            let loanRemaining = loan ? getLoanRemaining(loan) : 0;
-            let withdrawal = netSub - loanRemaining;
-            let level = getMembershipLevel(m.joinDate);
-            let badge = level === 'diamond' ? '<span class="diamond-badge">💎 عضو ماسي</span>' : (level === 'gold' ? '<span class="gold-badge">⭐ عضو ذهبي</span>' : '');
-            html += `<div class="card">
-                <div class="member-row">
-                    <div>
-                        <div class="member-name-container"><div class="member-name">${m.name}</div>${badge}</div>
-                        <div class="member-small">📅 ${m.joinDate} | 📞 ${m.phone}</div>
-                    </div>
-                    <div class="balance-detail">
-                        💰 رصيد الإشتراك: ${(m.currentSubBalance||0).toLocaleString()}<br>
-                        ➕ مبلغ الإشتراك المحول: ${(m.lastMonthSubAmount||0).toLocaleString()}<br>
-                        📊 مجموع الإشتراك: ${totalSub.toLocaleString()}<br>
-                        ✅ صافي (85%): ${netSub.toLocaleString()}<br>
-                        🏦 (-) المتبقي من القرض: ${loanRemaining.toLocaleString()}<br>
-                        💵 <strong style="color:${withdrawal >= 0 ? '#2e7d32' : '#dc3545'};">حاسبة الانسحاب: ${withdrawal.toLocaleString()}</strong>
-                    </div>
-                </div>
-                <div class="flex-btns">
-                    <button class="btn-small btn-gold" onclick="openEditMember(${m.id})">✏️ تعديل</button>
-                    <button class="btn-small btn-dark" onclick="openLoanRequest('${m.name}','${m.phone}')">📱 طلب قرض</button>
-                    <button class="btn-small btn-warning" onclick="showWithdrawalCalculator(${m.id})">💰 حاسبة الانسحاب</button>
-                </div>
-            </div>`;
-        });
-        document.getElementById('membersList').innerHTML = html || '<p style="text-align:center">لا توجد نتائج</p>';
-    }
-    
-    function displayLoans() {
-        let active = loans.filter(l => getLoanRemaining(l) > 0 || (l.remainingLastMonth||0) > 0);
-        if (active.length === 0) { document.getElementById('loansList').innerHTML = '<p style="text-align:center">لا توجد قروض نشطة</p>'; return; }
-        let html = '';
-        active.forEach(l => {
-            let remaining = getLoanRemaining(l);
-            html += `<div class="card"><div class="loan-card-header"><div class="member-name" style="color:#1a2a4a">${l.memberName}</div><button class="btn-icon" onclick="showEarlyRepayment(${l.id})" style="background:#ff9800;color:white;border:none;border-radius:8px;padding:5px 10px;">🚀 سداد مبكر</button></div><div style="display:flex; justify-content:space-between"><span>📅 القسط المحول: ${(l.monthlyPayment||0).toLocaleString()}</span><span>📆 المتبقي الشهر الماضي: ${(l.remainingLastMonth||0).toLocaleString()}</span></div><div style="display:flex; justify-content:space-between; margin-top:5px;"><span style="color:#e65100">⚡ مجموع المتبقي: ${remaining.toLocaleString()}</span><span>📅 ${l.loanDate || '-'}</span></div></div>`;
-        });
-        document.getElementById('loansList').innerHTML = html;
-    }
-    
-    function updateAdminSelects() {
-        let options = '<option value="">اختر العضو</option>';
-        members.forEach(m => { options += `<option value="${m.id}">${m.name}</option>`; });
-        document.getElementById('loanMember').innerHTML = options;
-        document.getElementById('subMemberSelect').innerHTML = options;
-        document.getElementById('loanPaymentMember').innerHTML = options;
-        document.getElementById('supportMember').innerHTML = options;
-        document.getElementById('phone1').value = adminPhones.phone1;
-        document.getElementById('phone2').value = adminPhones.phone2;
-        document.getElementById('phone3').value = adminPhones.phone3;
-    }
-    
-    function fillSubSelects() { updateAdminSelects(); }
-    function fillLoanPaymentSelect() { updateAdminSelects(); }
-    
-    function addMember() {
-        let name = document.getElementById('newMemberName').value;
-        let phone = document.getElementById('newMemberPhone').value;
-        if(!name||!phone) { showMessage('❌ أدخل الاسم والجوال'); return; }
-        let newId = Math.max(...members.map(m=>m.id),0)+1;
-        members.push({id:newId, name, phone, joinDate:new Date().toISOString().split('T')[0], currentSubBalance:0, lastMonthSubAmount:0, totalPaid:0, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''});
-        saveAllData();
-        refreshAll();
-        showMessage(`✅ تم إضافة ${name}`);
-        document.getElementById('newMemberName').value='';
-        document.getElementById('newMemberPhone').value='';
-    }
-    
-    function addLoan() {
-        let memberId = document.getElementById('loanMember').value;
-        let amount = parseFloat(document.getElementById('loanAmount').value);
-        let installment = parseFloat(document.getElementById('loanInstallment').value);
-        let loanDate = document.getElementById('loanDate').value || new Date().toISOString().split('T')[0];
-        if(!memberId||!amount||!installment) { showMessage('❌ املأ جميع الحقول'); return; }
-        let m = members.find(m=>m.id==memberId);
-        let newId = Math.max(...loans.map(l=>l.id),0)+1;
-        loans.push({id:newId, memberId:parseInt(memberId), memberName:m.name, amount, monthlyPayment:installment, remainingLastMonth:amount, loanDate, nextDueDate:''});
-        saveAllData();
-        refreshAll();
-        showMessage(`✅ تم إضافة قرض بقيمة ${amount} ريال`);
-        document.getElementById('loanAmount').value='';
-        document.getElementById('loanInstallment').value='';
-        document.getElementById('loanDate').value='';
-    }
-    
-    function savePhones() {
-        adminPhones = { phone1: document.getElementById('phone1').value, phone2: document.getElementById('phone2').value, phone3: document.getElementById('phone3').value };
-        saveAllData();
-        showMessage('✅ تم حفظ الأرقام');
-    }
-    
-    function openLoanRequest(name, phone) {
-        let msg = `السلام عليكم، أنا ${name} أود طلب قرض. رقمي: ${phone}`;
-        let links = document.getElementById('whatsappLinks');
-        links.innerHTML = `<a href="https://wa.me/${adminPhones.phone1}?text=${encodeURIComponent(msg)}" class="whatsapp-link">📱 المسؤول الأول - ${adminPhones.phone1}</a><a href="https://wa.me/${adminPhones.phone2}?text=${encodeURIComponent(msg)}" class="whatsapp-link">📱 المسؤول الثاني - ${adminPhones.phone2}</a><a href="https://wa.me/${adminPhones.phone3}?text=${encodeURIComponent(msg)}" class="whatsapp-link">📱 المسؤول الثالث - ${adminPhones.phone3}</a>`;
-        document.getElementById('loanModal').style.display='flex';
-    }
-    
-    function openEditMember(id) { pendingMemberId = id; document.getElementById('codeModal').style.display='flex'; document.getElementById('secretCode').focus(); pendingAction='editMember'; }
-    function showEditMemberModal() {
-        let m = members.find(m=>m.id==pendingMemberId);
-        if(m) { document.getElementById('editMemberId').value=m.id; document.getElementById('editMemberName').value=m.name; document.getElementById('editMemberPhone').value=m.phone; document.getElementById('editMemberMonthlySub').value=m.monthlySub; document.getElementById('editMemberTotalPaid').value=m.currentSubBalance; document.getElementById('editMemberModal').style.display='flex'; }
-        pendingMemberId=null;
-    }
-    function saveMemberEdit() {
-        let id = parseInt(document.getElementById('editMemberId').value);
-        let name = document.getElementById('editMemberName').value;
-        let phone = document.getElementById('editMemberPhone').value;
-        let sub = parseFloat(document.getElementById('editMemberMonthlySub').value);
-        let paid = parseFloat(document.getElementById('editMemberTotalPaid').value);
-        let m = members.find(m=>m.id==id);
-        if(m) { m.name=name; m.phone=phone; m.monthlySub=sub; m.currentSubBalance=paid; saveAllData(); refreshAll(); showMessage('✅ تم تعديل العضو'); closeModal(); }
-    }
-    
-    // ========== دوال الزكاة والطوارئ ==========
-    function openZakatPayment() {
-        document.getElementById('codeModal').style.display = 'flex';
-        document.getElementById('secretCode').focus();
-        pendingAction = 'zakatPayment';
-    }
-    
-    function showZakatPaymentModal() {
-        document.getElementById('zakatAmount').value = '';
-        document.getElementById('zakatDate').value = new Date().toISOString().split('T')[0];
-        document.getElementById('zakatPaymentModal').style.display = 'flex';
-    }
-    
-    function confirmZakatPayment() {
-        let amount = parseFloat(document.getElementById('zakatAmount').value);
-        let date = document.getElementById('zakatDate').value;
-        if (!amount || amount <= 0) { showMessage('❌ أدخل مبلغ صحيح'); return; }
-        zakatLog.unshift({ date, amount, type: 'دفع زكاة' });
-        saveAllData();
-        updateStatsDisplay();
-        updateHomeCounts();
-        closeModal();
-        showMessage(`✅ تم دفع زكاة بقيمة ${amount.toLocaleString()} ريال`);
-    }
-    
-    function showZakatLog() {
-        let container = document.getElementById('zakatLogList');
-        if (zakatLog.length === 0) { container.innerHTML = '<p style="text-align:center">لا توجد سجلات</p>'; }
-        else { container.innerHTML = zakatLog.map(l => `<div class="history-item"><div>📅 ${l.date} | 💰 ${l.amount.toLocaleString()} ريال | 📝 ${l.type}</div></div>`).join(''); }
-        document.getElementById('zakatLogModal').style.display = 'flex';
-    }
-    
-    function showEmergencySupport() { updateAdminSelects(); document.getElementById('emergencySupportModal').style.display='flex'; }
-    
-    function showEmergencyLog() {
-        let container = document.getElementById('emergencyLogList');
-        if (emergencyLog.length === 0) { container.innerHTML = '<p style="text-align:center">لا توجد سجلات</p>'; }
-        else {
-            container.innerHTML = emergencyLog.map(l => `
-                <div class="history-item"><div>📅 ${l.date} | ${l.type}<br>👤 ${l.memberName}<br>💰 ${l.amount.toLocaleString()} ريال<br>📝 ${l.reason}</div></div>
-            `).join('');
-        }
-        document.getElementById('emergencyLogModal').style.display = 'flex';
-    }
-    
-    function confirmSupport() {
-        let memberId = document.getElementById('supportMember').value;
-        let amount = parseFloat(document.getElementById('supportAmount').value);
-        let reason = document.getElementById('supportReason').value;
-        let type = document.querySelector('input[name="supportType"]:checked').value;
-        if(!memberId || !amount || amount <= 0) { showMessage('❌ املأ الحقول بشكل صحيح'); return; }
-        let m = members.find(m => m.id == memberId);
-        let remainingEmergency = getEmergencyRemaining();
-        if (amount > remainingEmergency) {
-            showMessage(`❌ المبلغ أكبر من رصيد الطوارئ المتبقي (${remainingEmergency.toLocaleString()} ريال)`);
-            return;
-        }
-        emergencyLog.unshift({
-            date: new Date().toLocaleDateString('ar-SA'),
-            memberName: m.name,
-            amount,
-            type: type === 'refundable' ? '🔄 دعم مسترد' : '❌ دعم غير مسترد',
-            reason: reason || 'بدون سبب',
-            timestamp: Date.now()
-        });
-        saveAllData();
-        refreshAll();
-        closeModal();
-        showMessage(`✅ تم صرف ${amount.toLocaleString()} ريال من بند الطوارئ للعضو ${m.name}`);
-    }
-    
-    function restoreOriginalMembers() {
-        if(confirm('⚠️ هل أنت متأكد؟ سيتم إعادة الأعضاء الـ 17 الأصليين وجميع البيانات الأصلية')) {
-            members = JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
-            loans = JSON.parse(JSON.stringify(ORIGINAL_LOANS));
-            emergencyLog = JSON.parse(JSON.stringify(ORIGINAL_EMERGENCY_LOG));
-            zakatLog = JSON.parse(JSON.stringify(ORIGINAL_ZAKAT_LOG));
-            zakatBalance = 0;
-            subscriptionsHistory = [];
-            loanPaymentsHistory = [];
-            withdrawalsHistory = [];
-            customStatsData = { totalBalance: null, totalLoansAmount: null, zakatBalance: null, memberCount: null };
-            saveCustomStats();
-            saveAllData();
-            refreshAll();
-            showMessage('✅ تم إعادة الأعضاء والبيانات الأصلية');
-        }
-    }
-    
-    function refreshAll() { displayMembers(); displayLoans(); updateStatsDisplay(); updateHomeCounts(); if (showSubscriptionsHistory) displaySubscriptionsHistory(); if (showLoanPaymentsHistory) displayLoanPaymentsHistory(); }
-    
-    function saveAllData() {
-        localStorage.setItem('family_members', JSON.stringify(members));
-        localStorage.setItem('family_loans', JSON.stringify(loans));
-        localStorage.setItem('family_emergency_log', JSON.stringify(emergencyLog));
-        localStorage.setItem('family_zakat_balance', zakatBalance);
-        localStorage.setItem('family_zakat_log', JSON.stringify(zakatLog));
-        localStorage.setItem('family_phones', JSON.stringify(adminPhones));
-        localStorage.setItem('family_subscriptions_history', JSON.stringify(subscriptionsHistory));
-        localStorage.setItem('family_loan_payments_history', JSON.stringify(loanPaymentsHistory));
-        localStorage.setItem('family_withdrawals_history', JSON.stringify(withdrawalsHistory));
-        localStorage.setItem('apiUrl', apiUrl);
-        saveCustomStats();
-    }
-    
-    function loadData() {
-        let savedMembers = localStorage.getItem('family_members');
-        let savedLoans = localStorage.getItem('family_loans');
-        let savedEmergencyLog = localStorage.getItem('family_emergency_log');
-        let savedZakatLog = localStorage.getItem('family_zakat_log');
-        let savedPhones = localStorage.getItem('family_phones');
-        let savedSubHistory = localStorage.getItem('family_subscriptions_history');
-        let savedLoanPayments = localStorage.getItem('family_loan_payments_history');
-        let savedWithdrawals = localStorage.getItem('family_withdrawals_history');
-        let savedApiUrl = localStorage.getItem('apiUrl');
-        
-        if(savedMembers) members = JSON.parse(savedMembers);
-        else members = JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
-        if(savedLoans) loans = JSON.parse(savedLoans);
-        else loans = JSON.parse(JSON.stringify(ORIGINAL_LOANS));
-        if(savedEmergencyLog) emergencyLog = JSON.parse(savedEmergencyLog);
-        else emergencyLog = JSON.parse(JSON.stringify(ORIGINAL_EMERGENCY_LOG));
-        if(savedZakatLog) zakatLog = JSON.parse(savedZakatLog);
-        else zakatLog = JSON.parse(JSON.stringify(ORIGINAL_ZAKAT_LOG));
-        if(savedPhones) adminPhones = JSON.parse(savedPhones);
-        if(savedSubHistory) subscriptionsHistory = JSON.parse(savedSubHistory);
-        if(savedLoanPayments) loanPaymentsHistory = JSON.parse(savedLoanPayments);
-        if(savedWithdrawals) withdrawalsHistory = JSON.parse(savedWithdrawals);
-        if(savedApiUrl) apiUrl = savedApiUrl;
-        loadCustomStats();
-        saveAllData();
-    }
-    
-    function resetAll() { if(confirm('⚠️ هل أنت متأكد؟')) { localStorage.clear(); location.reload(); } }
-    function closeModal() { document.querySelectorAll('.modal').forEach(m=>m.style.display='none'); pendingAction=null; pendingCloudAction=null; }
-    function checkAdminAccess() { document.getElementById('codeModal').style.display='flex'; document.getElementById('secretCode').focus(); pendingAction='admin'; }
-    function checkSubscriptionsAccess() { document.getElementById('codeModal').style.display='flex'; document.getElementById('secretCode').focus(); pendingAction='subscriptions'; }
-    function openChangePasswordModal() { document.getElementById('changePasswordModal').style.display='flex'; }
-    function changePassword() {
-        let oldPwd = document.getElementById('oldPassword').value;
-        let newPwd = document.getElementById('newPassword').value;
-        let confirmPwd = document.getElementById('confirmNewPassword').value;
-        if (oldPwd !== SECRET_CODE) { showMessage('❌ الرقم القديم غير صحيح'); return; }
-        if (!newPwd) { showMessage('❌ أدخل الرقم الجديد'); return; }
-        if (newPwd !== confirmPwd) { showMessage('❌ الرقم الجديد غير متطابق'); return; }
-        SECRET_CODE = newPwd; localStorage.setItem('secretCode', SECRET_CODE); closeModal(); showMessage('✅ تم تغيير الرقم السري');
-    }
-    function verifyCode() {
-        if (document.getElementById('secretCode').value === SECRET_CODE) {
-            document.getElementById('codeModal').style.display = 'none';
-            if (pendingAction === 'admin') showPage('adminControlPage');
-            else if (pendingAction === 'subscriptions') showPage('subscriptionsPage');
-            else if (pendingAction === 'editMember') showEditMemberModal();
-            else if (pendingAction === 'zakatPayment') showZakatPaymentModal();
-            else if (pendingAction === 'earlyRepayment') confirmEarlyRepayment();
-            else if (pendingAction === 'executeWithdrawal') executeWithdrawal();
-            else if (pendingCloudAction === 'saveToCloud') executeSaveToCloud();
-            showMessage('✅ مرحباً بك');
-        } else showMessage('❌ الرمز غير صحيح');
-        pendingAction = null;
-        pendingCloudAction = null;
-    }
-    
-    // ========== تصدير التقارير ==========
-    function exportToPDF() {
-        const { jsPDF } = window.jspdf;
-        let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        doc.setFillColor(26, 42, 74);
-        doc.rect(0, 0, 297, 45, 'F');
-        doc.setFontSize(30);
-        doc.setTextColor(255, 215, 0);
-        doc.text('🏦', 20, 20);
-        doc.setFontSize(16);
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(255, 255, 255);
-        doc.text('صندوق عائلة الرشيدان', 148, 20, { align: 'center' });
-        let today = new Date();
-        let dateStr = today.toLocaleDateString('ar-EG');
-        let emg = calculateEmergencyFund();
-        let summaryBody = [
-            ['إجمالي اشتراكات الأعضاء', emg.totalSubscriptions.toLocaleString() + ' ريال'],
-            ['صافي الاشتراكات (85%)', emg.totalNetSubscriptions.toLocaleString() + ' ريال'],
-            ['إجمالي المبالغ المقترضة', emg.totalLoansRemaining.toLocaleString() + ' ريال'],
-            ['المتاح للإقراض', emg.availableForLending.toLocaleString() + ' ريال'],
-            ['رصيد الطوارئ (15% - الدعم - الزكاة)', emg.currentBalance.toLocaleString() + ' ريال'],
-            ['بند الزكاة', emg.totalZakat.toLocaleString() + ' ريال'],
-            ['عدد الأعضاء', members.length.toString()]
-        ];
-        doc.autoTable({ head: [['الملخص المالي', 'القيمة']], body: summaryBody, startY: 48, theme: 'striped', styles: { fontSize: 9, halign: 'right', cellPadding: 4 }, headStyles: { fillColor: [26, 42, 74], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' }, alternateRowStyles: { fillColor: [245, 240, 230] } });
-        let memberBody = members.map(m => {
-            let loan = loans.find(l => l.memberId === m.id);
-            let loanRemaining = loan ? getLoanRemaining(loan) : 0;
-            let totalSub = getMemberTotalSubscription(m);
-            let netSub = getMemberNetSubscription(m);
-            let withdrawal = netSub - loanRemaining;
-            return [m.name, m.phone, m.joinDate, m.currentSubBalance.toLocaleString(), m.lastMonthSubAmount.toLocaleString(), totalSub.toLocaleString(), netSub.toLocaleString(), loanRemaining.toLocaleString(), withdrawal.toLocaleString()];
-        });
-        doc.autoTable({ head: [['اسم العضو', 'الجوال', 'تاريخ الإشتراك', 'رصيد الإشتراك', 'مبلغ الإشتراك المحول', 'مجموع الإشتراك', 'صافي (85%)', 'المتبقي من القرض', 'حاسبة الانسحاب']], body: memberBody, startY: doc.lastAutoTable.finalY + 8, theme: 'striped', styles: { fontSize: 7, halign: 'right', cellPadding: 2 }, headStyles: { fillColor: [26, 42, 74], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' }, alternateRowStyles: { fillColor: [245, 240, 230] } });
-        let pageCount = doc.internal.getNumberOfPages();
-        for (let i = 1; i <= pageCount; i++) { doc.setPage(i); doc.setFontSize(7); doc.setTextColor(100, 100, 100); doc.text(`صفحة ${i} من ${pageCount} - صندوق عائلة الرشيدان`, 148, 287, { align: 'center' }); }
-        doc.save(`تقرير_الرشيدان_${dateStr}.pdf`);
-        showMessage('✅ تم تصدير تقرير PDF بنجاح');
-    }
-    
-    function exportToExcel() {
-        let ws = XLSX.utils.json_to_sheet(members.map(m => {
-            let loan = loans.find(l => l.memberId === m.id);
-            let loanRemaining = loan ? getLoanRemaining(loan) : 0;
-            let totalSub = getMemberTotalSubscription(m);
-            let netSub = getMemberNetSubscription(m);
-            return { 
-                'اسم العضو': m.name, 
-                'الجوال': m.phone, 
-                'تاريخ الإشتراك': m.joinDate, 
-                'رصيد الإشتراك': m.currentSubBalance,
-                'مبلغ الإشتراك المحول': m.lastMonthSubAmount,
-                'مجموع الإشتراك': totalSub,
-                'مجموع الإشتراك - 15%': netSub,
-                'المتبقي من القرض': loanRemaining,
-                'حاسبة الانسحاب': netSub - loanRemaining
-            };
-        }));
-        let wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'الأعضاء');
-        XLSX.writeFile(wb, `تقرير_الرشيدان_${new Date().toLocaleDateString()}.xlsx`);
-        showMessage('✅ تم تصدير Excel');
-    }
-    
-    document.getElementById('searchMember')?.addEventListener('input', displayMembers);
-    loadData();
-    
-    setTimeout(() => {
-        document.getElementById('splash').style.opacity = '0';
-        setTimeout(() => {
-            document.getElementById('splash').style.display = 'none';
-            document.getElementById('app').style.display = 'block';
-            refreshAll();
-            updateAdminSelects();
-            if (isAutoSyncEnabled) startAutoSync();
-            updateAutoSyncStatus();
-            updateCloudStatus();
-        }, 500);
-    }, 1500);
-    
-    window.onclick = function(e) { if(e.target.classList.contains('modal')) closeModal(); }
+// ============ الزكاة والطوارئ ============
+function openZakatPayment(){document.getElementById('codeModal').style.display='flex';document.getElementById('secretCode').focus();pendingAction='zakatPayment';}
+function showZakatPaymentModal(){document.getElementById('zakatAmount').value='';document.getElementById('zakatDate').value=new Date().toISOString().split('T')[0];document.getElementById('zakatPaymentModal').style.display='flex';}
+function confirmZakatPayment(){
+  const amt=parseFloat(document.getElementById('zakatAmount').value);const date=document.getElementById('zakatDate').value;
+  if(!amt||amt<=0){showMessage('❌');return;}
+  zakatLog.unshift({year:date||new Date().getFullYear(),amount:amt});
+  saveAllData();updateStatsDisplay();closeModal();showMessage(`✅ زكاة ${amt}`);
+}
+function showZakatLog(){const c=document.getElementById('zakatLogList');if(!zakatLog.length)c.innerHTML='<p style="text-align:center">لا سجلات</p>';else c.innerHTML=zakatLog.map(z=>`<div class="history-item"><div>📅 ${z.year} | 💰 ${z.amount.toLocaleString()}</div></div>`).join('');document.getElementById('zakatLogModal').style.display='flex';}
+function showEmergencySupport(){updateAdminSelects();document.getElementById('emergencySupportModal').style.display='flex';}
+function showEmergencyLog(){const c=document.getElementById('emergencyLogList');if(!emergencyLog.length)c.innerHTML='<p style="text-align:center">لا سجلات</p>';else c.innerHTML=emergencyLog.map(l=>`<div class="history-item"><div>📅 ${l.date} | ${l.label}<br>💰 ${l.amount.toLocaleString()} | ${l.type}</div></div>`).join('');document.getElementById('emergencyLogModal').style.display='flex';}
+function confirmSupport(){
+  const mid=document.getElementById('supportMember').value;
+  const amt=parseFloat(document.getElementById('supportAmount').value);
+  const reason=document.getElementById('supportReason').value;
+  const type=document.querySelector('input[name="supportType"]:checked').value;
+  if(!mid||!amt||amt<=0){showMessage('❌');return;}
+  const rem=calculateEmergencyFund().currentBalance;
+  if(amt>rem){showMessage(`❌ أكبر من الرصيد (${Math.round(rem)})`);return;}
+  emergencyLog.unshift({date:new Date().toISOString().split('T')[0],label:reason||'دعم',amount:amt,type:type==='refundable'?'مسترد':'غير مسترد'});
+  saveAllData();refreshAll();closeModal();showMessage('✅');
+}
+
+// ============ الإدارة ============
+function refreshAll(){displayMembers();displayLoans();updateStatsDisplay();updateHomeCounts();if(showSubscriptionsHistory)displaySubscriptionsHistory();if(showLoanPaymentsHistory)displayLoanPaymentsHistory();}
+function restoreOriginalMembers(){
+  if(!confirm('⚠️ إعادة الـ 17 عضو والبيانات الأصلية؟'))return;
+  members=JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
+  loans=JSON.parse(JSON.stringify(ORIGINAL_LOANS));
+  emergencyLog=JSON.parse(JSON.stringify(ORIGINAL_EMERGENCY_LOG));
+  zakatLog=JSON.parse(JSON.stringify(ORIGINAL_ZAKAT_LOG));
+  totalLent=144700;subscriptionsHistory=[];loanPaymentsHistory=[];withdrawalsHistory=[];
+  saveAllData();refreshAll();showMessage('✅');
+}
+function resetAll(){if(confirm('⚠️ مسح جميع البيانات؟')){localStorage.clear();location.reload();}}
+function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.style.display='none');pendingAction=null;pendingMemberId=null;pendingLoanId=null;}
+function checkAdminAccess(){document.getElementById('codeModal').style.display='flex';document.getElementById('secretCode').focus();pendingAction='admin';}
+function checkSubscriptionsAccess(){document.getElementById('codeModal').style.display='flex';document.getElementById('secretCode').focus();pendingAction='subscriptions';}
+function openChangePasswordModal(){document.getElementById('changePasswordModal').style.display='flex';}
+function changePassword(){
+  const o=document.getElementById('oldPassword').value,n=document.getElementById('newPassword').value,c=document.getElementById('confirmNewPassword').value;
+  if(o!==SECRET_CODE){showMessage('❌ القديم خطأ');return;}
+  if(!n){showMessage('❌ أدخل الجديد');return;}
+  if(n!==c){showMessage('❌ غير متطابق');return;}
+  SECRET_CODE=n;localStorage.setItem('secretCode',n);closeModal();showMessage('✅ تغيير الرقم');
+}
+function verifyCode(){
+  if(document.getElementById('secretCode').value===SECRET_CODE){
+    document.getElementById('codeModal').style.display='none';
+    if(pendingAction==='admin')showPage('adminControlPage');
+    else if(pendingAction==='subscriptions')showPage('subscriptionsPage');
+    else if(pendingAction==='editMember')showEditMemberModal();
+    else if(pendingAction==='zakatPayment')showZakatPaymentModal();
+    else if(pendingAction==='executeWithdrawal')executeWithdrawal();
+    else if(pendingAction==='saveToCloud')executeSaveToCloud();
+    showMessage('✅ مرحباً');
+  }else showMessage('❌ الرمز خطأ');
+  pendingAction=null;
+}
+
+// ============ التصدير ============
+function exportToPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  doc.setFillColor(26,42,74);doc.rect(0,0,297,45,'F');
+  doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.text('صندوق عائلة الرشيدان',148,25,{align:'center'});
+  const dateStr=new Date().toLocaleDateString('ar-EG');
+  const e=calculateEmergencyFund();
+  const summary=[
+    ['إجمالي الاشتراكات',e.totalSubscriptions.toLocaleString()+' ريال'],
+    ['صافي الاشتراكات (85%)',Math.round(e.netSubs).toLocaleString()+' ريال'],
+    ['إجمالي المبالغ المقترضة',Math.round(e.totalLoansRemaining).toLocaleString()+' ريال'],
+    ['المتاح للإقراض',Math.round(e.available).toLocaleString()+' ريال'],
+    ['رصيد الطوارئ',Math.round(e.currentBalance).toLocaleString()+' ريال'],
+    ['الزكاة المخرجة',Math.round(e.totalZakat).toLocaleString()+' ريال'],
+    ['عدد الأعضاء',members.length.toString()]
+  ];
+  doc.autoTable({head:[['الملخص','القيمة']],body:summary,startY:48,theme:'striped',styles:{fontSize:9,halign:'right',cellPadding:4},headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},alternateRowStyles:{fillColor:[245,240,230]}});
+  const mb=members.map(m=>{const t=getMemberTotalSubscription(m),n=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=n-lr;return [m.name,m.phone,m.joinDate,(m.currentSubBalance||0).toLocaleString(),(m.lastMonthSubAmount||0).toLocaleString(),t.toLocaleString(),Math.round(n).toLocaleString(),lr.toLocaleString(),Math.round(wd).toLocaleString()];});
+  doc.autoTable({head:[['اسم العضو','الجوال','تاريخ الإشتراك','رصيد','محول','مجموع','صافي (85%)','متبقي القرض','انسحاب']],body:mb,startY:doc.lastAutoTable.finalY+8,theme:'striped',styles:{fontSize:7,halign:'right',cellPadding:2},headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},alternateRowStyles:{fillColor:[245,240,230]}});
+  const pc=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(100);doc.text(`صفحة ${i} من ${pc}`,148,287,{align:'center'});}
+  doc.save(`تقرير_الرشيدان_${dateStr}.pdf`);
+  showMessage('✅ PDF');
+}
+function exportToExcel(){
+  const ws=XLSX.utils.json_to_sheet(members.map(m=>{
+    const t=getMemberTotalSubscription(m),n=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=n-lr;
+    return {'اسم العضو':m.name,'الجوال':m.phone,'تاريخ الإشتراك':m.joinDate,'رصيد الإشتراك':m.currentSubBalance,'مبلغ الإشتراك المحول':m.lastMonthSubAmount,'مجموع الإشتراك':t,'مجموع الاشتراك - 15%':Math.round(n),'المتبقي من القرض':lr,'حاسبة الانسحاب':Math.round(wd)};
+  }));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'ورقة1');
+  XLSX.writeFile(wb,`تقرير_الرشيدان_${new Date().toLocaleDateString()}.xlsx`);
+  showMessage('✅ Excel');
+}
+
+// ============ البدء ============
+document.getElementById('searchMember')?.addEventListener('input',displayMembers);
+loadData();
+setTimeout(()=>{
+  document.getElementById('splash').style.opacity='0';
+  setTimeout(()=>{
+    document.getElementById('splash').style.display='none';
+    document.getElementById('app').style.display='block';
+    refreshAll();updateAdminSelects();
+    if(isAutoSyncEnabled)startAutoSync();
+    updateAutoSyncStatus();updateCloudStatus();
+  },500);
+},1500);
+window.onclick=e=>{if(e.target.classList.contains('modal'))closeModal();};
 </script>
 </body>
 </html>
