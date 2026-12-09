@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>صندوق عائلة الرشيدان - سحابي</title>
-<link rel="manifest" href="manifest.json">
+<title>صندوق الرشيدان</title>
+<!-- هذا السطر هو الذي سيجعل الأيقونة تظهر في الآيفون -->
+<link rel="apple-touch-icon" href="icon-192.PNG">
 <meta name="theme-color" content="#1a2a4a">
 <style>
-/* الألوان الجديدة: مزيج الأزرق والأخضر */
 :root {
     --primary-blue: #1a2a4a;
     --primary-green: #2e7d32;
@@ -16,51 +16,40 @@
     --text-main: #1a2a4a;
     --accent-gold: #ff9800;
 }
-
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:'Segoe UI',Tahoma,Verdana,sans-serif; background:var(--light-bg); min-height:100vh; color:var(--text-main); padding-bottom:70px; }
-
 .splash{position:fixed;inset:0;background:linear-gradient(135deg,var(--primary-blue),var(--primary-green));display:flex;justify-content:center;align-items:center;z-index:1000;flex-direction:column;transition:opacity .5s;color:white;}
 .splash h1{font-size:60px;} .splash h2{color:white;} .splash p{opacity:.9;margin-top:10px;}
-
 .app{display:none;max-width:500px;margin:0 auto;background:var(--light-bg);min-height:100vh;}
-
 .hero{text-align:center;padding:30px 20px;background:linear-gradient(135deg,var(--primary-blue),#2a4a7a);margin:20px;border-radius:30px;color:white;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
 .hero-icon{font-size:64px;margin-bottom:10px;} 
 .hero-title{font-size:28px;font-weight:bold;color:white;}
 .hero-sub{font-size:12px;opacity:.8;margin:5px 0;} 
 .hero-tags{display:flex;justify-content:center;gap:15px;margin-top:15px;}
 .hero-tags span{background:rgba(255,255,255,.2);padding:5px 12px;border-radius:20px;font-size:12px;color:white;}
-
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:0 15px;}
 .icon-card{background:var(--card-bg);border:2px solid var(--primary-green);border-radius:20px;padding:20px;text-align:center;cursor:pointer;transition:.3s;box-shadow:0 2px 5px rgba(0,0,0,0.05);}
 .icon-card:hover{background:#e8f5e9;transform:translateY(-3px);}
 .icon-card .icon{font-size:35px;margin-bottom:8px;} 
 .icon-card .title{color:var(--primary-blue);font-size:13px;font-weight:bold;} 
 .icon-card .info{font-size:11px;opacity:.7;margin-top:5px;color:var(--primary-green);}
-
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;max-width:500px;margin:0 auto;background:var(--primary-blue);display:flex;justify-content:space-around;padding:10px 15px;z-index:100;overflow-x:auto;border-top-left-radius:20px;border-top-right-radius:20px;box-shadow:0 -2px 10px rgba(0,0,0,0.2);}
 .nav-btn{background:none;border:none;color:white;opacity:.7;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:55px;transition:.3s;}
 .nav-btn span:first-child{font-size:20px;} 
 .nav-btn.active{opacity:1;font-weight:bold;color:#a5d6a7;}
-
 .page{display:none;padding:20px;} 
 .page.active{display:block;animation:fadeIn .3s;}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
-
 .page-header{text-align:center;margin-bottom:20px;padding-bottom:10px;border-bottom:3px solid var(--primary-green);}
 .page-header h2{color:var(--primary-blue);font-size:22px;}
-
 .card{background:var(--card-bg);border:1px solid #e0e0e0;border-right:4px solid var(--primary-green);border-radius:15px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
 .member-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
 .member-name{font-size:16px;font-weight:bold;color:var(--primary-blue);}
 .member-small{font-size:11px;opacity:.7;color:var(--primary-blue);}
-
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
 .stat-card{background:var(--card-bg);border:1px solid #e0e0e0;border-top:4px solid var(--primary-blue);border-radius:15px;padding:15px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,0.05);}
 .stat-value{font-size:24px;font-weight:bold;color:var(--primary-green);margin:5px 0;} 
 .stat-label{font-size:11px;color:var(--primary-blue);}
-
 .btn{padding:12px;border-radius:12px;border:none;font-weight:bold;cursor:pointer;width:100%;margin-bottom:10px;transition:.2s;box-shadow:0 2px 4px rgba(0,0,0,0.1);}
 .btn:active{transform:scale(0.98);}
 .btn-gold{background:linear-gradient(135deg,var(--primary-blue),#2a4a7a);color:#fff;}
@@ -69,25 +58,20 @@ body { font-family:'Segoe UI',Tahoma,Verdana,sans-serif; background:var(--light-
 .btn-red{background:rgba(220,53,69,.1);border:1px solid #dc3545;color:#dc3545;}
 .btn-success{background:#2e7d32;color:#fff;} .btn-warning{background:#ff9800;color:#fff;}
 .btn-small{padding:6px 12px;font-size:12px;width:auto;display:inline-block;margin:0 5px;border-radius:8px;}
-
 input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #ccc;background:#fff;color:var(--text-main);margin-bottom:10px;font-family:inherit;}
 input:focus,select:focus{outline:none;border-color:var(--primary-green);}
-
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;justify-content:center;align-items:center;backdrop-filter:blur(3px);}
 .modal-content{background:#fff;border-radius:25px;padding:25px;width:90%;max-width:400px;text-align:center;max-height:85vh;overflow-y:auto;box-shadow:0 10px 25px rgba(0,0,0,0.2);}
 .modal-content h3 {color:var(--primary-blue); margin-bottom:15px; border-bottom:2px solid var(--primary-green); padding-bottom:10px;}
-
 .whatsapp-link{background:#25D366;color:#fff;padding:12px;border-radius:12px;text-decoration:none;display:block;margin-bottom:10px;font-weight:bold;}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--primary-blue);color:#fff;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:bold;z-index:300;text-align:center;width:90%;max-width:350px;box-shadow:0 4px 10px rgba(0,0,0,0.3);}
 .flex-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center;}
 .code-input{text-align:center;font-size:24px;letter-spacing:8px;direction:ltr;background:#f5f5f5;}
-
 .home-footer{text-align:center;padding:20px;margin-top:20px;color:var(--primary-blue);opacity:0.6;}
 .form-group{margin-bottom:15px;text-align:right;} 
 .form-group label{display:block;margin-bottom:5px;font-weight:bold;color:var(--primary-blue);font-size:14px;}
 .sync-status{font-size:12px;margin-top:5px;text-align:center;font-weight:bold;}
 .setup-box{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:15px;padding:15px;margin:10px;}
-
 .history-item,.loan-payment-item{background:#f5f5f5;padding:10px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-right:3px solid var(--primary-blue);}
 .auto-sync-badge{position:fixed;bottom:70px;right:10px;background:var(--primary-green);color:#fff;padding:4px 8px;border-radius:20px;font-size:9px;z-index:100;opacity:.9;box-shadow:0 2px 4px rgba(0,0,0,0.2);}
 .withdrawal-calculation{background:#e3f2fd;padding:15px;border-radius:10px;margin:10px 0;text-align:right;border-right:4px solid var(--primary-blue);}
@@ -276,7 +260,6 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 <div id="earlyRepaymentModal" class="modal"><div class="modal-content"><h3>🚀 سداد مبكر</h3><p id="earlyRepaymentInfo"></p><div class="flex-btns"><button class="btn btn-success" onclick="confirmEarlyRepayment()">✅ تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
 
 <script>
-// ============ البيانات الأصلية ============
 const ORIGINAL_MEMBERS = [
 {id:1,name:'محمد عبد المصلح الرشيدان',phone:'966501234567',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
 {id:2,name:'أحمد عبد المصلح الرشيدان',phone:'966501234568',joinDate:'2023-04-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-11-01',loanMaxLimit:20000,loanPaidDate:'2026-12-06'},
@@ -296,7 +279,6 @@ const ORIGINAL_MEMBERS = [
 {id:16,name:'محمد خالد محمد الرشيدان',phone:'966501234581',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-08-01',loanMaxLimit:4800,loanPaidDate:''},
 {id:17,name:'نايف أيمن الرشيدان',phone:'966501234582',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-01-01',loanMaxLimit:6400,loanPaidDate:''}
 ];
-
 const ORIGINAL_LOANS = [
 {id:1,memberId:1,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
 {id:2,memberId:2,monthlyPayment:0,remainingLastMonth:0,loanDate:'2026-11-01'},
@@ -316,22 +298,17 @@ const ORIGINAL_LOANS = [
 {id:16,memberId:16,monthlyPayment:200,remainingLastMonth:2000,loanDate:'2025-08-01'},
 {id:17,memberId:17,monthlyPayment:200,remainingLastMonth:4400,loanDate:'2026-01-01'}
 ];
-
 const ORIGINAL_EMERGENCY_LOG = [
 {date:'2025-03',label:'دعم زواج 03/2025',amount:6000,type:'غير مسترد'},
 {date:'2025-08',label:'دعم نزالة بيت 08/2025',amount:3000,type:'غير مسترد'},
 {date:'2025-09',label:'دعم زواج 09/2025',amount:3000,type:'غير مسترد'},
 {date:'2025-11',label:'دعم مسترد ماجد',amount:3000,type:'مسترد'}
 ];
-
 const ORIGINAL_ZAKAT_LOG = [
 {year:'2023',amount:720},{year:'2025-11',amount:698.25},{year:'2026',amount:1595.45}
 ];
-
 const AVAILABLE_LENDING_ADJUSTMENT = 2000;
 const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbx_E83nwgAhueriWqdKSajElDWTgU50d8Y2C3n3yaL7VMd3J16M9S7PJ2pRm6idhmX8og/exec';
-
-// ============ الحالة ============
 let SECRET_CODE = localStorage.getItem('secretCode') || '13579';
 let pendingAction=null,pendingMemberId=null,pendingLoanId=null,pendingWithdrawalMember=null,pendingWithdrawalCalc=null;
 let members=[],loans=[],emergencyLog=[],zakatLog=[],totalLent=144700;
@@ -342,7 +319,6 @@ let apiUrl = CLOUD_URL;
 let autoSyncInterval=null;
 let isAutoSyncEnabled=localStorage.getItem('autoSyncEnabled')==='true';
 
-// ============ معادلات Excel ============
 function getMemberTotalSubscription(m){return (m.currentSubBalance||0)+(m.lastMonthSubAmount||0);}
 function getMemberNetSubscription(m){return getMemberTotalSubscription(m)*0.85;}
 function getLoanRemaining(loan){return Math.max(0,(loan.remainingLastMonth||0)-(loan.monthlyPayment||0));}
@@ -384,27 +360,9 @@ function updateStatsDisplay(){
     📿 (-) الزكاة: ${Math.round(e.totalZakat).toLocaleString()} ريال<br>
     ✅ الرصيد: ${Math.round(e.currentBalance).toLocaleString()} ريال`;
   }
-  
-  const bd=document.getElementById('emergencyBreakdown');
-  if(bd){
-    bd.innerHTML=`
-    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>💰 إجمالي الاشتراكات</span><strong>${Math.round(e.totalSubscriptions).toLocaleString()}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>✅ صافي (85%)</span><strong>${Math.round(e.netSubs).toLocaleString()}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>🏦 (-) القروض</span><strong style="color:#dc3545">${Math.round(e.totalLoansRemaining).toLocaleString()}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>🆘 (-) دعم غير مسترد</span><strong style="color:#dc3545">${Math.round(e.nonRefundable).toLocaleString()}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>➕ (+) قيمة ثابتة</span><strong style="color:#2e7d32">2,000</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:8px;background:#d4e8d4;border-radius:8px;margin-top:5px;"><span><strong>💵 المتاح للإقراض</strong></span><strong style="color:#2e7d32;font-size:15px">${Math.round(e.available).toLocaleString()}</strong></div>
-    <div style="margin-top:15px;padding-top:10px;border-top:2px solid #1a2a4a;">
-    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>🆘 15% من الاشتراكات</span><strong>${Math.round(e.emergencyFromSubs).toLocaleString()}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>📤 (-) دعم غير مسترد</span><strong style="color:#dc3545">${Math.round(e.nonRefundable).toLocaleString()}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>📿 (-) الزكاة</span><strong style="color:#dc3545">${Math.round(e.totalZakat).toLocaleString()}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>✅ رصيد الطوارئ</span><strong style="color:#2e7d32">${Math.round(e.currentBalance).toLocaleString()}</strong></div>
-    </div>`;
-  }
 }
 function setText(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
 
-// ============ المزامنة ============
 function showSettingsPage(){
   showPage('settingsPage');
   document.getElementById('apiUrl').value=apiUrl;
@@ -501,7 +459,6 @@ async function executeSaveToCloud(){
   }catch(err){showMessage('❌ فشل الرفع: '+err.message);}
 }
 
-// ============ CRUD ============
 function saveAllData(){
   localStorage.setItem('family_members',JSON.stringify(members));
   localStorage.setItem('family_loans',JSON.stringify(loans));
@@ -531,7 +488,6 @@ function loadData(){
 }
 function num(v){return (v===null||v===''||isNaN(v))?0:Number(v);}
 
-// ============ عرض ============
 function showMessage(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
 function showPage(id){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -592,7 +548,6 @@ function updateAdminSelects(){
 }
 function fillSelects(){updateAdminSelects();}
 
-// ============ العمليات ============
 function addMember(){
   const name=document.getElementById('newMemberName').value.trim(),phone=document.getElementById('newMemberPhone').value.trim();
   if(!name||!phone){showMessage('❌ أدخل الاسم والجوال');return;}
@@ -706,7 +661,6 @@ function undoLoanPayment(i){loanPaymentsHistory.splice(i,1);saveAllData();refres
 function toggleSubscriptionsHistory(){showSubscriptionsHistory=!showSubscriptionsHistory;const c=document.getElementById('subscriptionsHistoryContainer');if(showSubscriptionsHistory){c.classList.add('show');displaySubscriptionsHistory();}else c.classList.remove('show');}
 function toggleLoanPaymentsHistory(){showLoanPaymentsHistory=!showLoanPaymentsHistory;const c=document.getElementById('loanPaymentsHistoryContainer');if(showLoanPaymentsHistory){c.classList.add('show');displayLoanPaymentsHistory();}else c.classList.remove('show');}
 
-// ============ الانسحاب ============
 function showWithdrawalCalculator(id){
   const m=members.find(x=>x.id==id);if(!m){showMessage('❌');return;}
   const total=getMemberTotalSubscription(m),net=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=net-lr;
@@ -759,7 +713,6 @@ function confirmEarlyRepayment(){
   saveAllData();refreshAll();showMessage('✅ سداد مبكر');closeModal();
 }
 
-// ============ الزكاة والطوارئ ============
 function openZakatPayment(){document.getElementById('codeModal').style.display='flex';document.getElementById('secretCode').focus();pendingAction='zakatPayment';}
 function showZakatPaymentModal(){document.getElementById('zakatAmount').value='';document.getElementById('zakatDate').value=new Date().toISOString().split('T')[0];document.getElementById('zakatPaymentModal').style.display='flex';}
 function confirmZakatPayment(){
@@ -783,7 +736,6 @@ function confirmSupport(){
   saveAllData();refreshAll();closeModal();showMessage('✅');
 }
 
-// ============ الإدارة ============
 function refreshAll(){displayMembers();displayLoans();updateStatsDisplay();updateHomeCounts();if(showSubscriptionsHistory)displaySubscriptionsHistory();if(showLoanPaymentsHistory)displayLoanPaymentsHistory();}
 function restoreOriginalMembers(){
   if(!confirm('⚠️ إعادة الـ 17 عضو والبيانات الأصلية؟'))return;
@@ -820,7 +772,6 @@ function verifyCode(){
   pendingAction=null;
 }
 
-// ============ التصدير ============
 function exportToPDF(){
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
@@ -857,7 +808,6 @@ function exportToExcel(){
   showMessage('✅ Excel');
 }
 
-// ============ البدء ============
 document.getElementById('searchMember')?.addEventListener('input',displayMembers);
 loadData();
 setTimeout(()=>{
@@ -872,13 +822,6 @@ setTimeout(()=>{
   },500);
 },1500);
 window.onclick=e=>{if(e.target.classList.contains('modal'))closeModal();};
-</script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js');
-    });
-  }
 </script>
 </body>
 </html>
