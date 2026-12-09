@@ -123,7 +123,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.0</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.1</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -291,10 +291,7 @@ const ORIGINAL_ZAKAT_LOG = [
 ];
 
 const AVAILABLE_LENDING_ADJUSTMENT = 2000;
-
-// ⬇️⬇️⬇️ الرابط الصحيح 100% (تم إصلاح حرف l) ⬇️⬇️⬇️
 const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzM3m1565mKawQkxVlofHAugodsqI4hh9nEODYBAINcYbnOJY_iPWV6Qx1TbFVQ6ScJKQ/exec';
-// ⬆️⬆️⬆️ الرابط الصحيح 100% ⬆️⬆️⬆️
 
 // ============ الحالة ============
 let SECRET_CODE = localStorage.getItem('secretCode') || '13579';
@@ -397,8 +394,9 @@ async function syncFromCloud(silent=false){
   if(!apiUrl){if(!silent)showMessage('❌ الرابط غير موجود');return;}
   if(!silent)showMessage('⏳ جاري التحميل...');
   try{
-    const res=await fetch(apiUrl+'?t='+Date.now(),{cache:'no-store'});
-    const data=await res.json();
+    const res=await fetch(apiUrl+'?t='+Date.now(),{cache:'no-store', redirect: 'follow'});
+    const text = await res.text();
+    const data = JSON.parse(text);
     if(data.error)throw new Error(data.error);
     if(data.members&&data.members.length){
       members=members.map((m,i)=>{
@@ -420,7 +418,10 @@ async function syncFromCloud(silent=false){
     saveAllData();refreshAll();
     if(!silent)showMessage('✅ تم التحميل بنجاح');
     document.getElementById('cloudStatus').innerHTML='✅ آخر تحديث: '+new Date().toLocaleTimeString();
-  }catch(err){if(!silent)showMessage('❌ فشل التحميل: '+err.message);}
+  }catch(err){
+    console.error(err);
+    if(!silent)showMessage('❌ فشل التحميل: تأكد من تحديث الصفحة وتحديث الصلاحيات في جوجل');
+  }
 }
 async function forceSyncFromCloud(){await syncFromCloud(false);}
 function saveToCloud(){
