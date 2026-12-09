@@ -46,7 +46,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;justify-content:center;align-items:center;}
 .modal-content{background:#fff;border:2px solid #1a2a4a;border-radius:25px;padding:25px;width:90%;max-width:400px;text-align:center;max-height:80vh;overflow-y:auto;}
 .whatsapp-link{background:#25D366;color:#fff;padding:12px;border-radius:12px;text-decoration:none;display:block;margin-bottom:10px;}
-.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#1a2a4a;color:#fff;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:bold;z-index:300;}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#1a2a4a;color:#fff;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:bold;z-index:300;text-align:center;width:90%;max-width:350px;}
 .flex-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
 .code-input{text-align:center;font-size:24px;letter-spacing:8px;direction:ltr;}
 .home-footer{text-align:center;padding:20px;margin-top:20px;border-top:1px solid rgba(26,42,74,.1);}
@@ -69,6 +69,8 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<!-- مكتبة JSONP لتجاوز حظر الآيفون -->
+<script src="https://cdn.jsdelivr.net/npm/fetch-jsonp@1.2.1/build/fetch-jsonp.min.js"></script>
 </head>
 <body>
 
@@ -123,7 +125,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.1</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.2</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -393,36 +395,42 @@ function stopAutoSync(){if(autoSyncInterval){clearInterval(autoSyncInterval);aut
 async function syncFromCloud(silent=false){
   if(!apiUrl){if(!silent)showMessage('❌ الرابط غير موجود');return;}
   if(!silent)showMessage('⏳ جاري التحميل...');
-  try{
-    const res=await fetch(apiUrl+'?t='+Date.now(),{cache:'no-store', redirect: 'follow'});
-    const text = await res.text();
-    const data = JSON.parse(text);
-    if(data.error)throw new Error(data.error);
-    if(data.members&&data.members.length){
-      members=members.map((m,i)=>{
-        const s=data.members[i];
-        if(!s)return m;
+  
+  try {
+    // استخدام JSONP لتجاوز حظر CORS في الآيفون
+    const data = await fetchJsonp(apiUrl + '?t=' + Date.now(), { timeout: 15000 })
+      .then(response => response.json())
+      .catch(err => { throw new Error('Network error'); });
+
+    if(data.error) throw new Error(data.error);
+
+    if(data.members && data.members.length){
+      members = members.map((m,i)=>{
+        const s = data.members[i];
+        if(!s) return m;
         return {...m, name:s.name||m.name, joinDate:s.joinDate||m.joinDate,
           currentSubBalance:num(s.currentSubBalance), lastMonthSubAmount:num(s.lastMonthSubAmount),
           loanRequestDate:s.loanRequestDate||m.loanRequestDate, loanMaxLimit:num(s.loanMaxLimit), loanPaidDate:s.loanPaidDate||m.loanPaidDate};
       });
-      loans=loans.map((l,i)=>{
-        const s=(data.members||[]).find(x=>x.name===members.find(m=>m.id===l.memberId)?.name);
-        if(!s)return l;
+      loans = loans.map((l)=>{
+        const s = (data.members||[]).find(x=>x.name===members.find(m=>m.id===l.memberId)?.name);
+        if(!s) return l;
         return {...l, monthlyPayment:num(s.monthlyPayment), remainingLastMonth:num(s.remainingLastMonth)};
       });
     }
-    if(data.emergencyLog)emergencyLog=data.emergencyLog.map((e,i)=>({date:e.date||'',label:e.label||'',amount:num(e.amount),type:e.type||'غير مسترد'}));
-    if(data.zakatLog)zakatLog=data.zakatLog.map(z=>({year:z.year,amount:num(z.amount)}));
-    if(data.totalLent!==undefined&&data.totalLent>0)totalLent=num(data.totalLent);
-    saveAllData();refreshAll();
-    if(!silent)showMessage('✅ تم التحميل بنجاح');
-    document.getElementById('cloudStatus').innerHTML='✅ آخر تحديث: '+new Date().toLocaleTimeString();
-  }catch(err){
+    if(data.emergencyLog) emergencyLog = data.emergencyLog.map((e)=>({date:e.date||'',label:e.label||'',amount:num(e.amount),type:e.type||'غير مسترد'}));
+    if(data.zakatLog) zakatLog = data.zakatLog.map(z=>({year:z.year,amount:num(z.amount)}));
+    if(data.totalLent !== undefined && data.totalLent > 0) totalLent = num(data.totalLent);
+    
+    saveAllData(); refreshAll();
+    if(!silent) showMessage('✅ تم التحميل بنجاح');
+    document.getElementById('cloudStatus').innerHTML = '✅ آخر تحديث: ' + new Date().toLocaleTimeString();
+  } catch(err) {
     console.error(err);
-    if(!silent)showMessage('❌ فشل التحميل: تأكد من تحديث الصفحة وتحديث الصلاحيات في جوجل');
+    if(!silent) showMessage('❌ فشل التحميل. حاول تحديث الصفحة.');
   }
 }
+
 async function forceSyncFromCloud(){await syncFromCloud(false);}
 function saveToCloud(){
   if(!apiUrl){showMessage('❌ الرابط غير موجود');return;}
