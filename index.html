@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>صندوق عائلة الرشيدان - سحابي</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2a4a">
 <style>
 /* الألوان الجديدة: مزيج الأزرق والأخضر */
 :root {
@@ -870,6 +872,13 @@ setTimeout(()=>{
   },500);
 },1500);
 window.onclick=e=>{if(e.target.classList.contains('modal'))closeModal();};
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js');
+    });
+  }
 </script>
 </body>
 </html>
