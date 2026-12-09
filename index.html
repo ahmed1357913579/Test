@@ -128,14 +128,13 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 
 <!-- الإعدادات -->
 <div id="settingsPage" class="page">
-<div class="page-header"><h2>⚙️ إعدادات السحابة</h2><p style="font-size:12px;opacity:.7;">أدخل رابط Google Apps Script</p></div>
+<div class="page-header"><h2>⚙️ إعدادات السحابة</h2><p style="font-size:12px;opacity:.7;">الرابط متصل تلقائياً</p></div>
 <div class="setup-box">
 <div class="form-group">
 <label>رابط Google Apps Script:</label>
-<input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec">
-<small>⚠️ انشر التطبيق كـ Web App (Anyone)</small>
+<input type="text" id="apiUrl" readonly style="background:#f0f0f0;color:#666;direction:ltr;text-align:left;">
+<small>✅ الرابط مدمج في النظام ولا يحتاج تعديل</small>
 </div>
-<button class="btn btn-gold" onclick="saveApiUrl()">💾 حفظ الإعدادات</button>
 <button class="btn btn-success" onclick="syncFromCloud()">📥 تحميل من السحابة</button>
 <button class="btn btn-warning" onclick="saveToCloud()">💾 حفظ إلى السحابة</button>
 <button class="btn btn-dark" onclick="forceSyncFromCloud()">🔄 تحميل قسري</button>
@@ -293,6 +292,10 @@ const ORIGINAL_ZAKAT_LOG = [
 
 const AVAILABLE_LENDING_ADJUSTMENT = 2000;
 
+// ⬇️⬇️⬇️ الرابط الصحيح والمفروض هنا ⬇️⬇️⬇️
+const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzM3m1565mKawQkxVlofHAugodsqI4hh9nEODYBAINcYbnOJY_iPWV6Qx1TbFVQ6ScJKQ/exec';
+// ⬆️⬆️⬆️ الرابط الصحيح والمفروض هنا ⬆️⬆️⬆️
+
 // ============ الحالة ============
 let SECRET_CODE = localStorage.getItem('secretCode') || '13579';
 let pendingAction=null,pendingMemberId=null,pendingLoanId=null,pendingWithdrawalMember=null,pendingWithdrawalCalc=null;
@@ -300,11 +303,7 @@ let members=[],loans=[],emergencyLog=[],zakatLog=[],totalLent=144700;
 let adminPhones={phone1:'966501234567',phone2:'966501234568',phone3:'966501234569'};
 let subscriptionsHistory=[],loanPaymentsHistory=[],withdrawalsHistory=[];
 let showSubscriptionsHistory=false,showLoanPaymentsHistory=false;
-
-// ⬇️⬇️⬇️ تم إضافة الرابط هنا مباشرة ⬇️⬇️⬇️
-let apiUrl='https://script.google.com/macros/s/AKfycbzM3m1565mKawQkxVlofHAugodsqI4hh9nEODYBAINcYbnOJY_iPWV6Qx1TbFVQ6ScJKQ/exec';
-// ⬆️⬆️⬆️ تم إضافة الرابط هنا مباشرة ⬆️⬆️⬆️
-
+let apiUrl = CLOUD_URL; // إجبار الرابط دائماً
 let autoSyncInterval=null;
 let isAutoSyncEnabled=localStorage.getItem('autoSyncEnabled')==='true';
 
@@ -376,8 +375,7 @@ function showSettingsPage(){
   document.getElementById('autoSyncToggle').checked=isAutoSyncEnabled;
   updateAutoSyncStatus();updateCloudStatus();
 }
-function saveApiUrl(){apiUrl=document.getElementById('apiUrl').value.trim();localStorage.setItem('apiUrl',apiUrl);showMessage('✅ تم الحفظ');updateCloudStatus();}
-function updateCloudStatus(){const d=document.getElementById('cloudStatus');if(apiUrl){d.innerHTML='✅ الرابط محفوظ';d.style.color='#2e7d32';}else{d.innerHTML='⚠️ أدخل الرابط';d.style.color='#e65100';}}
+function updateCloudStatus(){const d=document.getElementById('cloudStatus');if(apiUrl){d.innerHTML='✅ الرابط الصحيح مدمج بالنظام';d.style.color='#2e7d32';}}
 function updateAutoSyncStatus(){
   const s=document.getElementById('autoSyncStatus'),b=document.getElementById('autoSyncBadge');
   if(isAutoSyncEnabled&&autoSyncInterval){s.innerHTML='🟢 مفعلة كل 15 دقيقة';s.style.color='#2e7d32';b.innerHTML='🔄 تزامن مفعل';b.style.background='#2e7d32';}
@@ -396,7 +394,7 @@ function startAutoSync(){
 function stopAutoSync(){if(autoSyncInterval){clearInterval(autoSyncInterval);autoSyncInterval=null;}}
 
 async function syncFromCloud(silent=false){
-  if(!apiUrl){if(!silent)showMessage('❌ أدخل الرابط');return;}
+  if(!apiUrl){if(!silent)showMessage('❌ الرابط غير موجود');return;}
   if(!silent)showMessage('⏳ جاري التحميل...');
   try{
     const res=await fetch(apiUrl+'?t='+Date.now(),{cache:'no-store'});
@@ -420,13 +418,13 @@ async function syncFromCloud(silent=false){
     if(data.zakatLog)zakatLog=data.zakatLog.map(z=>({year:z.year,amount:num(z.amount)}));
     if(data.totalLent!==undefined&&data.totalLent>0)totalLent=num(data.totalLent);
     saveAllData();refreshAll();
-    if(!silent)showMessage('✅ تم التحميل');
+    if(!silent)showMessage('✅ تم التحميل بنجاح');
     document.getElementById('cloudStatus').innerHTML='✅ آخر تحديث: '+new Date().toLocaleTimeString();
-  }catch(err){if(!silent)showMessage('❌ '+err.message);}
+  }catch(err){if(!silent)showMessage('❌ فشل التحميل: '+err.message);}
 }
 async function forceSyncFromCloud(){await syncFromCloud(false);}
 function saveToCloud(){
-  if(!apiUrl){showMessage('❌ أدخل الرابط');return;}
+  if(!apiUrl){showMessage('❌ الرابط غير موجود');return;}
   document.getElementById('codeModal').style.display='flex';
   document.getElementById('secretCode').focus();
   pendingAction='saveToCloud';
@@ -446,8 +444,8 @@ async function executeSaveToCloud(){
   };
   try{
     await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
-    showMessage('✅ تم الرفع');document.getElementById('cloudStatus').innerHTML='✅ تم الرفع '+new Date().toLocaleTimeString();
-  }catch(err){showMessage('❌ '+err.message);}
+    showMessage('✅ تم الرفع بنجاح');document.getElementById('cloudStatus').innerHTML='✅ تم الرفع '+new Date().toLocaleTimeString();
+  }catch(err){showMessage('❌ فشل الرفع: '+err.message);}
 }
 
 // ============ CRUD ============
@@ -461,7 +459,6 @@ function saveAllData(){
   localStorage.setItem('family_subscriptions_history',JSON.stringify(subscriptionsHistory));
   localStorage.setItem('family_loan_payments_history',JSON.stringify(loanPaymentsHistory));
   localStorage.setItem('family_withdrawals_history',JSON.stringify(withdrawalsHistory));
-  localStorage.setItem('apiUrl',apiUrl);
 }
 function loadData(){
   const sM=localStorage.getItem('family_members');
