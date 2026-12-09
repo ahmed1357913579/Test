@@ -157,7 +157,7 @@
             <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
         </div>
         
-        <div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 2.6.0</div></div>
+        <div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 3.0.0</div></div>
     </div>
 
     <!-- صفحة الإعدادات -->
@@ -311,7 +311,7 @@
             </div>
             <button class="btn btn-warning" onclick="openHiddenAdjustmentEdit()">✏️ تعديل القيمة</button>
         </div>
-        <div class="card"><h3>👥 إعادة الأعضاء الأصليين</h3><button class="btn btn-warning" onclick="restoreOriginalMembers()">🔄 إعادة الـ 16 عضو الأصليين</button></div>
+        <div class="card"><h3>👥 إعادة الأعضاء الأصليين</h3><button class="btn btn-warning" onclick="restoreOriginalMembers()">🔄 إعادة الـ 17 عضو الأصليين</button></div>
         <div class="card"><h3>🗑️ إعادة تعيين</h3><button class="btn btn-red" onclick="resetAll()">مسح جميع البيانات</button></div>
     </div>
 
@@ -401,37 +401,69 @@
 </div>
 
 <script>
-    // ========== البيانات الأساسية ==========
+    // ========== البيانات الأساسية (مطابقة لملف Excel) ==========
+    // 17 عضو مع بياناتهم الكاملة
     const ORIGINAL_MEMBERS = [
-        {id:1, name:'محمد عبد المصلح الرشيدان', phone:'966501234567', joinDate:'2022-08-01', totalPaid:8400, monthlySub:200},
-        {id:2, name:'أحمد عبد المصلح الرشيدان', phone:'966501234568', joinDate:'2023-04-01', totalPaid:8400, monthlySub:200},
-        {id:3, name:'حمود عبد المصلح الرشيدان', phone:'966501234569', joinDate:'2022-08-01', totalPaid:8400, monthlySub:200},
-        {id:4, name:'عبد الله عبد المصلح الرشيدان', phone:'966501234570', joinDate:'2022-08-01', totalPaid:8400, monthlySub:200},
-        {id:5, name:'ماجد خليل الرشيدان', phone:'966501234571', joinDate:'2022-08-01', totalPaid:8400, monthlySub:200},
-        {id:6, name:'أمجد خليل الرشيدان', phone:'966501234572', joinDate:'2025-02-01', totalPaid:2600, monthlySub:200},
-        {id:7, name:'أحمد خليل الرشيدان', phone:'966501234573', joinDate:'2022-08-01', totalPaid:8400, monthlySub:200},
-        {id:8, name:'أيمن خليل الرشيدان', phone:'966501234574', joinDate:'2022-08-01', totalPaid:8400, monthlySub:200},
-        {id:9, name:'خالد محمد الرشيدان', phone:'966501234575', joinDate:'2022-08-01', totalPaid:8400, monthlySub:200},
-        {id:10, name:'سامي خالد الرشيدان', phone:'966501234576', joinDate:'2025-10-01', totalPaid:800, monthlySub:200},
-        {id:11, name:'عبد الله حمدان الرشيدان', phone:'966501234577', joinDate:'2022-08-01', totalPaid:8400, monthlySub:200},
-        {id:12, name:'محمد عبد الله الرشيدان', phone:'966501234578', joinDate:'2022-09-01', totalPaid:8400, monthlySub:200},
-        {id:13, name:'فيصل حمود الرشيدان', phone:'966501234579', joinDate:'2024-09-01', totalPaid:3600, monthlySub:200},
-        {id:14, name:'عمر عبد الله الرشيدان', phone:'966501234580', joinDate:'2024-09-01', totalPaid:3600, monthlySub:200},
-        {id:15, name:'محمد خالد محمد الرشيدان', phone:'966501234581', joinDate:'2024-09-01', totalPaid:3600, monthlySub:200},
-        {id:16, name:'نايف أيمن الرشيدان', phone:'966501234582', joinDate:'2024-09-01', totalPaid:3600, monthlySub:200}
+        {id:1, name:'محمد عبد المصلح الرشيدان', phone:'966501234567', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''},
+        {id:2, name:'أحمد عبد المصلح الرشيدان', phone:'966501234568', joinDate:'2023-04-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2026-11-01', loanMaxLimit:20000, loanPaidDate:'2026-12-06'},
+        {id:3, name:'حمود عبد المصلح الرشيدان', phone:'966501234569', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2024-03-01', loanMaxLimit:7600, loanPaidDate:''},
+        {id:4, name:'عبد الله عبد المصلح الرشيدان', phone:'966501234570', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2023-10-01', loanMaxLimit:5600, loanPaidDate:'2026-03-01'},
+        {id:5, name:'ماجد خليل الرشيدان', phone:'966501234571', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2025-09-01', loanMaxLimit:14400, loanPaidDate:''},
+        {id:6, name:'أمجد خليل الرشيدان', phone:'966501234572', joinDate:'2025-02-01', currentSubBalance:4200, lastMonthSubAmount:200, totalPaid:4400, monthlySub:200, loanRequestDate:'2026-02-01', loanMaxLimit:5200, loanPaidDate:''},
+        {id:7, name:'أحمد خليل الرشيدان', phone:'966501234573', joinDate:'2026-08-01', currentSubBalance:800, lastMonthSubAmount:200, totalPaid:1000, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''},
+        {id:8, name:'أيمن خليل الرشيدان', phone:'966501234574', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2024-04-01', loanMaxLimit:8000, loanPaidDate:'2026-01-01'},
+        {id:9, name:'خالد محمد الرشيدان', phone:'966501234575', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2025-11-01', loanMaxLimit:15200, loanPaidDate:''},
+        {id:10, name:'سامي خالد الرشيدان', phone:'966501234576', joinDate:'2025-10-01', currentSubBalance:2400, lastMonthSubAmount:200, totalPaid:2600, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''},
+        {id:11, name:'عبد الله حمدان الرشيدان', phone:'966501234577', joinDate:'2022-08-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2025-11-01', loanMaxLimit:15200, loanPaidDate:''},
+        {id:12, name:'عبد العزيز حمدان الرشيدان', phone:'966501234583', joinDate:'2026-05-01', currentSubBalance:1200, lastMonthSubAmount:200, totalPaid:1400, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''},
+        {id:13, name:'محمد عبد الله الرشيدان', phone:'966501234578', joinDate:'2022-09-01', currentSubBalance:10000, lastMonthSubAmount:200, totalPaid:10200, monthlySub:200, loanRequestDate:'2024-01-01', loanMaxLimit:6600, loanPaidDate:''},
+        {id:14, name:'فيصل حمود الرشيدان', phone:'966501234579', joinDate:'2024-09-01', currentSubBalance:5200, lastMonthSubAmount:200, totalPaid:5400, monthlySub:200, loanRequestDate:'2025-11-01', loanMaxLimit:5600, loanPaidDate:''},
+        {id:15, name:'عمر عبد الله الرشيدان', phone:'966501234580', joinDate:'2024-09-01', currentSubBalance:5200, lastMonthSubAmount:200, totalPaid:5400, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''},
+        {id:16, name:'محمد خالد محمد الرشيدان', phone:'966501234581', joinDate:'2024-09-01', currentSubBalance:5200, lastMonthSubAmount:200, totalPaid:5400, monthlySub:200, loanRequestDate:'2025-08-01', loanMaxLimit:4800, loanPaidDate:''},
+        {id:17, name:'نايف أيمن الرشيدان', phone:'966501234582', joinDate:'2024-09-01', currentSubBalance:5200, lastMonthSubAmount:200, totalPaid:5400, monthlySub:200, loanRequestDate:'2026-01-01', loanMaxLimit:6400, loanPaidDate:''}
     ];
 
+    // القروض (مطابقة لملف Excel - عمود H قسط القرض المحول، I المتبقي من القرض الشهر الماضي)
     const ORIGINAL_LOANS = [
-        {id:1, memberId:3, memberName:'حمود عبد المصلح', amount:3000, monthlyPayment:200, remaining:2800, loanDate:'2024-03-01', nextDueDate:'2026-04-01'},
-        {id:2, memberId:5, memberName:'ماجد خليل', amount:12400, monthlyPayment:400, remaining:12000, loanDate:'2025-09-01', nextDueDate:'2026-04-01'},
-        {id:3, memberId:7, memberName:'أحمد خليل', amount:5800, monthlyPayment:200, remaining:5600, loanDate:'2024-07-01', nextDueDate:'2026-04-01'},
-        {id:4, memberId:9, memberName:'خالد محمد', amount:13900, monthlyPayment:400, remaining:13500, loanDate:'2025-11-01', nextDueDate:'2026-04-01'},
-        {id:5, memberId:11, memberName:'عبد الله حمدان', amount:14200, monthlyPayment:250, remaining:13950, loanDate:'2025-11-01', nextDueDate:'2026-04-01'},
-        {id:6, memberId:12, memberName:'محمد عبد الله', amount:1800, monthlyPayment:200, remaining:1600, loanDate:'2024-01-01', nextDueDate:'2026-04-01'},
-        {id:7, memberId:13, memberName:'فيصل حمود', amount:5000, monthlyPayment:200, remaining:4800, loanDate:'2025-11-01', nextDueDate:'2026-04-01'},
-        {id:8, memberId:15, memberName:'محمد خالد', amount:3600, monthlyPayment:200, remaining:3400, loanDate:'2025-08-01', nextDueDate:'2026-04-01'},
-        {id:9, memberId:16, memberName:'نايف أيمن', amount:6000, monthlyPayment:200, remaining:5800, loanDate:'2026-01-01', nextDueDate:'2026-04-01'}
+        {id:1, memberId:1, memberName:'محمد عبد المصلح الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'', nextDueDate:''},
+        {id:2, memberId:2, memberName:'أحمد عبد المصلح الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'2026-11-01', nextDueDate:''},
+        {id:3, memberId:3, memberName:'حمود عبد المصلح الرشيدان', monthlyPayment:200, remainingLastMonth:1400, amount:0, loanDate:'2024-03-01', nextDueDate:''},
+        {id:4, memberId:4, memberName:'عبد الله عبد المصلح الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'2023-10-01', nextDueDate:''},
+        {id:5, memberId:5, memberName:'ماجد خليل الرشيدان', monthlyPayment:400, remainingLastMonth:9200, amount:0, loanDate:'2025-09-01', nextDueDate:''},
+        {id:6, memberId:6, memberName:'أمجد خليل الرشيدان', monthlyPayment:145, remainingLastMonth:4185, amount:0, loanDate:'2026-02-01', nextDueDate:''},
+        {id:7, memberId:7, memberName:'أحمد خليل الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'', nextDueDate:''},
+        {id:8, memberId:8, memberName:'أيمن خليل الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'2024-04-01', nextDueDate:''},
+        {id:9, memberId:9, memberName:'خالد محمد الرشيدان', monthlyPayment:400, remainingLastMonth:10700, amount:0, loanDate:'2025-11-01', nextDueDate:''},
+        {id:10, memberId:10, memberName:'سامي خالد الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'', nextDueDate:''},
+        {id:11, memberId:11, memberName:'عبد الله حمدان الرشيدان', monthlyPayment:250, remainingLastMonth:12200, amount:0, loanDate:'2025-11-01', nextDueDate:''},
+        {id:12, memberId:12, memberName:'عبد العزيز حمدان الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'', nextDueDate:''},
+        {id:13, memberId:13, memberName:'محمد عبد الله الرشيدان', monthlyPayment:200, remainingLastMonth:200, amount:0, loanDate:'2024-01-01', nextDueDate:''},
+        {id:14, memberId:14, memberName:'فيصل حمود الرشيدان', monthlyPayment:200, remainingLastMonth:3400, amount:0, loanDate:'2025-11-01', nextDueDate:''},
+        {id:15, memberId:15, memberName:'عمر عبد الله الرشيدان', monthlyPayment:0, remainingLastMonth:0, amount:0, loanDate:'', nextDueDate:''},
+        {id:16, memberId:16, memberName:'محمد خالد محمد الرشيدان', monthlyPayment:200, remainingLastMonth:2000, amount:0, loanDate:'2025-08-01', nextDueDate:''},
+        {id:17, memberId:17, memberName:'نايف أيمن الرشيدان', monthlyPayment:200, remainingLastMonth:4400, amount:0, loanDate:'2026-01-01', nextDueDate:''}
     ];
+
+    // بند الطوارئ: الدعم المصروف (من ملف Excel)
+    const ORIGINAL_EMERGENCY_LOG = [
+        {date:'2025-03', memberName:'دعم زواج', amount:6000, type:'❌ دعم غير مسترد', reason:'دعم زواج 03/2025', timestamp: new Date('2025-03-01').getTime()},
+        {date:'2025-08', memberName:'دعم نزالة بيت', amount:3000, type:'❌ دعم غير مسترد', reason:'دعم نزالة بيت 08/2025', timestamp: new Date('2025-08-01').getTime()},
+        {date:'2025-09', memberName:'دعم زواج', amount:3000, type:'❌ دعم غير مسترد', reason:'دعم زواج 09/2025', timestamp: new Date('2025-09-01').getTime()},
+        {date:'2025-11', memberName:'ماجد خليل الرشيدان', amount:3000, type:'🔄 دعم مسترد', reason:'دعم مسترد ماجد', timestamp: new Date('2025-11-01').getTime()}
+    ];
+
+    // بند الزكاة (من ملف Excel)
+    const ORIGINAL_ZAKAT_LOG = [
+        {date:'2023', amount:720, type:'دفع زكاة'},
+        {date:'2025-11', amount:698.25, type:'دفع زكاة'},
+        {date:'2026', amount:1595.45, type:'دفع زكاة'}
+    ];
+
+    // إجمالي ما تم إقراضه منذ التأسيس
+    const TOTAL_LENT_SINCE_FOUNDING = 144700;
+
+    // القيمة الثابتة المضافة في معادلة المتاح للإقراض (= +2000 في Excel)
+    const AVAILABLE_LENDING_ADJUSTMENT = 2000;
 
     let SECRET_CODE = localStorage.getItem('secretCode') || '13579';
     let pendingAction = null;
@@ -442,8 +474,6 @@
     let pendingCloudAction = null;
     let members = [];
     let loans = [];
-    let emergencyStartingValue = parseFloat(localStorage.getItem('emergencyStartingValue')) || 32410;
-    let emergencySetAt = parseInt(localStorage.getItem('emergencySetAt')) || Date.now();
     let emergencyLog = [];
     let zakatBalance = 0;
     let zakatLog = [];
@@ -451,7 +481,6 @@
     let subscriptionsHistory = [];
     let loanPaymentsHistory = [];
     let withdrawalsHistory = [];
-    let hiddenAdjustment = parseFloat(localStorage.getItem('hiddenAdjustment')) || 6653.25;
     
     let showSubscriptionsHistory = false;
     let showLoanPaymentsHistory = false;
@@ -468,34 +497,75 @@
     let autoSyncInterval = null;
     let isAutoSyncEnabled = localStorage.getItem('autoSyncEnabled') === 'true';
 
-    // ========== حساب بند الطوارئ ==========
+    // ========== حساب بند الطوارئ (مطابق لمعادلة Excel) ==========
+    // معادلة Excel: =(F22*15%)-(J28+K28+L28)-(I30+J30+K30+L30)
+    // F22 = مجموع الاشتراكات الكلي
+    // J28+K28+L28 = الدعم غير المسترد (6000+3000+3000)
+    // I30+J30+K30+L30 = الزكاة (720+698.25+1595.45)
     function calculateEmergencyFund() {
-        let totalSubscriptions = members.reduce((s, m) => s + m.totalPaid, 0);
-        let additions = subscriptionsHistory
-            .filter(h => (h.timestamp || 0) >= emergencySetAt)
-            .reduce((s, h) => s + (h.amount * 0.15), 0);
-        let spent = emergencyLog
-            .filter(l => (l.timestamp || 0) >= emergencySetAt)
-            .reduce((s, l) => s + l.amount, 0);
-        let currentBalance = emergencyStartingValue + additions - spent;
-        let totalLoansRemaining = loans.reduce((s, l) => s + l.remaining, 0);
+        // إجمالي الاشتراكات (F22 = SUM(F5:F21))
+        let totalSubscriptions = members.reduce((s, m) => s + getMemberTotalSubscription(m), 0);
         
-        // المتاح للإقراض = الاشتراكات − الطوارئ الحالي − القروض + القيمة الثابتة المخفية
-        let availableForLending = (totalSubscriptions - currentBalance - totalLoansRemaining) + hiddenAdjustment;
+        // 15% من إجمالي الاشتراكات
+        let emergencyFromSubs = totalSubscriptions * 0.15;
+        
+        // الدعم غير المسترد (J28+K28+L28 = 6000+3000+3000 = 12000)
+        let nonRefundableSupport = emergencyLog
+            .filter(l => l.type && l.type.includes('غير مسترد'))
+            .reduce((s, l) => s + l.amount, 0);
+        
+        // الزكاة المخرجة (I30+J30+K30+L30 = 720+698.25+1595.45 = 3013.70)
+        let totalZakat = zakatLog.reduce((s, l) => s + l.amount, 0);
+        
+        // رصيد الطوارئ = 15% من الاشتراكات - الدعم غير المسترد - الزكاة
+        let currentBalance = emergencyFromSubs - nonRefundableSupport - totalZakat;
+        
+        // إجمالي القروض المتبقية (J22 = مجموع عمود J)
+        let totalLoansRemaining = loans.reduce((s, l) => s + getLoanRemaining(l), 0);
+        
+        // مجموع صافي الاشتراكات 85% (G22 = SUM(G5:G21))
+        let totalNetSubscriptions = totalSubscriptions * 0.85;
+        
+        // المتاح للإقراض = G22 - J22 - (G28+H28+I28) + 2000
+        // حيث G28+H28+I28 = الدعم غير المسترد (6000+3000+3000)
+        let availableForLending = totalNetSubscriptions - totalLoansRemaining - nonRefundableSupport + AVAILABLE_LENDING_ADJUSTMENT;
         
         return {
             totalSubscriptions,
+            totalNetSubscriptions,
+            emergencyFromSubs,
+            nonRefundableSupport,
+            totalZakat,
             currentBalance,
-            startingValue: emergencyStartingValue,
-            additions,
             totalLoansRemaining,
-            availableForLending: Math.max(0, availableForLending),
-            spent,
-            remaining: Math.max(0, currentBalance)
+            availableForLending: Math.max(0, availableForLending)
         };
     }
 
-    function getEmergencyRemaining() { return calculateEmergencyFund().remaining; }
+    // مجموع الإشتراك للعضو = رصيد الإشتراك + مبلغ الإشتراك المحول
+    function getMemberTotalSubscription(member) {
+        return (member.currentSubBalance || 0) + (member.lastMonthSubAmount || 0);
+    }
+
+    // صافي الاشتراك 85%
+    function getMemberNetSubscription(member) {
+        return getMemberTotalSubscription(member) * 0.85;
+    }
+
+    // مجموع المتبقي من القرض = المتبقي من القرض الشهر الماضي - قسط القرض المحول
+    function getLoanRemaining(loan) {
+        let remaining = (loan.remainingLastMonth || 0) - (loan.monthlyPayment || 0);
+        return Math.max(0, remaining);
+    }
+
+    // حاسبة الانسحاب = صافي الاشتراك 85% - مجموع المتبقي من القرض
+    function getMemberWithdrawal(member) {
+        let loan = loans.find(l => l.memberId === member.id);
+        let loanRemaining = loan ? getLoanRemaining(loan) : 0;
+        return getMemberNetSubscription(member) - loanRemaining;
+    }
+
+    function getEmergencyRemaining() { return calculateEmergencyFund().currentBalance; }
 
     // ========== دوال إظهار/إخفاء السجلات ==========
     function toggleSubscriptionsHistory() {
@@ -579,10 +649,9 @@
         if (!apiUrl) { showMessage('❌ الرجاء إدخال رابط التطبيق أولاً'); return; }
         showMessage('⏳ جاري رفع البيانات إلى السحابة...');
         let data = { 
-            members, loans, emergencyStartingValue, emergencySetAt, emergencyLog, 
+            members, loans, emergencyLog, 
             zakatBalance, zakatLog, adminPhones, subscriptionsHistory, 
-            loanPaymentsHistory, withdrawalsHistory, customStatsData,
-            hiddenAdjustment
+            loanPaymentsHistory, withdrawalsHistory, customStatsData
         };
         try {
             await fetch(apiUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
@@ -599,8 +668,6 @@
             let data = await response.json();
             if (data.members) members = data.members;
             if (data.loans) loans = data.loans;
-            if (data.emergencyStartingValue !== undefined) emergencyStartingValue = data.emergencyStartingValue;
-            if (data.emergencySetAt !== undefined) emergencySetAt = data.emergencySetAt;
             if (data.emergencyLog) emergencyLog = data.emergencyLog;
             if (data.zakatBalance !== undefined) zakatBalance = data.zakatBalance;
             if (data.zakatLog) zakatLog = data.zakatLog;
@@ -609,7 +676,6 @@
             if (data.loanPaymentsHistory) loanPaymentsHistory = data.loanPaymentsHistory;
             if (data.withdrawalsHistory) withdrawalsHistory = data.withdrawalsHistory;
             if (data.customStatsData) customStatsData = data.customStatsData;
-            if (data.hiddenAdjustment !== undefined) hiddenAdjustment = data.hiddenAdjustment;
             if (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) zakatBalance = customStatsData.zakatBalance;
             localStorage.setItem('customStatsData', JSON.stringify(customStatsData));
             saveAllData();
@@ -627,8 +693,6 @@
             let data = await response.json();
             if (data.members) members = data.members;
             if (data.loans) loans = data.loans;
-            if (data.emergencyStartingValue !== undefined) emergencyStartingValue = data.emergencyStartingValue;
-            if (data.emergencySetAt !== undefined) emergencySetAt = data.emergencySetAt;
             if (data.emergencyLog) emergencyLog = data.emergencyLog;
             if (data.zakatBalance !== undefined) zakatBalance = data.zakatBalance;
             if (data.zakatLog) zakatLog = data.zakatLog;
@@ -637,7 +701,6 @@
             if (data.loanPaymentsHistory) loanPaymentsHistory = data.loanPaymentsHistory;
             if (data.withdrawalsHistory) withdrawalsHistory = data.withdrawalsHistory;
             if (data.customStatsData) customStatsData = data.customStatsData;
-            if (data.hiddenAdjustment !== undefined) hiddenAdjustment = data.hiddenAdjustment;
             if (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) zakatBalance = customStatsData.zakatBalance;
             localStorage.setItem('customStatsData', JSON.stringify(customStatsData));
             saveAllData();
@@ -649,12 +712,12 @@
 
     // ========== حساب الانسحاب ==========
     function calculateWithdrawalAmount(member) {
-        let subscriptionAmount = member.totalPaid;
-        let emergencyDeduction = subscriptionAmount * 0.15;
-        let netSubscription = subscriptionAmount * 0.85;
-        let loanDebt = loans.filter(l => l.memberId === member.id).reduce((s,l) => s + l.remaining, 0);
-        let withdrawal = netSubscription - loanDebt;
-        return { subscriptionAmount, emergencyDeduction, netSubscription, loanDebt, withdrawal: Math.max(0, withdrawal) };
+        let totalSubscription = getMemberTotalSubscription(member);
+        let netSubscription = getMemberNetSubscription(member);
+        let loan = loans.find(l => l.memberId === member.id);
+        let loanRemaining = loan ? getLoanRemaining(loan) : 0;
+        let withdrawal = netSubscription - loanRemaining;
+        return { totalSubscription, netSubscription, loanRemaining, withdrawal };
     }
     
     // ========== السداد المبكر ==========
@@ -662,13 +725,13 @@
         pendingLoanId = loanId;
         let loan = loans.find(l => l.id == loanId);
         if (!loan) { showMessage('❌ القرض غير موجود'); return; }
+        let remaining = getLoanRemaining(loan);
         document.getElementById('earlyRepaymentInfo').innerHTML = `
             <div style="text-align:right">
                 <p><strong>👤 المقترض:</strong> ${loan.memberName}</p>
-                <p><strong>💰 المبلغ الأصلي:</strong> ${loan.amount.toLocaleString()} ريال</p>
-                <p><strong>📅 القسط الشهري:</strong> ${loan.monthlyPayment.toLocaleString()} ريال</p>
-                <p><strong>⚡ المتبقي:</strong> <span style="color:#e65100; font-weight:bold">${loan.remaining.toLocaleString()} ريال</span></p>
-                <p><strong>🚀 سيتم تسديد:</strong> ${loan.remaining.toLocaleString()} ريال دفعة واحدة</p>
+                <p><strong>📅 القسط الشهري:</strong> ${(loan.monthlyPayment||0).toLocaleString()} ريال</p>
+                <p><strong>⚡ المتبقي من الشهر الماضي:</strong> ${(loan.remainingLastMonth||0).toLocaleString()} ريال</p>
+                <p><strong>🚀 سيتم تسديد:</strong> ${remaining.toLocaleString()} ريال دفعة واحدة</p>
             </div>
         `;
         document.getElementById('codeModal').style.display = 'flex';
@@ -679,7 +742,7 @@
     function confirmEarlyRepayment() {
         let loan = loans.find(l => l.id == pendingLoanId);
         if (!loan) { showMessage('❌ القرض غير موجود'); closeModal(); return; }
-        let remainingAmount = loan.remaining;
+        let remainingAmount = getLoanRemaining(loan);
         if (remainingAmount <= 0) { showMessage('❌ لا يوجد مبلغ متبقي للسداد'); closeModal(); return; }
         loanPaymentsHistory.unshift({
             date: new Date().toISOString().split('T')[0],
@@ -687,7 +750,8 @@
             amount: remainingAmount, remainingAfter: 0,
             loanId: loan.id, type: 'السداد المبكر'
         });
-        loan.remaining = 0;
+        loan.remainingLastMonth = loan.monthlyPayment;
+        loan.monthlyPayment = 0;
         saveAllData();
         refreshAll();
         showMessage(`✅ تم تسجيل السداد المبكر للقرض بقيمة ${remainingAmount.toLocaleString()} ريال`);
@@ -704,14 +768,13 @@
         let html = `
             <div class="withdrawal-calculation">
                 <p><strong>👤 العضو:</strong> ${member.name}</p>
-                <p>💰 إجمالي الاشتراكات: ${calc.subscriptionAmount.toLocaleString()} ريال</p>
-                <p>🆘 (-) بند الطوارئ (15%): ${calc.emergencyDeduction.toLocaleString()} ريال</p>
+                <p>💰 مجموع الاشتراك: ${calc.totalSubscription.toLocaleString()} ريال</p>
                 <p>✅ صافي الاشتراك (85%): ${calc.netSubscription.toLocaleString()} ريال</p>
-                <p>🏦 (-) المتبقي من القروض: ${calc.loanDebt.toLocaleString()} ريال</p>
+                <p>🏦 (-) مجموع المتبقي من القرض: ${calc.loanRemaining.toLocaleString()} ريال</p>
                 <hr>
         `;
         if (calc.withdrawal <= 0) {
-            html += `<p style="color:#dc3545; font-weight:bold;">❌ لا يوجد حق انسحاب (القيمة صفر أو سالبة)</p></div>`;
+            html += `<p style="color:#dc3545; font-weight:bold;">❌ لا يوجد حق انسحاب (عليه مبلغ)</p></div>`;
             document.getElementById('confirmWithdrawalBtn').style.display = 'none';
         } else {
             html += `<p style="font-size:20px; font-weight:bold; color:#2e7d32;">✅ حق الانسحاب = ${calc.withdrawal.toLocaleString()} ريال</p></div>`;
@@ -740,12 +803,11 @@
             memberPhone: pendingWithdrawalMember.phone,
             joinDate: pendingWithdrawalMember.joinDate,
             amount: withdrawalAmount,
-            remainingDebt: pendingWithdrawalCalc.loanDebt,
+            remainingDebt: pendingWithdrawalCalc.loanRemaining,
             calculation: {
-                subscriptionAmount: pendingWithdrawalCalc.subscriptionAmount,
-                emergencyDeduction: pendingWithdrawalCalc.emergencyDeduction,
+                totalSubscription: pendingWithdrawalCalc.totalSubscription,
                 netSubscription: pendingWithdrawalCalc.netSubscription,
-                loanDebt: pendingWithdrawalCalc.loanDebt
+                loanRemaining: pendingWithdrawalCalc.loanRemaining
             }
         });
         loans = loans.filter(l => l.memberId !== pendingWithdrawalMember.id);
@@ -784,8 +846,11 @@
                 id: log.memberId, name: log.memberName,
                 phone: log.memberPhone || 'رقم غير متوفر',
                 joinDate: log.joinDate || new Date().toISOString().split('T')[0],
-                totalPaid: log.calculation?.subscriptionAmount || 0,
-                monthlySub: 200
+                currentSubBalance: log.calculation?.totalSubscription || 0,
+                lastMonthSubAmount: 0,
+                totalPaid: log.calculation?.totalSubscription || 0,
+                monthlySub: 200,
+                loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''
             };
             members.push(newMember);
             withdrawalsHistory.splice(index, 1);
@@ -803,8 +868,8 @@
             totalBalance: customStatsData.totalBalance !== null ? customStatsData.totalBalance : emg.totalSubscriptions,
             totalLoansAmount: customStatsData.totalLoansAmount !== null ? customStatsData.totalLoansAmount : emg.totalLoansRemaining,
             availableAmount: emg.availableForLending,
-            emergencyBalance: emg.remaining,
-            zakatBalance: (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) ? customStatsData.zakatBalance : zakatBalance,
+            emergencyBalance: emg.currentBalance,
+            zakatBalance: (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) ? customStatsData.zakatBalance : zakatLog.reduce((s,l)=>s+l.amount,0),
             memberCount: customStatsData.memberCount !== null ? customStatsData.memberCount : members.length
         };
     }
@@ -815,16 +880,11 @@
         document.getElementById('totalBalance').innerHTML = stats.totalBalance.toLocaleString();
         document.getElementById('totalLoansAmount').innerHTML = stats.totalLoansAmount.toLocaleString();
         document.getElementById('availableAmount').innerHTML = emg.availableForLending.toLocaleString();
-        document.getElementById('statsEmergency').innerHTML = emg.remaining.toLocaleString();
+        document.getElementById('statsEmergency').innerHTML = emg.currentBalance.toLocaleString();
         document.getElementById('statsZakat').innerHTML = stats.zakatBalance.toLocaleString();
         document.getElementById('memberCountStat').innerHTML = stats.memberCount;
-        document.getElementById('emergencyBalance').innerHTML = emg.remaining.toLocaleString();
+        document.getElementById('emergencyBalance').innerHTML = emg.currentBalance.toLocaleString();
         document.getElementById('zakatBalance').innerHTML = stats.zakatBalance.toLocaleString();
-        
-        let baseDisplay = document.getElementById('currentEmergencyBaseDisplay');
-        if (baseDisplay) baseDisplay.innerText = emergencyStartingValue.toLocaleString();
-        let hiddenDisplay = document.getElementById('currentHiddenAdjustmentDisplay');
-        if (hiddenDisplay) hiddenDisplay.innerText = hiddenAdjustment.toLocaleString();
         
         let emergencyCard = document.querySelector('.emergency-card');
         if (emergencyCard) {
@@ -835,10 +895,10 @@
                 emergencyCard.appendChild(detail);
             }
             detail.innerHTML = `
-                📊 الرصيد الحالي: ${emg.currentBalance.toLocaleString()} ريال<br>
-                ➕ إضافات (15% من الاشتراكات الجديدة): ${emg.additions.toLocaleString()} ريال<br>
-                📤 المصروف: ${emg.spent.toLocaleString()} ريال<br>
-                <span style="opacity:0.6; font-size:9px;">⏱️ الحساب من: ${new Date(emergencySetAt).toLocaleDateString('ar-SA')}</span>
+                💰 15% من إجمالي الاشتراكات: ${emg.emergencyFromSubs.toLocaleString()} ريال<br>
+                📤 (-) دعم غير مسترد: ${emg.nonRefundableSupport.toLocaleString()} ريال<br>
+                📿 (-) الزكاة المخرجة: ${emg.totalZakat.toLocaleString()} ريال<br>
+                ✅ الرصيد الحالي: ${emg.currentBalance.toLocaleString()} ريال
             `;
         }
         
@@ -849,23 +909,29 @@
                     <span>💰 إجمالي الاشتراكات:</span><strong>${emg.totalSubscriptions.toLocaleString()} ريال</strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                    <span>🆘 (-) رصيد الطوارئ الحالي:</span><strong style="color:#dc3545;">${emg.currentBalance.toLocaleString()} ريال</strong>
+                    <span>✅ صافي الاشتراكات (85%):</span><strong>${emg.totalNetSubscriptions.toLocaleString()} ريال</strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
                     <span>🏦 (-) إجمالي المبالغ المقترضة:</span><strong style="color:#dc3545;">${emg.totalLoansRemaining.toLocaleString()} ريال</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
+                    <span>🆘 (-) الدعم غير المسترد:</span><strong style="color:#dc3545;">${emg.nonRefundableSupport.toLocaleString()} ريال</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
+                    <span>➕ (+) قيمة ثابتة:</span><strong style="color:#2e7d32;">${AVAILABLE_LENDING_ADJUSTMENT.toLocaleString()} ريال</strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; padding:8px; background:#d4e8d4; border-radius:8px; margin-top:5px;">
                     <span><strong>💵 المتاح للإقراض:</strong></span><strong style="color:#2e7d32; font-size:15px;">${emg.availableForLending.toLocaleString()} ريال</strong>
                 </div>
                 <div style="margin-top:15px; padding-top:10px; border-top:2px solid #1a2a4a;">
                     <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                        <span>🆘 رصيد الطوارئ المُعيَّن:</span><strong>${emg.startingValue.toLocaleString()} ريال</strong>
+                        <span>🆘 15% من إجمالي الاشتراكات:</span><strong>${emg.emergencyFromSubs.toLocaleString()} ريال</strong>
                     </div>
                     <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                        <span>➕ إضافات بعد التعيين (15%):</span><strong style="color:#2e7d32;">${emg.additions.toLocaleString()} ريال</strong>
+                        <span>📤 (-) دعم غير مسترد:</span><strong style="color:#dc3545;">${emg.nonRefundableSupport.toLocaleString()} ريال</strong>
                     </div>
                     <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1a2a4a;">
-                        <span>📤 مصروف بعد التعيين:</span><strong style="color:#dc3545;">${emg.spent.toLocaleString()} ريال</strong>
+                        <span>📿 (-) الزكاة المخرجة:</span><strong style="color:#dc3545;">${emg.totalZakat.toLocaleString()} ريال</strong>
                     </div>
                     <div style="display:flex; justify-content:space-between; padding:5px 0;">
                         <span>✅ رصيد الطوارئ الحالي:</span><strong style="color:#2e7d32;">${emg.currentBalance.toLocaleString()} ريال</strong>
@@ -892,7 +958,6 @@
         customStatsData.totalLoansAmount = parseFloat(document.getElementById('editTotalLoansAmount').value) || 0;
         customStatsData.zakatBalance = parseFloat(document.getElementById('editZakatBalance').value) || 0;
         customStatsData.memberCount = parseFloat(document.getElementById('editMemberCount').value) || 0;
-        zakatBalance = customStatsData.zakatBalance;
         saveCustomStats();
         saveAllData();
         updateStatsDisplay();
@@ -900,40 +965,6 @@
         showMessage('✅ تم حفظ تعديلات الإحصائيات بشكل دائم');
     }
     
-    // ========== تعيين رصيد الطوارئ اليدوي ==========
-    function openEmergencyBaseEdit() {
-        document.getElementById('editEmergencyBaseInput').value = emergencyStartingValue;
-        document.getElementById('editEmergencyBaseModal').style.display = 'flex';
-    }
-    
-    function saveEmergencyStartingValue() {
-        let newValue = parseFloat(document.getElementById('editEmergencyBaseInput').value);
-        if (isNaN(newValue) || newValue < 0) { showMessage('❌ أدخل قيمة صحيحة'); return; }
-        if (!confirm(`⚠️ سيتم تعيين رصيد الطوارئ إلى ${newValue.toLocaleString()} ريال.\n\nالحسابات من الآن ستنطلق من هذا الرقم فقط، والسجلات السابقة لن تؤثر عليه.\n\nهل تريد المتابعة؟`)) return;
-        emergencyStartingValue = newValue;
-        emergencySetAt = Date.now();
-        saveAllData();
-        refreshAll();
-        closeModal();
-        showMessage(`✅ تم تعيين رصيد الطوارئ إلى ${newValue.toLocaleString()} ريال - الحساب يبدأ من الآن`);
-    }
-    
-    // ========== تعديل القيمة الثابتة المخفية ==========
-    function openHiddenAdjustmentEdit() {
-        document.getElementById('editHiddenAdjustmentInput').value = hiddenAdjustment;
-        document.getElementById('editHiddenAdjustmentModal').style.display = 'flex';
-    }
-    
-    function saveHiddenAdjustment() {
-        let newValue = parseFloat(document.getElementById('editHiddenAdjustmentInput').value);
-        if (isNaN(newValue)) { showMessage('❌ أدخل قيمة صحيحة'); return; }
-        hiddenAdjustment = newValue;
-        saveAllData();
-        refreshAll();
-        closeModal();
-        showMessage(`✅ تم تحديث القيمة الثابتة إلى ${newValue.toLocaleString()} ريال`);
-    }
-
     // ========== دوال الاشتراكات ==========
     function recordMemberSubscription() {
         let memberId = document.getElementById('subMemberSelect').value;
@@ -941,11 +972,12 @@
         let date = document.getElementById('subDate').value || new Date().toISOString().split('T')[0];
         if(!memberId) { showMessage('❌ اختر العضو'); return; }
         let m = members.find(m=>m.id==memberId);
-        m.totalPaid += amount;
+        // في Excel: مبلغ الإشتراك المحول (D) يُضاف إلى رصيد الإشتراك (E) لينتج مجموع الإشتراك (F)
+        m.lastMonthSubAmount = amount;
         subscriptionsHistory.unshift({date, memberId, memberName:m.name, amount, timestamp: Date.now()});
         saveAllData();
         refreshAll();
-        showMessage(`✅ تم تسجيل اشتراك ${amount} ريال للعضو ${m.name} (أضاف ${(amount*0.15).toFixed(0)} ريال للطوارئ)`);
+        showMessage(`✅ تم تسجيل اشتراك ${amount} ريال للعضو ${m.name}`);
         document.getElementById('subAmount').value = '';
     }
     
@@ -965,7 +997,7 @@
         checkboxes.forEach(cb => {
             let member = members.find(m => m.id == cb.value);
             if (member) {
-                member.totalPaid += amount;
+                member.lastMonthSubAmount = amount;
                 subscriptionsHistory.unshift({date, memberId: member.id, memberName: member.name, amount, timestamp: Date.now()});
                 count++;
             }
@@ -978,27 +1010,20 @@
     function displaySubscriptionsHistory() {
         let container = document.getElementById('subscriptionsHistoryList');
         if (subscriptionsHistory.length === 0) { container.innerHTML = '<p style="text-align:center">لا توجد سجلات</p>'; return; }
-        container.innerHTML = subscriptionsHistory.map((log, i) => {
-            let counted = (log.timestamp || 0) >= emergencySetAt ? '✅ محتسب' : '⏸️ غير محتسب';
-            return `
+        container.innerHTML = subscriptionsHistory.map((log, i) => `
             <div class="history-item">
-                <div>📅 ${log.date} | ${log.memberName}<br>💰 ${log.amount.toLocaleString()} ريال | ${counted}</div>
+                <div>📅 ${log.date} | ${log.memberName}<br>💰 ${log.amount.toLocaleString()} ريال</div>
                 <button onclick="undoSubscription(${i})" style="background:#dc3545;color:white;border:none;padding:5px 10px;border-radius:8px">↩️ تراجع</button>
             </div>
-        `;
-        }).join('');
+        `).join('');
     }
     
     function undoSubscription(index) {
         let log = subscriptionsHistory[index];
-        let member = members.find(m => m.id == log.memberId);
-        if (member) {
-            member.totalPaid -= log.amount;
-            subscriptionsHistory.splice(index, 1);
-            saveAllData();
-            refreshAll();
-            showMessage(`✅ تم التراجع عن اشتراك ${log.memberName}`);
-        }
+        subscriptionsHistory.splice(index, 1);
+        saveAllData();
+        refreshAll();
+        showMessage(`✅ تم التراجع عن اشتراك ${log.memberName}`);
     }
     
     // ========== دوال سداد القروض ==========
@@ -1006,11 +1031,14 @@
         let memberId = document.getElementById('loanPaymentMember').value;
         let date = document.getElementById('loanPaymentDate').value || new Date().toISOString().split('T')[0];
         if(!memberId) { showMessage('❌ اختر العضو'); return; }
-        let loan = loans.find(l => l.memberId == memberId && l.remaining > 0);
+        let loan = loans.find(l => l.memberId == memberId);
         if(!loan) { showMessage('❌ لا يوجد قرض نشط'); return; }
         let amount = loan.monthlyPayment;
-        loan.remaining = Math.max(0, loan.remaining - amount);
-        loanPaymentsHistory.unshift({date, memberId, memberName: loan.memberName, amount, remainingAfter: loan.remaining, loanId: loan.id, type: 'قسط شهري'});
+        let remainingAfter = getLoanRemaining(loan);
+        loanPaymentsHistory.unshift({date, memberId, memberName: loan.memberName, amount, remainingAfter, loanId: loan.id, type: 'قسط شهري'});
+        // في Excel: القسط يُسجّل في H، والمتبقي من الشهر الماضي في I، والنتيجة في J
+        loan.remainingLastMonth = remainingAfter;
+        loan.monthlyPayment = 0;
         saveAllData();
         refreshAll();
         showMessage(`✅ تم سداد قسط ${amount.toLocaleString()} ريال للعضو ${loan.memberName}`);
@@ -1018,10 +1046,10 @@
     }
     
     function showMultiLoansModal() {
-        let activeLoans = loans.filter(l => l.remaining > 0);
+        let activeLoans = loans.filter(l => getLoanRemaining(l) > 0);
         if (activeLoans.length === 0) { showMessage('❌ لا توجد قروض نشطة'); return; }
         let container = document.getElementById('loansCheckboxList');
-        container.innerHTML = activeLoans.map(l => `<div class="member-checkbox-item"><input type="checkbox" id="loanMember_${l.memberId}" value="${l.memberId}" data-loan-id="${l.id}" data-amount="${l.monthlyPayment}"> <label>${l.memberName} - القسط: ${l.monthlyPayment} ريال (المتبقي: ${l.remaining.toLocaleString()})</label></div>`).join('');
+        container.innerHTML = activeLoans.map(l => `<div class="member-checkbox-item"><input type="checkbox" id="loanMember_${l.memberId}" value="${l.memberId}" data-loan-id="${l.id}" data-amount="${l.monthlyPayment}"> <label>${l.memberName} - القسط: ${l.monthlyPayment} ريال (المتبقي: ${getLoanRemaining(l).toLocaleString()})</label></div>`).join('');
         document.getElementById('bulkLoanDate').value = new Date().toISOString().split('T')[0];
         document.getElementById('multiLoansModal').style.display = 'flex';
     }
@@ -1031,11 +1059,13 @@
         let date = document.getElementById('bulkLoanDate').value;
         let count = 0;
         checkboxes.forEach(cb => {
-            let loan = loans.find(l => l.memberId == cb.value && l.remaining > 0);
+            let loan = loans.find(l => l.memberId == cb.value && getLoanRemaining(l) > 0);
             if (loan) {
                 let amount = loan.monthlyPayment;
-                loan.remaining = Math.max(0, loan.remaining - amount);
-                loanPaymentsHistory.unshift({date, memberId: loan.memberId, memberName: loan.memberName, amount, remainingAfter: loan.remaining, loanId: loan.id, type: 'قسط شهري'});
+                let remainingAfter = getLoanRemaining(loan);
+                loanPaymentsHistory.unshift({date, memberId: loan.memberId, memberName: loan.memberName, amount, remainingAfter, loanId: loan.id, type: 'قسط شهري'});
+                loan.remainingLastMonth = remainingAfter;
+                loan.monthlyPayment = 0;
                 count++;
             }
         });
@@ -1057,14 +1087,10 @@
     
     function undoLoanPayment(index) {
         let log = loanPaymentsHistory[index];
-        let loan = loans.find(l => l.id == log.loanId);
-        if (loan) {
-            loan.remaining += log.amount;
-            loanPaymentsHistory.splice(index, 1);
-            saveAllData();
-            refreshAll();
-            showMessage(`✅ تم التراجع عن سداد ${log.type || 'قسط'} ${log.memberName}`);
-        }
+        loanPaymentsHistory.splice(index, 1);
+        saveAllData();
+        refreshAll();
+        showMessage(`✅ تم التراجع عن سداد ${log.type || 'قسط'} ${log.memberName}`);
     }
 
     // ========== دوال العرض العامة ==========
@@ -1088,7 +1114,7 @@
     
     function updateHomeCounts() {
         document.getElementById('homeMemberCount').innerHTML = members.length + ' عضو';
-        let activeLoans = loans.filter(l => l.remaining > 0).length;
+        let activeLoans = loans.filter(l => getLoanRemaining(l) > 0).length;
         document.getElementById('homeLoanCount').innerHTML = activeLoans + ' قرض';
     }
     
@@ -1108,10 +1134,11 @@
         let filtered = members.filter(m => m.name.toLowerCase().includes(search));
         let html = '';
         filtered.forEach(m => {
-            let debt = loans.filter(l => l.memberId === m.id).reduce((s,l) => s + l.remaining, 0);
-            let emergencyDeduction = m.totalPaid * 0.15;
-            let netSubscription = m.totalPaid * 0.85;
-            let balance = netSubscription - debt;
+            let totalSub = getMemberTotalSubscription(m);
+            let netSub = getMemberNetSubscription(m);
+            let loan = loans.find(l => l.memberId === m.id);
+            let loanRemaining = loan ? getLoanRemaining(loan) : 0;
+            let withdrawal = netSub - loanRemaining;
             let level = getMembershipLevel(m.joinDate);
             let badge = level === 'diamond' ? '<span class="diamond-badge">💎 عضو ماسي</span>' : (level === 'gold' ? '<span class="gold-badge">⭐ عضو ذهبي</span>' : '');
             html += `<div class="card">
@@ -1121,11 +1148,12 @@
                         <div class="member-small">📅 ${m.joinDate} | 📞 ${m.phone}</div>
                     </div>
                     <div class="balance-detail">
-                        💰 اشتراكات: ${m.totalPaid.toLocaleString()}<br>
-                        <span style="opacity:0.7;">🆘 (-) طوارئ 15%: ${emergencyDeduction.toLocaleString()}</span><br>
-                        <span style="opacity:0.7;">✅ صافي الاشتراك: ${netSubscription.toLocaleString()}</span><br>
-                        🏦 (-) قروض: ${debt.toLocaleString()}<br>
-                        💵 <strong style="color:#2e7d32;">الرصيد: ${balance.toLocaleString()}</strong>
+                        💰 رصيد الإشتراك: ${(m.currentSubBalance||0).toLocaleString()}<br>
+                        ➕ مبلغ الإشتراك المحول: ${(m.lastMonthSubAmount||0).toLocaleString()}<br>
+                        📊 مجموع الإشتراك: ${totalSub.toLocaleString()}<br>
+                        ✅ صافي (85%): ${netSub.toLocaleString()}<br>
+                        🏦 (-) المتبقي من القرض: ${loanRemaining.toLocaleString()}<br>
+                        💵 <strong style="color:${withdrawal >= 0 ? '#2e7d32' : '#dc3545'};">حاسبة الانسحاب: ${withdrawal.toLocaleString()}</strong>
                     </div>
                 </div>
                 <div class="flex-btns">
@@ -1139,12 +1167,12 @@
     }
     
     function displayLoans() {
-        let active = loans.filter(l => l.remaining > 0);
+        let active = loans.filter(l => getLoanRemaining(l) > 0 || (l.remainingLastMonth||0) > 0);
         if (active.length === 0) { document.getElementById('loansList').innerHTML = '<p style="text-align:center">لا توجد قروض نشطة</p>'; return; }
         let html = '';
         active.forEach(l => {
-            let progress = ((l.amount - l.remaining) / l.amount) * 100;
-            html += `<div class="card"><div class="loan-card-header"><div class="member-name" style="color:#1a2a4a">${l.memberName}</div><button class="btn-icon" onclick="showEarlyRepayment(${l.id})" style="background:#ff9800;color:white;border:none;border-radius:8px;padding:5px 10px;">🚀 سداد مبكر</button></div><div class="loan-date">📅 تاريخ القرض: ${l.loanDate}</div><div class="progress-bar"><div class="progress-fill" style="width: ${progress}%"></div></div><div style="display:flex; justify-content:space-between"><span>💰 ${l.amount.toLocaleString()}</span><span>📅 القسط: ${l.monthlyPayment}</span></div><div style="display:flex; justify-content:space-between"><span style="color:#e65100">⚡ المتبقي: ${l.remaining.toLocaleString()}</span><span>📆 ${l.nextDueDate}</span></div></div>`;
+            let remaining = getLoanRemaining(l);
+            html += `<div class="card"><div class="loan-card-header"><div class="member-name" style="color:#1a2a4a">${l.memberName}</div><button class="btn-icon" onclick="showEarlyRepayment(${l.id})" style="background:#ff9800;color:white;border:none;border-radius:8px;padding:5px 10px;">🚀 سداد مبكر</button></div><div style="display:flex; justify-content:space-between"><span>📅 القسط المحول: ${(l.monthlyPayment||0).toLocaleString()}</span><span>📆 المتبقي الشهر الماضي: ${(l.remainingLastMonth||0).toLocaleString()}</span></div><div style="display:flex; justify-content:space-between; margin-top:5px;"><span style="color:#e65100">⚡ مجموع المتبقي: ${remaining.toLocaleString()}</span><span>📅 ${l.loanDate || '-'}</span></div></div>`;
         });
         document.getElementById('loansList').innerHTML = html;
     }
@@ -1159,10 +1187,6 @@
         document.getElementById('phone1').value = adminPhones.phone1;
         document.getElementById('phone2').value = adminPhones.phone2;
         document.getElementById('phone3').value = adminPhones.phone3;
-        let baseDisplay = document.getElementById('currentEmergencyBaseDisplay');
-        if (baseDisplay) baseDisplay.innerText = emergencyStartingValue.toLocaleString();
-        let hiddenDisplay = document.getElementById('currentHiddenAdjustmentDisplay');
-        if (hiddenDisplay) hiddenDisplay.innerText = hiddenAdjustment.toLocaleString();
     }
     
     function fillSubSelects() { updateAdminSelects(); }
@@ -1173,7 +1197,7 @@
         let phone = document.getElementById('newMemberPhone').value;
         if(!name||!phone) { showMessage('❌ أدخل الاسم والجوال'); return; }
         let newId = Math.max(...members.map(m=>m.id),0)+1;
-        members.push({id:newId, name, phone, joinDate:new Date().toISOString().split('T')[0], totalPaid:0, monthlySub:200});
+        members.push({id:newId, name, phone, joinDate:new Date().toISOString().split('T')[0], currentSubBalance:0, lastMonthSubAmount:0, totalPaid:0, monthlySub:200, loanRequestDate:'', loanMaxLimit:0, loanPaidDate:''});
         saveAllData();
         refreshAll();
         showMessage(`✅ تم إضافة ${name}`);
@@ -1189,9 +1213,7 @@
         if(!memberId||!amount||!installment) { showMessage('❌ املأ جميع الحقول'); return; }
         let m = members.find(m=>m.id==memberId);
         let newId = Math.max(...loans.map(l=>l.id),0)+1;
-        let nextDate = new Date();
-        nextDate.setMonth(nextDate.getMonth()+1);
-        loans.push({id:newId, memberId:parseInt(memberId), memberName:m.name, amount, monthlyPayment:installment, remaining:amount, loanDate, nextDueDate:nextDate.toISOString().split('T')[0]});
+        loans.push({id:newId, memberId:parseInt(memberId), memberName:m.name, amount, monthlyPayment:installment, remainingLastMonth:amount, loanDate, nextDueDate:''});
         saveAllData();
         refreshAll();
         showMessage(`✅ تم إضافة قرض بقيمة ${amount} ريال`);
@@ -1216,7 +1238,7 @@
     function openEditMember(id) { pendingMemberId = id; document.getElementById('codeModal').style.display='flex'; document.getElementById('secretCode').focus(); pendingAction='editMember'; }
     function showEditMemberModal() {
         let m = members.find(m=>m.id==pendingMemberId);
-        if(m) { document.getElementById('editMemberId').value=m.id; document.getElementById('editMemberName').value=m.name; document.getElementById('editMemberPhone').value=m.phone; document.getElementById('editMemberMonthlySub').value=m.monthlySub; document.getElementById('editMemberTotalPaid').value=m.totalPaid; document.getElementById('editMemberModal').style.display='flex'; }
+        if(m) { document.getElementById('editMemberId').value=m.id; document.getElementById('editMemberName').value=m.name; document.getElementById('editMemberPhone').value=m.phone; document.getElementById('editMemberMonthlySub').value=m.monthlySub; document.getElementById('editMemberTotalPaid').value=m.currentSubBalance; document.getElementById('editMemberModal').style.display='flex'; }
         pendingMemberId=null;
     }
     function saveMemberEdit() {
@@ -1226,7 +1248,7 @@
         let sub = parseFloat(document.getElementById('editMemberMonthlySub').value);
         let paid = parseFloat(document.getElementById('editMemberTotalPaid').value);
         let m = members.find(m=>m.id==id);
-        if(m) { m.name=name; m.phone=phone; m.monthlySub=sub; m.totalPaid=paid; saveAllData(); refreshAll(); showMessage('✅ تم تعديل العضو'); closeModal(); }
+        if(m) { m.name=name; m.phone=phone; m.monthlySub=sub; m.currentSubBalance=paid; saveAllData(); refreshAll(); showMessage('✅ تم تعديل العضو'); closeModal(); }
     }
     
     // ========== دوال الزكاة والطوارئ ==========
@@ -1246,11 +1268,6 @@
         let amount = parseFloat(document.getElementById('zakatAmount').value);
         let date = document.getElementById('zakatDate').value;
         if (!amount || amount <= 0) { showMessage('❌ أدخل مبلغ صحيح'); return; }
-        zakatBalance += amount;
-        if (customStatsData.zakatBalance !== null && customStatsData.zakatBalance !== undefined) {
-            customStatsData.zakatBalance = zakatBalance;
-            saveCustomStats();
-        }
         zakatLog.unshift({ date, amount, type: 'دفع زكاة' });
         saveAllData();
         updateStatsDisplay();
@@ -1272,10 +1289,9 @@
         let container = document.getElementById('emergencyLogList');
         if (emergencyLog.length === 0) { container.innerHTML = '<p style="text-align:center">لا توجد سجلات</p>'; }
         else {
-            container.innerHTML = emergencyLog.map(l => {
-                let counted = (l.timestamp || 0) >= emergencySetAt ? '✅ محتسب' : '⏸️ غير محتسب';
-                return `<div class="history-item"><div>📅 ${l.date} | ${l.type}<br>👤 ${l.memberName}<br>💰 ${l.amount.toLocaleString()} ريال | ${counted}<br>📝 ${l.reason}</div></div>`;
-            }).join('');
+            container.innerHTML = emergencyLog.map(l => `
+                <div class="history-item"><div>📅 ${l.date} | ${l.type}<br>👤 ${l.memberName}<br>💰 ${l.amount.toLocaleString()} ريال<br>📝 ${l.reason}</div></div>
+            `).join('');
         }
         document.getElementById('emergencyLogModal').style.display = 'flex';
     }
@@ -1307,33 +1323,28 @@
     }
     
     function restoreOriginalMembers() {
-        if(confirm('⚠️ هل أنت متأكد؟ سيتم إعادة الأعضاء الـ 16 الأصليين')) {
+        if(confirm('⚠️ هل أنت متأكد؟ سيتم إعادة الأعضاء الـ 17 الأصليين وجميع البيانات الأصلية')) {
             members = JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
             loans = JSON.parse(JSON.stringify(ORIGINAL_LOANS));
-            emergencyStartingValue = 32410;
-            emergencySetAt = Date.now();
-            emergencyLog = [];
+            emergencyLog = JSON.parse(JSON.stringify(ORIGINAL_EMERGENCY_LOG));
+            zakatLog = JSON.parse(JSON.stringify(ORIGINAL_ZAKAT_LOG));
             zakatBalance = 0;
-            zakatLog = [];
             subscriptionsHistory = [];
             loanPaymentsHistory = [];
             withdrawalsHistory = [];
-            hiddenAdjustment = 6653.25;
             customStatsData = { totalBalance: null, totalLoansAmount: null, zakatBalance: null, memberCount: null };
             saveCustomStats();
             saveAllData();
             refreshAll();
-            showMessage('✅ تم إعادة الأعضاء الأصليين');
+            showMessage('✅ تم إعادة الأعضاء والبيانات الأصلية');
         }
     }
     
-    function refreshAll() { displayMembers(); displayLoans(); updateStatsDisplay(); updateHomeCounts(); if (showSubscriptionsHistory) displaySubscriptionsHistory(); if (showLoanPaymentsHistory) displayLoanPaymentsHistory(); showMessage('✅ تم تحديث البيانات'); }
+    function refreshAll() { displayMembers(); displayLoans(); updateStatsDisplay(); updateHomeCounts(); if (showSubscriptionsHistory) displaySubscriptionsHistory(); if (showLoanPaymentsHistory) displayLoanPaymentsHistory(); }
     
     function saveAllData() {
         localStorage.setItem('family_members', JSON.stringify(members));
         localStorage.setItem('family_loans', JSON.stringify(loans));
-        localStorage.setItem('emergencyStartingValue', emergencyStartingValue);
-        localStorage.setItem('emergencySetAt', emergencySetAt);
         localStorage.setItem('family_emergency_log', JSON.stringify(emergencyLog));
         localStorage.setItem('family_zakat_balance', zakatBalance);
         localStorage.setItem('family_zakat_log', JSON.stringify(zakatLog));
@@ -1341,7 +1352,6 @@
         localStorage.setItem('family_subscriptions_history', JSON.stringify(subscriptionsHistory));
         localStorage.setItem('family_loan_payments_history', JSON.stringify(loanPaymentsHistory));
         localStorage.setItem('family_withdrawals_history', JSON.stringify(withdrawalsHistory));
-        localStorage.setItem('hiddenAdjustment', hiddenAdjustment);
         localStorage.setItem('apiUrl', apiUrl);
         saveCustomStats();
     }
@@ -1349,32 +1359,26 @@
     function loadData() {
         let savedMembers = localStorage.getItem('family_members');
         let savedLoans = localStorage.getItem('family_loans');
-        let savedEmergencyStarting = localStorage.getItem('emergencyStartingValue');
-        let savedEmergencySetAt = localStorage.getItem('emergencySetAt');
         let savedEmergencyLog = localStorage.getItem('family_emergency_log');
-        let savedZakatBalance = localStorage.getItem('family_zakat_balance');
         let savedZakatLog = localStorage.getItem('family_zakat_log');
         let savedPhones = localStorage.getItem('family_phones');
         let savedSubHistory = localStorage.getItem('family_subscriptions_history');
         let savedLoanPayments = localStorage.getItem('family_loan_payments_history');
         let savedWithdrawals = localStorage.getItem('family_withdrawals_history');
-        let savedHiddenAdjustment = localStorage.getItem('hiddenAdjustment');
         let savedApiUrl = localStorage.getItem('apiUrl');
         
         if(savedMembers) members = JSON.parse(savedMembers);
         else members = JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
         if(savedLoans) loans = JSON.parse(savedLoans);
         else loans = JSON.parse(JSON.stringify(ORIGINAL_LOANS));
-        if(savedEmergencyStarting) emergencyStartingValue = parseFloat(savedEmergencyStarting);
-        if(savedEmergencySetAt) emergencySetAt = parseInt(savedEmergencySetAt);
         if(savedEmergencyLog) emergencyLog = JSON.parse(savedEmergencyLog);
-        if(savedZakatBalance) zakatBalance = parseFloat(savedZakatBalance);
+        else emergencyLog = JSON.parse(JSON.stringify(ORIGINAL_EMERGENCY_LOG));
         if(savedZakatLog) zakatLog = JSON.parse(savedZakatLog);
+        else zakatLog = JSON.parse(JSON.stringify(ORIGINAL_ZAKAT_LOG));
         if(savedPhones) adminPhones = JSON.parse(savedPhones);
         if(savedSubHistory) subscriptionsHistory = JSON.parse(savedSubHistory);
         if(savedLoanPayments) loanPaymentsHistory = JSON.parse(savedLoanPayments);
         if(savedWithdrawals) withdrawalsHistory = JSON.parse(savedWithdrawals);
-        if(savedHiddenAdjustment) hiddenAdjustment = parseFloat(savedHiddenAdjustment);
         if(savedApiUrl) apiUrl = savedApiUrl;
         loadCustomStats();
         saveAllData();
@@ -1414,7 +1418,6 @@
     function exportToPDF() {
         const { jsPDF } = window.jspdf;
         let doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        doc.setFont('helvetica');
         doc.setFillColor(26, 42, 74);
         doc.rect(0, 0, 297, 45, 'F');
         doc.setFontSize(30);
@@ -1424,34 +1427,28 @@
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(255, 255, 255);
         doc.text('صندوق عائلة الرشيدان', 148, 20, { align: 'center' });
-        doc.setFontSize(9);
-        doc.text('ALRUSHAYDAN FAMILY FUND', 148, 30, { align: 'center' });
         let today = new Date();
         let dateStr = today.toLocaleDateString('ar-EG');
-        doc.setFontSize(9);
-        doc.text(`التاريخ: ${dateStr}`, 250, 15, { align: 'right' });
         let emg = calculateEmergencyFund();
         let summaryBody = [
             ['إجمالي اشتراكات الأعضاء', emg.totalSubscriptions.toLocaleString() + ' ريال'],
-            ['(-) رصيد الطوارئ الحالي', emg.currentBalance.toLocaleString() + ' ريال'],
-            ['(-) إجمالي المبالغ المقترضة', emg.totalLoansRemaining.toLocaleString() + ' ريال'],
+            ['صافي الاشتراكات (85%)', emg.totalNetSubscriptions.toLocaleString() + ' ريال'],
+            ['إجمالي المبالغ المقترضة', emg.totalLoansRemaining.toLocaleString() + ' ريال'],
             ['المتاح للإقراض', emg.availableForLending.toLocaleString() + ' ريال'],
-            ['---', '---'],
-            ['رصيد الطوارئ المُعيَّن', emg.startingValue.toLocaleString() + ' ريال'],
-            ['إضافات بعد التعيين (15%)', emg.additions.toLocaleString() + ' ريال'],
-            ['مصروف بعد التعيين', emg.spent.toLocaleString() + ' ريال'],
-            ['رصيد الطوارئ الحالي', emg.currentBalance.toLocaleString() + ' ريال'],
-            ['بند الزكاة', zakatBalance.toLocaleString() + ' ريال'],
+            ['رصيد الطوارئ (15% - الدعم - الزكاة)', emg.currentBalance.toLocaleString() + ' ريال'],
+            ['بند الزكاة', emg.totalZakat.toLocaleString() + ' ريال'],
             ['عدد الأعضاء', members.length.toString()]
         ];
         doc.autoTable({ head: [['الملخص المالي', 'القيمة']], body: summaryBody, startY: 48, theme: 'striped', styles: { fontSize: 9, halign: 'right', cellPadding: 4 }, headStyles: { fillColor: [26, 42, 74], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' }, alternateRowStyles: { fillColor: [245, 240, 230] } });
         let memberBody = members.map(m => {
-            let debt = loans.filter(l => l.memberId === m.id).reduce((s,l) => s + l.remaining, 0);
-            let netSub = m.totalPaid * 0.85;
-            let balance = netSub - debt;
-            return [m.name, m.phone, m.joinDate, m.totalPaid.toLocaleString() + ' ريال', netSub.toLocaleString() + ' ريال', debt.toLocaleString() + ' ريال', balance.toLocaleString() + ' ريال'];
+            let loan = loans.find(l => l.memberId === m.id);
+            let loanRemaining = loan ? getLoanRemaining(loan) : 0;
+            let totalSub = getMemberTotalSubscription(m);
+            let netSub = getMemberNetSubscription(m);
+            let withdrawal = netSub - loanRemaining;
+            return [m.name, m.phone, m.joinDate, m.currentSubBalance.toLocaleString(), m.lastMonthSubAmount.toLocaleString(), totalSub.toLocaleString(), netSub.toLocaleString(), loanRemaining.toLocaleString(), withdrawal.toLocaleString()];
         });
-        doc.autoTable({ head: [['اسم العضو', 'رقم الجوال', 'تاريخ الاشتراك', 'إجمالي المدفوع', 'صافي (85%)', 'المتبقي من القروض', 'الرصيد']], body: memberBody, startY: doc.lastAutoTable.finalY + 8, theme: 'striped', styles: { fontSize: 7, halign: 'right', cellPadding: 2 }, headStyles: { fillColor: [26, 42, 74], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' }, alternateRowStyles: { fillColor: [245, 240, 230] } });
+        doc.autoTable({ head: [['اسم العضو', 'الجوال', 'تاريخ الإشتراك', 'رصيد الإشتراك', 'مبلغ الإشتراك المحول', 'مجموع الإشتراك', 'صافي (85%)', 'المتبقي من القرض', 'حاسبة الانسحاب']], body: memberBody, startY: doc.lastAutoTable.finalY + 8, theme: 'striped', styles: { fontSize: 7, halign: 'right', cellPadding: 2 }, headStyles: { fillColor: [26, 42, 74], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' }, alternateRowStyles: { fillColor: [245, 240, 230] } });
         let pageCount = doc.internal.getNumberOfPages();
         for (let i = 1; i <= pageCount; i++) { doc.setPage(i); doc.setFontSize(7); doc.setTextColor(100, 100, 100); doc.text(`صفحة ${i} من ${pageCount} - صندوق عائلة الرشيدان`, 148, 287, { align: 'center' }); }
         doc.save(`تقرير_الرشيدان_${dateStr}.pdf`);
@@ -1460,17 +1457,20 @@
     
     function exportToExcel() {
         let ws = XLSX.utils.json_to_sheet(members.map(m => {
-            let debt = loans.filter(l => l.memberId === m.id).reduce((s,l) => s + l.remaining, 0);
-            let netSub = m.totalPaid * 0.85;
+            let loan = loans.find(l => l.memberId === m.id);
+            let loanRemaining = loan ? getLoanRemaining(loan) : 0;
+            let totalSub = getMemberTotalSubscription(m);
+            let netSub = getMemberNetSubscription(m);
             return { 
                 'اسم العضو': m.name, 
                 'الجوال': m.phone, 
-                'تاريخ الاشتراك': m.joinDate, 
-                'إجمالي المدفوع': m.totalPaid, 
-                'خصم الطوارئ (15%)': m.totalPaid * 0.15,
-                'صافي الاشتراك (85%)': netSub,
-                'المتبقي من القروض': debt,
-                'الرصيد': netSub - debt
+                'تاريخ الإشتراك': m.joinDate, 
+                'رصيد الإشتراك': m.currentSubBalance,
+                'مبلغ الإشتراك المحول': m.lastMonthSubAmount,
+                'مجموع الإشتراك': totalSub,
+                'مجموع الإشتراك - 15%': netSub,
+                'المتبقي من القرض': loanRemaining,
+                'حاسبة الانسحاب': netSub - loanRemaining
             };
         }));
         let wb = XLSX.utils.book_new();
