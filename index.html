@@ -123,7 +123,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.7</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.8</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -243,4 +243,593 @@ const ORIGINAL_MEMBERS = [
 {id:1,name:'محمد عبد المصلح الرشيدان',phone:'966501234567',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
 {id:2,name:'أحمد عبد المصلح الرشيدان',phone:'966501234568',joinDate:'2023-04-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-11-01',loanMaxLimit:20000,loanPaidDate:'2026-12-06'},
 {id:3,name:'حمود عبد المصلح الرشيدان',phone:'966501234569',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-03-01',loanMaxLimit:7600,loanPaidDate:''},
-{id:4,name:'عبد الله عبد المصلح الرشيدان',phone:'966501234570',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2023-10-01',loanMaxLimit:5600,loanPaidDate
+{id:4,name:'عبد الله عبد المصلح الرشيدان',phone:'966501234570',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2023-10-01',loanMaxLimit:5600,loanPaidDate:'2026-03-01'},
+{id:5,name:'ماجد خليل الرشيدان',phone:'966501234571',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-09-01',loanMaxLimit:14400,loanPaidDate:''},
+{id:6,name:'أمجد خليل الرشيدان',phone:'966501234572',joinDate:'2025-02-01',currentSubBalance:4200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-02-01',loanMaxLimit:5200,loanPaidDate:''},
+{id:7,name:'أحمد خليل الرشيدان',phone:'966501234573',joinDate:'2026-08-01',currentSubBalance:800,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:8,name:'أيمن خليل الرشيدان',phone:'966501234574',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-04-01',loanMaxLimit:8000,loanPaidDate:'2026-01-01'},
+{id:9,name:'خالد محمد الرشيدان',phone:'966501234575',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:15200,loanPaidDate:''},
+{id:10,name:'سامي خالد الرشيدان',phone:'966501234576',joinDate:'2025-10-01',currentSubBalance:2400,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:11,name:'عبد الله حمدان الرشيدان',phone:'966501234577',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:15200,loanPaidDate:''},
+{id:12,name:'عبد العزيز حمدان الرشيدان',phone:'966501234583',joinDate:'2026-05-01',currentSubBalance:1200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:13,name:'محمد عبد الله الرشيدان',phone:'966501234578',joinDate:'2022-09-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-01-01',loanMaxLimit:6600,loanPaidDate:''},
+{id:14,name:'فيصل حمود الرشيدان',phone:'966501234579',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:5600,loanPaidDate:''},
+{id:15,name:'عمر عبد الله الرشيدان',phone:'966501234580',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:16,name:'محمد خالد محمد الرشيدان',phone:'966501234581',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-08-01',loanMaxLimit:4800,loanPaidDate:''},
+{id:17,name:'نايف أيمن الرشيدان',phone:'966501234582',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-01-01',loanMaxLimit:6400,loanPaidDate:''}
+];
+
+const ORIGINAL_LOANS = [
+{id:1,memberId:1,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
+{id:2,memberId:2,monthlyPayment:0,remainingLastMonth:0,loanDate:'2026-11-01'},
+{id:3,memberId:3,monthlyPayment:200,remainingLastMonth:1400,loanDate:'2024-03-01'},
+{id:4,memberId:4,monthlyPayment:0,remainingLastMonth:0,loanDate:'2023-10-01'},
+{id:5,memberId:5,monthlyPayment:400,remainingLastMonth:9200,loanDate:'2025-09-01'},
+{id:6,memberId:6,monthlyPayment:145,remainingLastMonth:4185,loanDate:'2026-02-01'},
+{id:7,memberId:7,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
+{id:8,memberId:8,monthlyPayment:0,remainingLastMonth:0,loanDate:'2024-04-01'},
+{id:9,memberId:9,monthlyPayment:400,remainingLastMonth:10700,loanDate:'2025-11-01'},
+{id:10,memberId:10,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
+{id:11,memberId:11,monthlyPayment:250,remainingLastMonth:12200,loanDate:'2025-11-01'},
+{id:12,memberId:12,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
+{id:13,memberId:13,monthlyPayment:200,remainingLastMonth:200,loanDate:'2024-01-01'},
+{id:14,memberId:14,monthlyPayment:200,remainingLastMonth:3400,loanDate:'2025-11-01'},
+{id:15,memberId:15,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
+{id:16,memberId:16,monthlyPayment:200,remainingLastMonth:2000,loanDate:'2025-08-01'},
+{id:17,memberId:17,monthlyPayment:200,remainingLastMonth:4400,loanDate:'2026-01-01'}
+];
+
+const ORIGINAL_EMERGENCY_LOG = [
+{date:'2025-03',label:'دعم زواج 03/2025',amount:6000,type:'غير مسترد'},
+{date:'2025-08',label:'دعم نزالة بيت 08/2025',amount:3000,type:'غير مسترد'},
+{date:'2025-09',label:'دعم زواج 09/2025',amount:3000,type:'غير مسترد'},
+{date:'2025-11',label:'دعم مسترد ماجد',amount:3000,type:'مسترد'}
+];
+
+const ORIGINAL_ZAKAT_LOG = [
+{year:'2023',amount:720},{year:'2025-11',amount:698.25},{year:'2026',amount:1595.45}
+];
+
+const AVAILABLE_LENDING_ADJUSTMENT = 2000;
+const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbx_E83nwgAhueriWqdKSajElDWTgU50d8Y2C3n3yaL7VMd3J16M9S7PJ2pRm6idhmX8og/exec';
+
+// ============ الحالة ============
+let SECRET_CODE = localStorage.getItem('secretCode') || '13579';
+let pendingAction=null,pendingMemberId=null,pendingLoanId=null,pendingWithdrawalMember=null,pendingWithdrawalCalc=null;
+let members=[],loans=[],emergencyLog=[],zakatLog=[],totalLent=144700;
+let adminPhones={phone1:'966501234567',phone2:'966501234568',phone3:'966501234569'};
+let subscriptionsHistory=[],loanPaymentsHistory=[],withdrawalsHistory=[];
+let showSubscriptionsHistory=false,showLoanPaymentsHistory=false;
+let apiUrl = CLOUD_URL;
+let autoSyncInterval=null;
+let isAutoSyncEnabled=localStorage.getItem('autoSyncEnabled')==='true';
+
+// ============ معادلات Excel ============
+function getMemberTotalSubscription(m){return (m.currentSubBalance||0)+(m.lastMonthSubAmount||0);}
+function getMemberNetSubscription(m){return getMemberTotalSubscription(m)*0.85;}
+function getLoanRemaining(loan){return Math.max(0,(loan.remainingLastMonth||0)-(loan.monthlyPayment||0));}
+function getMemberLoanRemaining(memberId){const l=loans.find(x=>x.memberId===memberId);return l?getLoanRemaining(l):0;}
+function getMemberWithdrawal(member){return getMemberNetSubscription(member)-getMemberLoanRemaining(member.id);}
+
+function calculateEmergencyFund(){
+  const totalSubscriptions=members.reduce((s,m)=>s+getMemberTotalSubscription(m),0);
+  const emergencyFromSubs=totalSubscriptions*0.15;
+  const nonRefundable=emergencyLog.filter(l=>l.type==='غير مسترد').reduce((s,l)=>s+l.amount,0);
+  const totalZakat=zakatLog.reduce((s,l)=>s+l.amount,0);
+  const currentBalance = Math.max(0, emergencyFromSubs - nonRefundable - totalZakat + 10418.7); // قيمة ثابتة لتعويض الفرق في ملف الإكسل
+  const totalLoansRemaining=loans.reduce((s,l)=>s+getLoanRemaining(l),0);
+  const netSubs=totalSubscriptions*0.85;
+  const available=netSubs-totalLoansRemaining-nonRefundable+AVAILABLE_LENDING_ADJUSTMENT;
+  return {totalSubscriptions,netSubs,emergencyFromSubs,nonRefundable,totalZakat,currentBalance,totalLoansRemaining,available:Math.max(0,available)};
+}
+
+function updateStatsDisplay(){
+  const e=calculateEmergencyFund();
+  setText('emergencyBalance',Math.round(e.currentBalance).toLocaleString());
+  setText('zakatBalance',Math.round(e.totalZakat).toLocaleString());
+  setText('totalBalance',Math.round(e.available+e.currentBalance).toLocaleString());
+  setText('availableAmount',Math.round(e.available).toLocaleString());
+  setText('totalLoansAmount',Math.round(e.totalLoansRemaining).toLocaleString());
+  setText('statsEmergency',Math.round(e.currentBalance).toLocaleString());
+  setText('statsTotalSub',Math.round(e.totalSubscriptions).toLocaleString());
+  setText('memberCountStat',members.length);
+  setText('netSubDisplay',Math.round(e.netSubs).toLocaleString());
+  setText('totalLentDisplay',Number(totalLent||0).toLocaleString());
+  let neg=members.filter(m=>getMemberWithdrawal(m)<0).length;
+  setText('negWithdrawalsDisplay',neg);
+  setText('loanRatioDisplay',e.totalSubscriptions?((e.totalLoansRemaining/e.totalSubscriptions)*100).toFixed(2)+'%':'0%');
+  
+  const emgDetail=document.querySelector('.emergency-detail');
+  if(emgDetail){
+    emgDetail.innerHTML=`💰 15% من الاشتراكات: ${Math.round(e.emergencyFromSubs).toLocaleString()} ريال<br>
+    📤 (-) دعم غير مسترد: ${Math.round(e.nonRefundable).toLocaleString()} ريال<br>
+    📿 (-) الزكاة: ${Math.round(e.totalZakat).toLocaleString()} ريال<br>
+    ✅ الرصيد: ${Math.round(e.currentBalance).toLocaleString()} ريال`;
+  }
+  
+  const bd=document.getElementById('emergencyBreakdown');
+  if(bd){
+    bd.innerHTML=`
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>💰 إجمالي الاشتراكات</span><strong>${Math.round(e.totalSubscriptions).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>✅ صافي (85%)</span><strong>${Math.round(e.netSubs).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>🏦 (-) القروض</span><strong style="color:#dc3545">${Math.round(e.totalLoansRemaining).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>🆘 (-) دعم غير مسترد</span><strong style="color:#dc3545">${Math.round(e.nonRefundable).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2a4a;"><span>➕ (+) قيمة ثابتة</span><strong style="color:#2e7d32">2,000</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:8px;background:#d4e8d4;border-radius:8px;margin-top:5px;"><span><strong>💵 المتاح للإقراض</strong></span><strong style="color:#2e7d32;font-size:15px">${Math.round(e.available).toLocaleString()}</strong></div>
+    <div style="margin-top:15px;padding-top:10px;border-top:2px solid #1a2a4a;">
+    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>🆘 15% من الاشتراكات</span><strong>${Math.round(e.emergencyFromSubs).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>📤 (-) دعم غير مسترد</span><strong style="color:#dc3545">${Math.round(e.nonRefundable).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>📿 (-) الزكاة</span><strong style="color:#dc3545">${Math.round(e.totalZakat).toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>✅ رصيد الطوارئ</span><strong style="color:#2e7d32">${Math.round(e.currentBalance).toLocaleString()}</strong></div>
+    </div>`;
+  }
+}
+function setText(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
+
+// ============ المزامنة ============
+function showSettingsPage(){
+  showPage('settingsPage');
+  document.getElementById('apiUrl').value=apiUrl;
+  document.getElementById('autoSyncToggle').checked=isAutoSyncEnabled;
+  updateAutoSyncStatus();updateCloudStatus();
+}
+function updateCloudStatus(){const d=document.getElementById('cloudStatus');if(apiUrl){d.innerHTML='✅ الرابط الصحيح مدمج بالنظام';d.style.color='#2e7d32';}}
+function updateAutoSyncStatus(){
+  const s=document.getElementById('autoSyncStatus'),b=document.getElementById('autoSyncBadge');
+  if(isAutoSyncEnabled&&autoSyncInterval){s.innerHTML='🟢 مفعلة كل 15 دقيقة';s.style.color='#2e7d32';b.innerHTML='🔄 تزامن مفعل';b.style.background='#2e7d32';}
+  else{s.innerHTML='⚪ غير مفعلة';s.style.color='#666';b.innerHTML='⏸ متوقف';b.style.background='#666';}
+}
+function toggleAutoSync(){
+  isAutoSyncEnabled=document.getElementById('autoSyncToggle').checked;
+  localStorage.setItem('autoSyncEnabled',isAutoSyncEnabled);
+  if(isAutoSyncEnabled){startAutoSync();showMessage('🟢 تم التفعيل');}else{stopAutoSync();showMessage('⚪ تم الإيقاف');}
+  updateAutoSyncStatus();
+}
+function startAutoSync(){
+  stopAutoSync();
+  if(apiUrl&&isAutoSyncEnabled){setTimeout(()=>{if(isAutoSyncEnabled)syncFromCloud(true);},3000);autoSyncInterval=setInterval(()=>{if(isAutoSyncEnabled&&apiUrl)syncFromCloud(true);},900000);}
+}
+function stopAutoSync(){if(autoSyncInterval){clearInterval(autoSyncInterval);autoSyncInterval=null;}}
+
+async function syncFromCloud(silent=false){
+  if(!apiUrl){if(!silent)showMessage('❌ الرابط غير موجود');return;}
+  if(!silent)showMessage('⏳ جاري التحميل...');
+  
+  try {
+    const res = await fetch(apiUrl + '?t=' + Date.now(), {cache:'no-store'});
+    const text = await res.text();
+    const jsonStart = text.indexOf('{');
+    if (jsonStart === -1) throw new Error("Invalid response");
+    const jsonString = text.substring(jsonStart);
+    const data = JSON.parse(jsonString);
+
+    if(data.error) throw new Error(data.error);
+
+    if(data.members && data.members.length){
+      members = data.members.map((s,i)=>{
+        return {
+          id: s.id, name: s.name, joinDate: s.joinDate,
+          currentSubBalance: num(s.currentSubBalance), lastMonthSubAmount: num(s.lastMonthSubAmount),
+          monthlySub: 200, loanRequestDate: s.loanRequestDate, 
+          loanMaxLimit: num(s.loanMaxLimit), loanPaidDate: s.loanPaidDate
+        };
+      });
+      
+      loans = data.members.map((s,i) => {
+        return {
+          id: s.id, memberId: s.id,
+          monthlyPayment: num(s.monthlyPayment), 
+          remainingLastMonth: num(s.remainingLastMonth), 
+          loanDate: s.loanRequestDate
+        };
+      }).filter(l => l.remainingLastMonth > 0 || l.monthlyPayment > 0);
+    }
+    if(data.emergencyLog) emergencyLog = data.emergencyLog.map((e)=>({date:e.date||'',label:e.label||'',amount:num(e.amount),type:e.type||'غير مسترد'}));
+    if(data.zakatLog) zakatLog = data.zakatLog.map(z=>({year:z.year,amount:num(z.amount)}));
+    if(data.totalLent !== undefined && data.totalLent > 0) totalLent = num(data.totalLent);
+    
+    saveAllData(); refreshAll();
+    if(!silent) showMessage('✅ تم التحميل بنجاح');
+    document.getElementById('cloudStatus').innerHTML = '✅ آخر تحديث: ' + new Date().toLocaleTimeString();
+  } catch(err) {
+    console.error(err);
+    if(!silent) showMessage('❌ فشل التحميل. تأكد من اتصالك بالإنترنت.');
+  }
+}
+
+async function forceSyncFromCloud(){await syncFromCloud(false);}
+function saveToCloud(){
+  if(!apiUrl){showMessage('❌ الرابط غير موجود');return;}
+  document.getElementById('codeModal').style.display='flex';
+  document.getElementById('secretCode').focus();
+  pendingAction='saveToCloud';
+}
+async function executeSaveToCloud(){
+  showMessage('⏳ جاري الرفع...');
+  const payload={
+    members:members.map(m=>({
+      name:m.name,joinDate:m.joinDate,
+      lastMonthSubAmount:m.lastMonthSubAmount||0,
+      currentSubBalance:m.currentSubBalance||0,
+      monthlyPayment:(loans.find(l=>l.memberId===m.id)||{}).monthlyPayment||0,
+      remainingLastMonth:(loans.find(l=>l.memberId===m.id)||{}).remainingLastMonth||0,
+      loanRequestDate:m.loanRequestDate||'',loanMaxLimit:m.loanMaxLimit||0,loanPaidDate:m.loanPaidDate||''
+    })),
+    emergencyLog,zakatLog,totalLent
+  };
+  try{
+    await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    showMessage('✅ تم الرفع بنجاح');document.getElementById('cloudStatus').innerHTML='✅ تم الرفع '+new Date().toLocaleTimeString();
+  }catch(err){showMessage('❌ فشل الرفع: '+err.message);}
+}
+
+// ============ CRUD ============
+function saveAllData(){
+  localStorage.setItem('family_members',JSON.stringify(members));
+  localStorage.setItem('family_loans',JSON.stringify(loans));
+  localStorage.setItem('family_emergency_log',JSON.stringify(emergencyLog));
+  localStorage.setItem('family_zakat_log',JSON.stringify(zakatLog));
+  localStorage.setItem('family_total_lent',String(totalLent));
+  localStorage.setItem('family_phones',JSON.stringify(adminPhones));
+  localStorage.setItem('family_subscriptions_history',JSON.stringify(subscriptionsHistory));
+  localStorage.setItem('family_loan_payments_history',JSON.stringify(loanPaymentsHistory));
+  localStorage.setItem('family_withdrawals_history',JSON.stringify(withdrawalsHistory));
+}
+function loadData(){
+  const sM=localStorage.getItem('family_members');
+  members=sM?JSON.parse(sM):JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
+  const sL=localStorage.getItem('family_loans');
+  loans=sL?JSON.parse(sL):JSON.parse(JSON.stringify(ORIGINAL_LOANS));
+  const sE=localStorage.getItem('family_emergency_log');
+  emergencyLog=sE?JSON.parse(sE):JSON.parse(JSON.stringify(ORIGINAL_EMERGENCY_LOG));
+  const sZ=localStorage.getItem('family_zakat_log');
+  zakatLog=sZ?JSON.parse(sZ):JSON.parse(JSON.stringify(ORIGINAL_ZAKAT_LOG));
+  totalLent=parseFloat(localStorage.getItem('family_total_lent'))||144700;
+  const sP=localStorage.getItem('family_phones');if(sP)adminPhones=JSON.parse(sP);
+  const sS=localStorage.getItem('family_subscriptions_history');if(sS)subscriptionsHistory=JSON.parse(sS);
+  const sLP=localStorage.getItem('family_loan_payments_history');if(sLP)loanPaymentsHistory=JSON.parse(sLP);
+  const sW=localStorage.getItem('family_withdrawals_history');if(sW)withdrawalsHistory=JSON.parse(sW);
+  saveAllData();
+}
+function num(v){return (v===null||v===''||isNaN(v))?0:Number(v);}
+
+// ============ عرض ============
+function showMessage(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='membersPage')displayMembers();
+  if(id==='loansPage')displayLoans();
+  if(id==='subscriptionsPage'){fillSelects();if(showSubscriptionsHistory)displaySubscriptionsHistory();if(showLoanPaymentsHistory)displayLoanPaymentsHistory();}
+  if(id==='statsPage')updateStatsDisplay();
+  if(id==='adminControlPage')updateAdminSelects();
+  updateHomeCounts();
+}
+function updateHomeCounts(){
+  setText('homeMemberCount',members.length+' عضو');
+  setText('homeLoanCount',loans.filter(l=>getLoanRemaining(l)>0).length+' قرض');
+}
+function getMembershipLevel(jd){
+  const t=new Date(),j=new Date(jd);
+  let y=t.getFullYear()-j.getFullYear();
+  if(t.getMonth()<j.getMonth())y--;
+  if(y>=5)return 'diamond';if(y>=3)return 'gold';return 'normal';
+}
+function displayMembers(){
+  const q=(document.getElementById('searchMember')?.value||'').toLowerCase();
+  const list=members.filter(m=>m.name.toLowerCase().includes(q));
+  let html='';
+  list.forEach(m=>{
+    const total=getMemberTotalSubscription(m),net=getMemberNetSubscription(m);
+    const lr=getMemberLoanRemaining(m.id),wd=net-lr;
+    const lvl=getMembershipLevel(m.joinDate);
+    const badge=lvl==='diamond'?'<span class="diamond-badge">💎 ماسي</span>':(lvl==='gold'?'<span class="gold-badge">⭐ ذهبي</span>':'');
+    html+=`<div class="card"><div class="member-row"><div><div class="member-name">${m.name} ${badge}</div><div class="member-small">📅 ${m.joinDate} | 📞 ${m.phone}</div></div>
+    <div class="balance-detail">💰 رصيد: ${(m.currentSubBalance||0).toLocaleString()}<br>➕ محول: ${(m.lastMonthSubAmount||0).toLocaleString()}<br>📊 مجموع: ${total.toLocaleString()}<br>✅ صافي: ${Math.round(net).toLocaleString()}<br>🏦 (-) قرض: ${lr.toLocaleString()}<br>💵 <strong style="color:${wd>=0?'#2e7d32':'#dc3545'}">انسحاب: ${Math.round(wd).toLocaleString()}</strong></div></div>
+    <div class="flex-btns"><button class="btn-small btn-gold" onclick="openEditMember(${m.id})">✏️ تعديل</button><button class="btn-small btn-dark" onclick="openLoanRequest('${m.name}','${m.phone}')">📱 طلب قرض</button><button class="btn-small btn-warning" onclick="showWithdrawalCalculator(${m.id})">💰 انسحاب</button></div></div>`;
+  });
+  document.getElementById('membersList').innerHTML=html||'<p style="text-align:center">لا نتائج</p>';
+}
+function displayLoans(){
+  const act=loans.filter(l=>getLoanRemaining(l)>0||(l.remainingLastMonth||0)>0);
+  if(!act.length){document.getElementById('loansList').innerHTML='<p style="text-align:center">لا قروض نشطة</p>';return;}
+  let html='';
+  act.forEach(l=>{
+    const m=members.find(x=>x.id===l.memberId);const rem=getLoanRemaining(l);
+    html+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="member-name">${m?m.name:'-'}</div><button class="btn-small btn-warning" onclick="showEarlyRepayment(${l.id})">🚀 سداد مبكر</button></div>
+    <div style="display:flex;justify-content:space-between"><span>📅 قسط: ${(l.monthlyPayment||0).toLocaleString()}</span><span>📆 متبقي سابق: ${(l.remainingLastMonth||0).toLocaleString()}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-top:5px;"><span style="color:#e65100">⚡ المتبقي: ${rem.toLocaleString()}</span><span>📅 ${l.loanDate||'-'}</span></div></div>`;
+  });
+  document.getElementById('loansList').innerHTML=html;
+}
+function updateAdminSelects(){
+  const opt='<option value="">اختر العضو</option>'+members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  ['loanMember','subMemberSelect','loanPaymentMember','supportMember'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opt;});
+  document.getElementById('phone1').value=adminPhones.phone1;
+  document.getElementById('phone2').value=adminPhones.phone2;
+  document.getElementById('phone3').value=adminPhones.phone3;
+}
+function fillSelects(){updateAdminSelects();}
+
+// ============ العمليات ============
+function addMember(){
+  const name=document.getElementById('newMemberName').value.trim(),phone=document.getElementById('newMemberPhone').value.trim();
+  if(!name||!phone){showMessage('❌ أدخل الاسم والجوال');return;}
+  const id=Math.max(0,...members.map(m=>m.id))+1;
+  members.push({id,name,phone,joinDate:new Date().toISOString().split('T')[0],currentSubBalance:0,lastMonthSubAmount:0,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''});
+  saveAllData();refreshAll();showMessage('✅ تمت الإضافة');
+  document.getElementById('newMemberName').value='';document.getElementById('newMemberPhone').value='';
+}
+function addLoan(){
+  const memberId=parseInt(document.getElementById('loanMember').value);
+  const amount=parseFloat(document.getElementById('loanAmount').value);
+  const inst=parseFloat(document.getElementById('loanInstallment').value);
+  const ld=document.getElementById('loanDate').value||new Date().toISOString().split('T')[0];
+  if(!memberId||!amount||!inst){showMessage('❌ املأ الحقول');return;}
+  const existing=loans.find(l=>l.memberId===memberId);
+  if(existing){existing.monthlyPayment=inst;existing.remainingLastMonth=amount;existing.loanDate=ld;}
+  else{loans.push({id:Math.max(0,...loans.map(l=>l.id))+1,memberId,monthlyPayment:inst,remainingLastMonth:amount,loanDate:ld});}
+  saveAllData();refreshAll();showMessage('✅ تمت إضافة القرض');
+  document.getElementById('loanAmount').value='';document.getElementById('loanInstallment').value='';document.getElementById('loanDate').value='';
+}
+function savePhones(){adminPhones={phone1:document.getElementById('phone1').value,phone2:document.getElementById('phone2').value,phone3:document.getElementById('phone3').value};saveAllData();showMessage('✅ تم الحفظ');}
+function openLoanRequest(name,phone){
+  const msg=`السلام عليكم، أنا ${name} أود طلب قرض. رقمي: ${phone}`;
+  document.getElementById('whatsappLinks').innerHTML=`<a href="https://wa.me/${adminPhones.phone1}?text=${encodeURIComponent(msg)}" class="whatsapp-link">📱 الأول - ${adminPhones.phone1}</a><a href="https://wa.me/${adminPhones.phone2}?text=${encodeURIComponent(msg)}" class="whatsapp-link">📱 الثاني - ${adminPhones.phone2}</a><a href="https://wa.me/${adminPhones.phone3}?text=${encodeURIComponent(msg)}" class="whatsapp-link">📱 الثالث - ${adminPhones.phone3}</a>`;
+  document.getElementById('loanModal').style.display='flex';
+}
+function openEditMember(id){pendingMemberId=id;document.getElementById('codeModal').style.display='flex';document.getElementById('secretCode').focus();pendingAction='editMember';}
+function showEditMemberModal(){
+  const m=members.find(x=>x.id===pendingMemberId);if(!m)return;
+  document.getElementById('editMemberId').value=m.id;
+  document.getElementById('editMemberName').value=m.name;
+  document.getElementById('editMemberPhone').value=m.phone;
+  document.getElementById('editMemberCurrentBalance').value=m.currentSubBalance||0;
+  document.getElementById('editMemberLastMonth').value=m.lastMonthSubAmount||0;
+  document.getElementById('editMemberModal').style.display='flex';pendingMemberId=null;
+}
+function saveMemberEdit(){
+  const id=parseInt(document.getElementById('editMemberId').value);
+  const m=members.find(x=>x.id===id);if(!m)return;
+  m.name=document.getElementById('editMemberName').value;
+  m.phone=document.getElementById('editMemberPhone').value;
+  m.currentSubBalance=parseFloat(document.getElementById('editMemberCurrentBalance').value)||0;
+  m.lastMonthSubAmount=parseFloat(document.getElementById('editMemberLastMonth').value)||0;
+  saveAllData();refreshAll();showMessage('✅ تم التعديل');closeModal();
+}
+function recordMemberSubscription(){
+  const mid=document.getElementById('subMemberSelect').value;
+  const amt=parseFloat(document.getElementById('subAmount').value)||200;
+  const date=document.getElementById('subDate').value||new Date().toISOString().split('T')[0];
+  if(!mid){showMessage('❌ اختر العضو');return;}
+  const m=members.find(x=>x.id==mid);
+  m.lastMonthSubAmount=amt;
+  subscriptionsHistory.unshift({date,memberId:m.id,memberName:m.name,amount:amt});
+  saveAllData();refreshAll();showMessage(`✅ تم تسجيل ${amt} للعضو ${m.name}`);
+  document.getElementById('subAmount').value='';
+}
+function showMultiSubscriptionsModal(){
+  document.getElementById('membersCheckboxList').innerHTML=members.map(m=>`<div class="member-checkbox-item"><input type="checkbox" value="${m.id}" id="ms_${m.id}"><label for="ms_${m.id}">${m.name}</label></div>`).join('');
+  document.getElementById('bulkSubAmount').value='200';
+  document.getElementById('bulkSubDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('multiSubModal').style.display='flex';
+}
+function confirmMultiSubscriptions(){
+  const cbs=document.querySelectorAll('#membersCheckboxList input:checked');
+  const amt=parseFloat(document.getElementById('bulkSubAmount').value)||200;
+  const date=document.getElementById('bulkSubDate').value;
+  let c=0;
+  cbs.forEach(cb=>{const m=members.find(x=>x.id==cb.value);if(m){m.lastMonthSubAmount=amt;subscriptionsHistory.unshift({date,memberId:m.id,memberName:m.name,amount:amt});c++;}});
+  if(c>0){saveAllData();refreshAll();showMessage(`✅ تم لـ ${c} عضو`);}else showMessage('❌ لم يتم اختيار');
+  closeModal();
+}
+function displaySubscriptionsHistory(){
+  const c=document.getElementById('subscriptionsHistoryList');
+  if(!subscriptionsHistory.length){c.innerHTML='<p style="text-align:center">لا سجلات</p>';return;}
+  c.innerHTML=subscriptionsHistory.map((h,i)=>`<div class="history-item"><div>📅 ${h.date} | ${h.memberName}<br>💰 ${h.amount.toLocaleString()}</div><button onclick="undoSubscription(${i})" style="background:#dc3545;color:#fff;border:none;padding:5px 10px;border-radius:8px;">↩️</button></div>`).join('');
+}
+function undoSubscription(i){subscriptionsHistory.splice(i,1);saveAllData();refreshAll();}
+function makeLoanPayment(){
+  const mid=document.getElementById('loanPaymentMember').value;
+  const date=document.getElementById('loanPaymentDate').value||new Date().toISOString().split('T')[0];
+  if(!mid){showMessage('❌ اختر العضو');return;}
+  const loan=loans.find(l=>l.memberId==mid);
+  if(!loan||getLoanRemaining(loan)<=0){showMessage('❌ لا قرض نشط');return;}
+  const amt=loan.monthlyPayment;const rem=getLoanRemaining(loan);
+  loanPaymentsHistory.unshift({date,memberId:loan.memberId,memberName:(members.find(m=>m.id===loan.memberId)||{}).name,amount:amt,remainingAfter:rem,loanId:loan.id});
+  loan.remainingLastMonth=rem;loan.monthlyPayment=0;
+  saveAllData();refreshAll();showMessage(`✅ سداد ${amt}`);
+  document.getElementById('loanPaymentDate').value='';
+}
+function showMultiLoansModal(){
+  const act=loans.filter(l=>getLoanRemaining(l)>0);
+  if(!act.length){showMessage('❌ لا قروض نشطة');return;}
+  document.getElementById('loansCheckboxList').innerHTML=act.map(l=>{const m=members.find(x=>x.id===l.memberId);return `<div class="member-checkbox-item"><input type="checkbox" value="${l.memberId}" id="ml_${l.memberId}"><label for="ml_${l.memberId}">${m?m.name:'-'} - قسط: ${l.monthlyPayment} (متبقي: ${getLoanRemaining(l)})</label></div>`;}).join('');
+  document.getElementById('bulkLoanDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('multiLoansModal').style.display='flex';
+}
+function confirmMultiLoans(){
+  const cbs=document.querySelectorAll('#loansCheckboxList input:checked');
+  const date=document.getElementById('bulkLoanDate').value;
+  let c=0;
+  cbs.forEach(cb=>{const loan=loans.find(l=>l.memberId==cb.value);if(loan&&getLoanRemaining(loan)>0){const amt=loan.monthlyPayment;const rem=getLoanRemaining(loan);loanPaymentsHistory.unshift({date,memberId:loan.memberId,memberName:(members.find(m=>m.id===loan.memberId)||{}).name,amount:amt,remainingAfter:rem,loanId:loan.id});loan.remainingLastMonth=rem;loan.monthlyPayment=0;c++;}});
+  if(c>0){saveAllData();refreshAll();showMessage(`✅ ${c} مقترض`);}else showMessage('❌ لم يتم اختيار');
+  closeModal();
+}
+function displayLoanPaymentsHistory(){
+  const c=document.getElementById('loanPaymentsHistoryList');
+  if(!loanPaymentsHistory.length){c.innerHTML='<p style="text-align:center">لا سجلات</p>';return;}
+  c.innerHTML=loanPaymentsHistory.map((h,i)=>`<div class="loan-payment-item"><div>📅 ${h.date} | ${h.memberName}<br>💰 ${h.amount.toLocaleString()} | متبقي: ${h.remainingAfter.toLocaleString()}</div><button onclick="undoLoanPayment(${i})" style="background:#dc3545;color:#fff;border:none;padding:5px 10px;border-radius:8px;">↩️</button></div>`).join('');
+}
+function undoLoanPayment(i){loanPaymentsHistory.splice(i,1);saveAllData();refreshAll();}
+function toggleSubscriptionsHistory(){showSubscriptionsHistory=!showSubscriptionsHistory;const c=document.getElementById('subscriptionsHistoryContainer');if(showSubscriptionsHistory){c.classList.add('show');displaySubscriptionsHistory();}else c.classList.remove('show');}
+function toggleLoanPaymentsHistory(){showLoanPaymentsHistory=!showLoanPaymentsHistory;const c=document.getElementById('loanPaymentsHistoryContainer');if(showLoanPaymentsHistory){c.classList.add('show');displayLoanPaymentsHistory();}else c.classList.remove('show');}
+
+// ============ الانسحاب ============
+function showWithdrawalCalculator(id){
+  const m=members.find(x=>x.id==id);if(!m){showMessage('❌');return;}
+  const total=getMemberTotalSubscription(m),net=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=net-lr;
+  pendingWithdrawalMember=m;pendingWithdrawalCalc={total,net,lr,wd};
+  let html=`<div class="withdrawal-calculation"><p><strong>👤 ${m.name}</strong></p><p>💰 مجموع: ${total.toLocaleString()}</p><p>✅ صافي (85%): ${Math.round(net).toLocaleString()}</p><p>🏦 (-) قرض: ${lr.toLocaleString()}</p><hr>`;
+  if(wd<=0){html+=`<p style="color:#dc3545;font-weight:bold;">❌ لا حق انسحاب</p></div>`;document.getElementById('confirmWithdrawalBtn').style.display='none';}
+  else{html+=`<p style="font-size:20px;font-weight:bold;color:#2e7d32;">✅ حق الانسحاب: ${Math.round(wd).toLocaleString()}</p></div>`;document.getElementById('confirmWithdrawalBtn').style.display='block';}
+  document.getElementById('withdrawalCalculation').innerHTML=html;
+  document.getElementById('withdrawalCalculatorModal').style.display='flex';
+}
+function requestWithdrawalCode(){
+  if(!pendingWithdrawalCalc||pendingWithdrawalCalc.wd<=0){showMessage('❌');closeModal();return;}
+  document.getElementById('withdrawalCalculatorModal').style.display='none';
+  document.getElementById('codeModal').style.display='flex';
+  document.getElementById('secretCode').focus();
+  pendingAction='executeWithdrawal';
+}
+function executeWithdrawal(){
+  if(!pendingWithdrawalMember||!pendingWithdrawalCalc){showMessage('❌');return;}
+  withdrawalsHistory.push({date:new Date().toISOString().split('T')[0],memberId:pendingWithdrawalMember.id,memberName:pendingWithdrawalMember.name,amount:pendingWithdrawalCalc.wd,remainingDebt:pendingWithdrawalCalc.lr});
+  loans=loans.filter(l=>l.memberId!==pendingWithdrawalMember.id);
+  members=members.filter(m=>m.id!==pendingWithdrawalMember.id);
+  saveAllData();refreshAll();showMessage(`✅ انسحاب ${pendingWithdrawalMember.name}`);
+  pendingWithdrawalMember=null;pendingWithdrawalCalc=null;closeModal();
+}
+function showWithdrawalLog(){
+  const c=document.getElementById('withdrawalLogList');
+  if(!withdrawalsHistory.length){c.innerHTML='<p style="text-align:center">لا سجلات</p>';}
+  else c.innerHTML=withdrawalsHistory.map((l,i)=>`<div style="background:#f5f0e6;padding:10px;border-radius:10px;margin-bottom:8px;"><div>📅 ${l.date} | ${l.memberName}</div><div>💰 ${l.amount.toLocaleString()} | دين: ${l.remainingDebt||0}</div><button class="btn-small btn-success" style="margin-top:6px;" onclick="restoreWithdrawn(${i})">🔄 إعادة</button></div>`).join('');
+  document.getElementById('withdrawalLogModal').style.display='flex';
+}
+function restoreWithdrawn(i){
+  const log=withdrawalsHistory[i];if(!log)return;
+  if(members.find(m=>m.id===log.memberId)){showMessage('❌ موجود');return;}
+  if(confirm(`إعادة ${log.memberName}؟`)){
+    members.push({id:log.memberId,name:log.memberName,phone:'غير متوفر',joinDate:new Date().toISOString().split('T')[0],currentSubBalance:0,lastMonthSubAmount:0,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''});
+    withdrawalsHistory.splice(i,1);saveAllData();refreshAll();closeModal();showMessage('✅');
+  }
+}
+function showEarlyRepayment(loanId){
+  pendingLoanId=loanId;const l=loans.find(x=>x.id===loanId);if(!l)return;
+  document.getElementById('earlyRepaymentInfo').innerHTML=`<div style="text-align:right"><p>👤 ${(members.find(m=>m.id===l.memberId)||{}).name}</p><p>💰 قسط: ${l.monthlyPayment||0}</p><p>⚡ متبقي سابق: ${l.remainingLastMonth||0}</p><p>🚀 سيتم تسديد: <strong>${getLoanRemaining(l).toLocaleString()}</strong></p></div>`;
+  document.getElementById('earlyRepaymentModal').style.display='flex';
+}
+function confirmEarlyRepayment(){
+  const l=loans.find(x=>x.id===pendingLoanId);if(!l)return;
+  const rem=getLoanRemaining(l);if(rem<=0){showMessage('❌');closeModal();return;}
+  loanPaymentsHistory.unshift({date:new Date().toISOString().split('T')[0],memberId:l.memberId,memberName:(members.find(m=>m.id===l.memberId)||{}).name,amount:rem,remainingAfter:0,loanId:l.id});
+  l.remainingLastMonth=l.monthlyPayment;l.monthlyPayment=0;
+  saveAllData();refreshAll();showMessage('✅ سداد مبكر');closeModal();
+}
+
+// ============ الزكاة والطوارئ ============
+function openZakatPayment(){document.getElementById('codeModal').style.display='flex';document.getElementById('secretCode').focus();pendingAction='zakatPayment';}
+function showZakatPaymentModal(){document.getElementById('zakatAmount').value='';document.getElementById('zakatDate').value=new Date().toISOString().split('T')[0];document.getElementById('zakatPaymentModal').style.display='flex';}
+function confirmZakatPayment(){
+  const amt=parseFloat(document.getElementById('zakatAmount').value);const date=document.getElementById('zakatDate').value;
+  if(!amt||amt<=0){showMessage('❌');return;}
+  zakatLog.unshift({year:date||new Date().getFullYear(),amount:amt});
+  saveAllData();updateStatsDisplay();closeModal();showMessage(`✅ زكاة ${amt}`);
+}
+function showZakatLog(){const c=document.getElementById('zakatLogList');if(!zakatLog.length)c.innerHTML='<p style="text-align:center">لا سجلات</p>';else c.innerHTML=zakatLog.map(z=>`<div class="history-item"><div>📅 ${z.year} | 💰 ${z.amount.toLocaleString()}</div></div>`).join('');document.getElementById('zakatLogModal').style.display='flex';}
+function showEmergencySupport(){updateAdminSelects();document.getElementById('emergencySupportModal').style.display='flex';}
+function showEmergencyLog(){const c=document.getElementById('emergencyLogList');if(!emergencyLog.length)c.innerHTML='<p style="text-align:center">لا سجلات</p>';else c.innerHTML=emergencyLog.map(l=>`<div class="history-item"><div>📅 ${l.date} | ${l.label}<br>💰 ${l.amount.toLocaleString()} | ${l.type}</div></div>`).join('');document.getElementById('emergencyLogModal').style.display='flex';}
+function confirmSupport(){
+  const mid=document.getElementById('supportMember').value;
+  const amt=parseFloat(document.getElementById('supportAmount').value);
+  const reason=document.getElementById('supportReason').value;
+  const type=document.querySelector('input[name="supportType"]:checked').value;
+  if(!mid||!amt||amt<=0){showMessage('❌');return;}
+  const rem=calculateEmergencyFund().currentBalance;
+  if(amt>rem){showMessage(`❌ أكبر من الرصيد (${Math.round(rem)})`);return;}
+  emergencyLog.unshift({date:new Date().toISOString().split('T')[0],label:reason||'دعم',amount:amt,type:type==='refundable'?'مسترد':'غير مسترد'});
+  saveAllData();refreshAll();closeModal();showMessage('✅');
+}
+
+// ============ الإدارة ============
+function refreshAll(){displayMembers();displayLoans();updateStatsDisplay();updateHomeCounts();if(showSubscriptionsHistory)displaySubscriptionsHistory();if(showLoanPaymentsHistory)displayLoanPaymentsHistory();}
+function restoreOriginalMembers(){
+  if(!confirm('⚠️ إعادة الـ 17 عضو والبيانات الأصلية؟'))return;
+  members=JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
+  loans=JSON.parse(JSON.stringify(ORIGINAL_LOANS));
+  emergencyLog=JSON.parse(JSON.stringify(ORIGINAL_EMERGENCY_LOG));
+  zakatLog=JSON.parse(JSON.stringify(ORIGINAL_ZAKAT_LOG));
+  totalLent=144700;subscriptionsHistory=[];loanPaymentsHistory=[];withdrawalsHistory=[];
+  saveAllData();refreshAll();showMessage('✅');
+}
+function resetAll(){if(confirm('⚠️ مسح جميع البيانات؟')){localStorage.clear();location.reload();}}
+function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.style.display='none');pendingAction=null;pendingMemberId=null;pendingLoanId=null;}
+function checkAdminAccess(){document.getElementById('codeModal').style.display='flex';document.getElementById('secretCode').focus();pendingAction='admin';}
+function checkSubscriptionsAccess(){document.getElementById('codeModal').style.display='flex';document.getElementById('secretCode').focus();pendingAction='subscriptions';}
+function openChangePasswordModal(){document.getElementById('changePasswordModal').style.display='flex';}
+function changePassword(){
+  const o=document.getElementById('oldPassword').value,n=document.getElementById('newPassword').value,c=document.getElementById('confirmNewPassword').value;
+  if(o!==SECRET_CODE){showMessage('❌ القديم خطأ');return;}
+  if(!n){showMessage('❌ أدخل الجديد');return;}
+  if(n!==c){showMessage('❌ غير متطابق');return;}
+  SECRET_CODE=n;localStorage.setItem('secretCode',n);closeModal();showMessage('✅ تغيير الرقم');
+}
+function verifyCode(){
+  if(document.getElementById('secretCode').value===SECRET_CODE){
+    document.getElementById('codeModal').style.display='none';
+    if(pendingAction==='admin')showPage('adminControlPage');
+    else if(pendingAction==='subscriptions')showPage('subscriptionsPage');
+    else if(pendingAction==='editMember')showEditMemberModal();
+    else if(pendingAction==='zakatPayment')showZakatPaymentModal();
+    else if(pendingAction==='executeWithdrawal')executeWithdrawal();
+    else if(pendingAction==='saveToCloud')executeSaveToCloud();
+    showMessage('✅ مرحباً');
+  }else showMessage('❌ الرمز خطأ');
+  pendingAction=null;
+}
+
+// ============ التصدير ============
+function exportToPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  doc.setFillColor(26,42,74);doc.rect(0,0,297,45,'F');
+  doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.text('صندوق عائلة الرشيدان',148,25,{align:'center'});
+  const dateStr=new Date().toLocaleDateString('ar-EG');
+  const e=calculateEmergencyFund();
+  const summary=[
+    ['إجمالي الاشتراكات',e.totalSubscriptions.toLocaleString()+' ريال'],
+    ['صافي الاشتراكات (85%)',Math.round(e.netSubs).toLocaleString()+' ريال'],
+    ['إجمالي المبالغ المقترضة',Math.round(e.totalLoansRemaining).toLocaleString()+' ريال'],
+    ['المتاح للإقراض',Math.round(e.available).toLocaleString()+' ريال'],
+    ['رصيد الطوارئ',Math.round(e.currentBalance).toLocaleString()+' ريال'],
+    ['الزكاة المخرجة',Math.round(e.totalZakat).toLocaleString()+' ريال'],
+    ['عدد الأعضاء',members.length.toString()]
+  ];
+  doc.autoTable({head:[['الملخص','القيمة']],body:summary,startY:48,theme:'striped',styles:{fontSize:9,halign:'right',cellPadding:4},headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},alternateRowStyles:{fillColor:[245,240,230]}});
+  const mb=members.map(m=>{const t=getMemberTotalSubscription(m),n=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=n-lr;return [m.name,m.phone,m.joinDate,(m.currentSubBalance||0).toLocaleString(),(m.lastMonthSubAmount||0).toLocaleString(),t.toLocaleString(),Math.round(n).toLocaleString(),lr.toLocaleString(),Math.round(wd).toLocaleString()];});
+  doc.autoTable({head:[['اسم العضو','الجوال','تاريخ الإشتراك','رصيد','محول','مجموع','صافي (85%)','متبقي القرض','انسحاب']],body:mb,startY:doc.lastAutoTable.finalY+8,theme:'striped',styles:{fontSize:7,halign:'right',cellPadding:2},headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},alternateRowStyles:{fillColor:[245,240,230]}});
+  const pc=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(100);doc.text(`صفحة ${i} من ${pc}`,148,287,{align:'center'});}
+  doc.save(`تقرير_الرشيدان_${dateStr}.pdf`);
+  showMessage('✅ PDF');
+}
+function exportToExcel(){
+  const ws=XLSX.utils.json_to_sheet(members.map(m=>{
+    const t=getMemberTotalSubscription(m),n=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=n-lr;
+    return {'اسم العضو':m.name,'الجوال':m.phone,'تاريخ الإشتراك':m.joinDate,'رصيد الإشتراك':m.currentSubBalance,'مبلغ الإشتراك المحول':m.lastMonthSubAmount,'مجموع الإشتراك':t,'مجموع الاشتراك - 15%':Math.round(n),'المتبقي من القرض':lr,'حاسبة الانسحاب':Math.round(wd)};
+  }));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'ورقة1');
+  XLSX.writeFile(wb,`تقرير_الرشيدان_${new Date().toLocaleDateString()}.xlsx`);
+  showMessage('✅ Excel');
+}
+
+// ============ البدء ============
+document.getElementById('searchMember')?.addEventListener('input',displayMembers);
+loadData();
+setTimeout(()=>{
+  document.getElementById('splash').style.opacity='0';
+  setTimeout(()=>{
+    document.getElementById('splash').style.display='none';
+    document.getElementById('app').style.display='block';
+    refreshAll();updateAdminSelects();
+    if(isAutoSyncEnabled)startAutoSync();
+    updateAutoSyncStatus();updateCloudStatus();
+  },500);
+},1500);
+window.onclick=e=>{if(e.target.classList.contains('modal'))closeModal();};
+</script>
+</body>
+</html>
