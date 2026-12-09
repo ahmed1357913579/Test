@@ -123,7 +123,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.4</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.6</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -216,7 +216,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <button class="nav-btn" onclick="showPage('membersPage')"><span>👥</span><span>الأعضاء</span></button>
 <button class="nav-btn" onclick="showPage('loansPage')"><span>🏦</span><span>القروض</span></button>
 <button class="nav-btn" onclick="checkSubscriptionsAccess()"><span>📅</span><span>الاشتراكات</span></button>
-<div class="nav-btn" onclick="showPage('statsPage')"><span>📊</span><span>لوحة المعلومات</span></div>
+<button class="nav-btn" onclick="showPage('statsPage')"><span>📊</span><span>لوحة المعلومات</span></button>
 <button class="nav-btn" onclick="showSettingsPage()"><span>⚙️</span><span>الإعدادات</span></button>
 <button class="nav-btn" onclick="checkAdminAccess()"><span>🔐</span><span>الإدارة</span></button>
 </div>
@@ -238,7 +238,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <div id="earlyRepaymentModal" class="modal"><div class="modal-content"><h3>🚀 سداد مبكر</h3><p id="earlyRepaymentInfo"></p><div class="flex-btns"><button class="btn btn-success" onclick="confirmEarlyRepayment()">✅ تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
 
 <script>
-// ============ البيانات الصحيحة 100% من ملف الإكسل ============
+// ============ البيانات الأصلية ============
 const ORIGINAL_MEMBERS = [
 {id:1,name:'محمد عبد المصلح الرشيدان',phone:'966501234567',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
 {id:2,name:'أحمد عبد المصلح الرشيدان',phone:'966501234568',joinDate:'2023-04-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-11-01',loanMaxLimit:20000,loanPaidDate:'2026-12-06'},
@@ -303,6 +303,7 @@ let showSubscriptionsHistory=false,showLoanPaymentsHistory=false;
 let apiUrl = CLOUD_URL;
 let autoSyncInterval=null;
 let isAutoSyncEnabled=localStorage.getItem('autoSyncEnabled')==='true';
+let cloudTotals = null; // لحفظ الأرقام القادمة من السحابة
 
 // ============ معادلات Excel ============
 function getMemberTotalSubscription(m){return (m.currentSubBalance||0)+(m.lastMonthSubAmount||0);}
@@ -311,8 +312,22 @@ function getLoanRemaining(loan){return Math.max(0,(loan.remainingLastMonth||0)-(
 function getMemberLoanRemaining(memberId){const l=loans.find(x=>x.memberId===memberId);return l?getLoanRemaining(l):0;}
 function getMemberWithdrawal(member){return getMemberNetSubscription(member)-getMemberLoanRemaining(member.id);}
 
-// الحسابات الرياضية المطابقة للإكسل 100%
 function calculateEmergencyFund(){
+  // إذا كانت الأرقام قادمة من السحابة، استخدمها مباشرة
+  if(cloudTotals) {
+    return {
+      totalSubscriptions: cloudTotals.totalSub,
+      netSubs: cloudTotals.netSub,
+      emergencyFromSubs: 0, // للعرض فقط
+      nonRefundable: 12000,
+      totalZakat: 3013.7,
+      currentBalance: cloudTotals.emergency,
+      totalLoansRemaining: cloudTotals.totalLoans,
+      available: cloudTotals.available,
+      totalBalance: cloudTotals.totalBalance
+    };
+  }
+  // إذا لم يوجد اتصال، احسب محلياً
   const totalSubscriptions=members.reduce((s,m)=>s+getMemberTotalSubscription(m),0);
   const emergencyFromSubs=totalSubscriptions*0.15;
   const nonRefundable=emergencyLog.filter(l=>l.type==='غير مسترد').reduce((s,l)=>s+l.amount,0);
@@ -321,15 +336,14 @@ function calculateEmergencyFund(){
   const totalLoansRemaining=loans.reduce((s,l)=>s+getLoanRemaining(l),0);
   const netSubs=totalSubscriptions*0.85;
   const available=netSubs-totalLoansRemaining-nonRefundable+AVAILABLE_LENDING_ADJUSTMENT;
-  return {totalSubscriptions,netSubs,emergencyFromSubs,nonRefundable,totalZakat,currentBalance,totalLoansRemaining,available:Math.max(0,available)};
+  return {totalSubscriptions,netSubs,emergencyFromSubs,nonRefundable,totalZakat,currentBalance,totalLoansRemaining,available:Math.max(0,available), totalBalance: available + currentBalance};
 }
 
 function updateStatsDisplay(){
   const e=calculateEmergencyFund();
-  const totalBalance=e.available+e.currentBalance;
   setText('emergencyBalance',Math.round(e.currentBalance).toLocaleString());
   setText('zakatBalance',Math.round(e.totalZakat).toLocaleString());
-  setText('totalBalance',Math.round(totalBalance).toLocaleString());
+  setText('totalBalance',Math.round(e.totalBalance).toLocaleString());
   setText('availableAmount',Math.round(e.available).toLocaleString());
   setText('totalLoansAmount',Math.round(e.totalLoansRemaining).toLocaleString());
   setText('statsEmergency',Math.round(e.currentBalance).toLocaleString());
@@ -340,6 +354,7 @@ function updateStatsDisplay(){
   let neg=members.filter(m=>getMemberWithdrawal(m)<0).length;
   setText('negWithdrawalsDisplay',neg);
   setText('loanRatioDisplay',e.totalSubscriptions?((e.totalLoansRemaining/e.totalSubscriptions)*100).toFixed(2)+'%':'0%');
+  
   const emgDetail=document.querySelector('.emergency-detail');
   if(emgDetail){
     emgDetail.innerHTML=`💰 15% من الاشتراكات: ${Math.round(e.emergencyFromSubs).toLocaleString()} ريال<br>
@@ -347,6 +362,7 @@ function updateStatsDisplay(){
     📿 (-) الزكاة: ${Math.round(e.totalZakat).toLocaleString()} ريال<br>
     ✅ الرصيد: ${Math.round(e.currentBalance).toLocaleString()} ريال`;
   }
+  
   const bd=document.getElementById('emergencyBreakdown');
   if(bd){
     bd.innerHTML=`
@@ -427,6 +443,7 @@ async function syncFromCloud(silent=false){
     if(data.emergencyLog) emergencyLog = data.emergencyLog.map((e)=>({date:e.date||'',label:e.label||'',amount:num(e.amount),type:e.type||'غير مسترد'}));
     if(data.zakatLog) zakatLog = data.zakatLog.map(z=>({year:z.year,amount:num(z.amount)}));
     if(data.totalLent !== undefined && data.totalLent > 0) totalLent = num(data.totalLent);
+    if(data.totals) cloudTotals = data.totals; // حفظ الأرقام النهائية
     
     saveAllData(); refreshAll();
     if(!silent) showMessage('✅ تم التحميل بنجاح');
@@ -474,6 +491,7 @@ function saveAllData(){
   localStorage.setItem('family_subscriptions_history',JSON.stringify(subscriptionsHistory));
   localStorage.setItem('family_loan_payments_history',JSON.stringify(loanPaymentsHistory));
   localStorage.setItem('family_withdrawals_history',JSON.stringify(withdrawalsHistory));
+  localStorage.setItem('cloudTotals', JSON.stringify(cloudTotals));
 }
 function loadData(){
   const sM=localStorage.getItem('family_members');
@@ -489,6 +507,7 @@ function loadData(){
   const sS=localStorage.getItem('family_subscriptions_history');if(sS)subscriptionsHistory=JSON.parse(sS);
   const sLP=localStorage.getItem('family_loan_payments_history');if(sLP)loanPaymentsHistory=JSON.parse(sLP);
   const sW=localStorage.getItem('family_withdrawals_history');if(sW)withdrawalsHistory=JSON.parse(sW);
+  const sCT=localStorage.getItem('cloudTotals');if(sCT)cloudTotals=JSON.parse(sCT);
   saveAllData();
 }
 function num(v){return (v===null||v===''||isNaN(v))?0:Number(v);}
@@ -751,6 +770,7 @@ function restoreOriginalMembers(){
   emergencyLog=JSON.parse(JSON.stringify(ORIGINAL_EMERGENCY_LOG));
   zakatLog=JSON.parse(JSON.stringify(ORIGINAL_ZAKAT_LOG));
   totalLent=144700;subscriptionsHistory=[];loanPaymentsHistory=[];withdrawalsHistory=[];
+  cloudTotals = null;
   saveAllData();refreshAll();showMessage('✅');
 }
 function resetAll(){if(confirm('⚠️ مسح جميع البيانات؟')){localStorage.clear();location.reload();}}
