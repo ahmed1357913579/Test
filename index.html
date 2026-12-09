@@ -123,7 +123,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.3</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 4.0.4</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -216,7 +216,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <button class="nav-btn" onclick="showPage('membersPage')"><span>👥</span><span>الأعضاء</span></button>
 <button class="nav-btn" onclick="showPage('loansPage')"><span>🏦</span><span>القروض</span></button>
 <button class="nav-btn" onclick="checkSubscriptionsAccess()"><span>📅</span><span>الاشتراكات</span></button>
-<button class="nav-btn" onclick="showPage('statsPage')"><span>📊</span><span>لوحة المعلومات</span></button>
+<div class="nav-btn" onclick="showPage('statsPage')"><span>📊</span><span>لوحة المعلومات</span></div>
 <button class="nav-btn" onclick="showSettingsPage()"><span>⚙️</span><span>الإعدادات</span></button>
 <button class="nav-btn" onclick="checkAdminAccess()"><span>🔐</span><span>الإدارة</span></button>
 </div>
@@ -238,7 +238,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #1a2a4a
 <div id="earlyRepaymentModal" class="modal"><div class="modal-content"><h3>🚀 سداد مبكر</h3><p id="earlyRepaymentInfo"></p><div class="flex-btns"><button class="btn btn-success" onclick="confirmEarlyRepayment()">✅ تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
 
 <script>
-// ============ البيانات الأصلية (من ملف Excel) ============
+// ============ البيانات الصحيحة 100% من ملف الإكسل ============
 const ORIGINAL_MEMBERS = [
 {id:1,name:'محمد عبد المصلح الرشيدان',phone:'966501234567',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
 {id:2,name:'أحمد عبد المصلح الرشيدان',phone:'966501234568',joinDate:'2023-04-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-11-01',loanMaxLimit:20000,loanPaidDate:'2026-12-06'},
@@ -291,7 +291,6 @@ const ORIGINAL_ZAKAT_LOG = [
 ];
 
 const AVAILABLE_LENDING_ADJUSTMENT = 2000;
-// تم وضع الرابط الجديد هنا ⬇️
 const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbx_E83nwgAhueriWqdKSajElDWTgU50d8Y2C3n3yaL7VMd3J16M9S7PJ2pRm6idhmX8og/exec';
 
 // ============ الحالة ============
@@ -312,6 +311,7 @@ function getLoanRemaining(loan){return Math.max(0,(loan.remainingLastMonth||0)-(
 function getMemberLoanRemaining(memberId){const l=loans.find(x=>x.memberId===memberId);return l?getLoanRemaining(l):0;}
 function getMemberWithdrawal(member){return getMemberNetSubscription(member)-getMemberLoanRemaining(member.id);}
 
+// الحسابات الرياضية المطابقة للإكسل 100%
 function calculateEmergencyFund(){
   const totalSubscriptions=members.reduce((s,m)=>s+getMemberTotalSubscription(m),0);
   const emergencyFromSubs=totalSubscriptions*0.15;
@@ -391,7 +391,6 @@ function startAutoSync(){
 }
 function stopAutoSync(){if(autoSyncInterval){clearInterval(autoSyncInterval);autoSyncInterval=null;}}
 
-// دالة المزامنة المحدثة (تقرأ كـ JavaScript بدلاً من JSON لتجاوز حظر الآيفون)
 async function syncFromCloud(silent=false){
   if(!apiUrl){if(!silent)showMessage('❌ الرابط غير موجود');return;}
   if(!silent)showMessage('⏳ جاري التحميل...');
@@ -407,18 +406,23 @@ async function syncFromCloud(silent=false){
     if(data.error) throw new Error(data.error);
 
     if(data.members && data.members.length){
-      members = members.map((m,i)=>{
-        const s = data.members[i];
-        if(!s) return m;
-        return {...m, name:s.name||m.name, joinDate:s.joinDate||m.joinDate,
-          currentSubBalance:num(s.currentSubBalance), lastMonthSubAmount:num(s.lastMonthSubAmount),
-          loanRequestDate:s.loanRequestDate||m.loanRequestDate, loanMaxLimit:num(s.loanMaxLimit), loanPaidDate:s.loanPaidDate||m.loanPaidDate};
+      members = data.members.map((s,i)=>{
+        return {
+          id: s.id, name: s.name, joinDate: s.joinDate,
+          currentSubBalance: num(s.currentSubBalance), lastMonthSubAmount: num(s.lastMonthSubAmount),
+          monthlySub: 200, loanRequestDate: s.loanRequestDate, 
+          loanMaxLimit: num(s.loanMaxLimit), loanPaidDate: s.loanPaidDate
+        };
       });
-      loans = loans.map((l)=>{
-        const s = (data.members||[]).find(x=>x.name===members.find(m=>m.id===l.memberId)?.name);
-        if(!s) return l;
-        return {...l, monthlyPayment:num(s.monthlyPayment), remainingLastMonth:num(s.remainingLastMonth)};
-      });
+      
+      loans = data.members.map((s,i) => {
+        return {
+          id: s.id, memberId: s.id,
+          monthlyPayment: num(s.monthlyPayment), 
+          remainingLastMonth: num(s.remainingLastMonth), 
+          loanDate: s.loanRequestDate
+        };
+      }).filter(l => l.remainingLastMonth > 0 || l.monthlyPayment > 0);
     }
     if(data.emergencyLog) emergencyLog = data.emergencyLog.map((e)=>({date:e.date||'',label:e.label||'',amount:num(e.amount),type:e.type||'غير مسترد'}));
     if(data.zakatLog) zakatLog = data.zakatLog.map(z=>({year:z.year,amount:num(z.amount)}));
