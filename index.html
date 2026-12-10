@@ -145,7 +145,7 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 5.0.7</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 5.0.8</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -259,7 +259,6 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 <div id="earlyRepaymentModal" class="modal"><div class="modal-content"><h3>🚀 سداد مبكر</h3><p id="earlyRepaymentInfo"></p><div class="flex-btns"><button class="btn btn-success" onclick="confirmEarlyRepayment()">✅ تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
 
 <script>
-// تم إضافة حقل nameEn لكل عضو لاستخدامه في تصدير الـ PDF
 const ORIGINAL_MEMBERS = [
 {id:1,name:'محمد عبد المصلح الرشيدان', nameEn:'Mohammed Abdulmusleh Alrushaydan', phone:'966501234567',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
 {id:2,name:'أحمد عبد المصلح الرشيدان', nameEn:'Ahmed Abdulmusleh Alrushaydan', phone:'966501234568',joinDate:'2023-04-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-11-01',loanMaxLimit:20000,loanPaidDate:'2026-12-06'},
@@ -778,7 +777,7 @@ function verifyCode(){
   pendingAction=null;
 }
 
-// تصدير PDF بالإنجليزية مع الشعار والتاريخ والترميز الشرطي
+// تصدير PDF بالإنجليزية مع الشعار، التاريخ، وتكبير الخط وتلوينه
 async function exportToPDF(){
   showMessage('⏳ جاري تجهيز تقرير PDF...');
   const {jsPDF}=window.jspdf;
@@ -786,12 +785,13 @@ async function exportToPDF(){
   
   // إعداد متغيرات العنوان
   doc.setFillColor(26,42,74);doc.rect(0,0,297,45,'F');
-  doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.setFontSize(18); // تكبير خط العنوان
+  doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
   doc.text('Alrushaydan Family Fund Report',148,25,{align:'center'});
   
   // إضافة التاريخ أعلى يسار
   const dateStr=new Date().toLocaleDateString('en-GB');
-  doc.setFontSize(10);
+  doc.setFontSize(12); // تكبير خط التاريخ
   doc.text(`Export Date: ${dateStr}`, 280, 15, {align:'right'});
   
   // محاولة تحميل الشعار من المستودع
@@ -823,10 +823,10 @@ async function exportToPDF(){
   doc.autoTable({
       head:[['Summary','Value']],
       body:summary,
-      startY:50, // إنزال الجدول قليلاً ليتناسب مع الشعار
+      startY:50, 
       theme:'striped',
-      styles:{fontSize:10,halign:'left',cellPadding:4},
-      headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},
+      styles:{fontSize:11, halign:'left', cellPadding:5, textColor: [26,42,74]}, // لون الخط أزرق غامق
+      headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center', fontSize: 12},
       alternateRowStyles:{fillColor:[245,240,230]}
   });
   
@@ -852,15 +852,15 @@ async function exportToPDF(){
       body:mb,
       startY:doc.lastAutoTable.finalY+8,
       theme:'striped',
-      styles:{fontSize:8,halign:'left',cellPadding:2},
-      headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},
+      styles:{fontSize:10, halign:'left', cellPadding:3, textColor: [26,42,74]}, // تكبير الخط ولون أزرق غامق
+      headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center', fontSize: 10},
       alternateRowStyles:{fillColor:[245,240,230]}
   });
   
   const pc=doc.internal.getNumberOfPages();
   for(let i=1;i<=pc;i++){
       doc.setPage(i);
-      doc.setFontSize(8);
+      doc.setFontSize(9); // تكبير خط التذييل
       doc.setTextColor(100);
       doc.text(`Page ${i} of ${pc}`,148,287,{align:'center'});
   }
