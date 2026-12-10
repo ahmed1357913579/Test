@@ -83,8 +83,11 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 .balance-detail{text-align:left;font-size:12px;line-height:1.8;background:#f5f5f5;padding:8px;border-radius:8px;margin-top:8px;width:100%;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- تمت إضافة مكتبات الخطوط والاتجاه لتصدير PDF -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-arabic@1.0.0/dist/jspdf-arabic.min.js"></script>
+<script src="https://cdn.rawgit.com/google/fonts/master/apache/amiri/Amiri-Regular.ttf"></script>
 </head>
 <body>
 
@@ -145,7 +148,7 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 5.0.1</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 5.0.2</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -771,12 +774,20 @@ function verifyCode(){
   pendingAction=null;
 }
 
+// دالة التصدير لـ PDF بعد إصلاح اللغة العربية
 function exportToPDF(){
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  
+  // دعم اللغة العربية
+  if (doc.autoTable) {
+      doc.autoTable.setFont('Amiri'); // استخدام خط عربي
+  }
+
   doc.setFillColor(26,42,74);doc.rect(0,0,297,45,'F');
-  doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.setFontSize(16);doc.setFont('Amiri','bold');doc.setTextColor(255,255,255);
   doc.text('صندوق عائلة الرشيدان',148,25,{align:'center'});
+  
   const dateStr=new Date().toLocaleDateString('ar-EG');
   const e=calculateEmergencyFund();
   const summary=[
@@ -788,14 +799,43 @@ function exportToPDF(){
     ['الزكاة المخرجة',Math.round(e.totalZakat).toLocaleString()+' ريال'],
     ['عدد الأعضاء',members.length.toString()]
   ];
-  doc.autoTable({head:[['الملخص','القيمة']],body:summary,startY:48,theme:'striped',styles:{fontSize:9,halign:'right',cellPadding:4},headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},alternateRowStyles:{fillColor:[245,240,230]}});
-  const mb=members.map(m=>{const t=getMemberTotalSubscription(m),n=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=n-lr;return [m.name,m.phone,m.joinDate,(m.currentSubBalance||0).toLocaleString(),(m.lastMonthSubAmount||0).toLocaleString(),t.toLocaleString(),Math.round(n).toLocaleString(),lr.toLocaleString(),Math.round(wd).toLocaleString()];});
-  doc.autoTable({head:[['اسم العضو','الجوال','تاريخ الإشتراك','رصيد','محول','مجموع','صافي (85%)','متبقي القرض','انسحاب']],body:mb,startY:doc.lastAutoTable.finalY+8,theme:'striped',styles:{fontSize:7,halign:'right',cellPadding:2},headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},alternateRowStyles:{fillColor:[245,240,230]}});
+  
+  doc.autoTable({
+      head:[['الملخص','القيمة']],
+      body:summary,
+      startY:48,
+      theme:'striped',
+      styles:{font:'Amiri', fontSize:10,halign:'right',cellPadding:4},
+      headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},
+      alternateRowStyles:{fillColor:[245,240,230]}
+  });
+  
+  const mb=members.map(m=>{
+      const t=getMemberTotalSubscription(m),n=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=n-lr;
+      return [m.name,m.phone,m.joinDate,(m.currentSubBalance||0).toLocaleString(),(m.lastMonthSubAmount||0).toLocaleString(),t.toLocaleString(),Math.round(n).toLocaleString(),lr.toLocaleString(),Math.round(wd).toLocaleString()];
+  });
+  
+  doc.autoTable({
+      head:[['اسم العضو','الجوال','تاريخ الإشتراك','رصيد','محول','مجموع','صافي (85%)','متبقي القرض','انسحاب']],
+      body:mb,
+      startY:doc.lastAutoTable.finalY+8,
+      theme:'striped',
+      styles:{font:'Amiri',fontSize:8,halign:'right',cellPadding:2},
+      headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},
+      alternateRowStyles:{fillColor:[245,240,230]}
+  });
+  
   const pc=doc.internal.getNumberOfPages();
-  for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(100);doc.text(`صفحة ${i} من ${pc}`,148,287,{align:'center'});}
+  for(let i=1;i<=pc;i++){
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(100);
+      doc.text(`صفحة ${i} من ${pc}`,148,287,{align:'center'});
+  }
   doc.save(`تقرير_الرشيدان_${dateStr}.pdf`);
   showMessage('✅ PDF');
 }
+
 function exportToExcel(){
   const ws=XLSX.utils.json_to_sheet(members.map(m=>{
     const t=getMemberTotalSubscription(m),n=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=n-lr;
