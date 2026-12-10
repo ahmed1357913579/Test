@@ -145,7 +145,7 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 5.0.6</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 5.0.7</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -237,7 +237,7 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 <button class="nav-btn" onclick="showPage('membersPage')"><span>👥</span><span>الأعضاء</span></button>
 <button class="nav-btn" onclick="showPage('loansPage')"><span>🏦</span><span>القروض</span></button>
 <button class="nav-btn" onclick="checkSubscriptionsAccess()"><span>📅</span><span>الاشتراكات</span></button>
-<div class="nav-btn" onclick="showPage('statsPage')"><span>📊</span><span>لوحة المعلومات</span></div>
+<button class="nav-btn" onclick="showPage('statsPage')"><span>📊</span><span>لوحة المعلومات</span></button>
 <button class="nav-btn" onclick="showSettingsPage()"><span>⚙️</span><span>الإعدادات</span></button>
 <button class="nav-btn" onclick="checkAdminAccess()"><span>🔐</span><span>الإدارة</span></button>
 </div>
@@ -404,7 +404,6 @@ async function syncFromCloud(silent=false){
 
     if(data.members && data.members.length){
       members = data.members.map((s,i)=>{
-        // نحتفظ بالاسم الإنجليزي من الكود الأصلي إن وجد، وإلا نضيف اسماً افتراضياً
         let defaultNameEn = members[i] ? members[i].nameEn : 'Member ' + s.id;
         return {
           id: s.id, name: s.name, nameEn: defaultNameEn, joinDate: s.joinDate,
@@ -476,12 +475,10 @@ function saveAllData(){
 function loadData(){
   const sM=localStorage.getItem('family_members');
   members=sM?JSON.parse(sM):JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
-  // إضافة nameEn للأعضاء القدامى الذين لا يملكون هذا الحقل
   members = members.map((m,i) => {
       if (!m.nameEn) m.nameEn = ORIGINAL_MEMBERS[i] ? ORIGINAL_MEMBERS[i].nameEn : 'Member ' + m.id;
       return m;
   });
-
   const sL=localStorage.getItem('family_loans');
   loans=sL?JSON.parse(sL):JSON.parse(JSON.stringify(ORIGINAL_LOANS));
   const sE=localStorage.getItem('family_emergency_log');
@@ -781,19 +778,38 @@ function verifyCode(){
   pendingAction=null;
 }
 
-// تصدير PDF باللغة الإنجليزية (باستخدام الأسماء الإنجليزية والأرقام)
-function exportToPDF(){
+// تصدير PDF بالإنجليزية مع الشعار والتاريخ والترميز الشرطي
+async function exportToPDF(){
+  showMessage('⏳ جاري تجهيز تقرير PDF...');
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   
+  // إعداد متغيرات العنوان
   doc.setFillColor(26,42,74);doc.rect(0,0,297,45,'F');
   doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
   doc.text('Alrushaydan Family Fund Report',148,25,{align:'center'});
   
+  // إضافة التاريخ أعلى يسار
   const dateStr=new Date().toLocaleDateString('en-GB');
+  doc.setFontSize(10);
+  doc.text(`Export Date: ${dateStr}`, 280, 15, {align:'right'});
+  
+  // محاولة تحميل الشعار من المستودع
+  try {
+    const img = new Image();
+    img.src = 'icon-192.PNG';
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+    });
+    // إضافة الشعار أعلى يسار التقرير
+    doc.addImage(img, 'PNG', 10, 5, 30, 30); // (الصورة، النوع، X، Y، العرض، الارتفاع)
+  } catch (e) {
+    console.log('Logo could not be loaded for PDF', e);
+  }
+
   const e=calculateEmergencyFund();
   
-  // استخدام كلمات انجليزية للملخص
   const summary=[
     ['Total Subscriptions', e.totalSubscriptions.toLocaleString() + ' SAR'],
     ['Net Subscriptions (85%)', Math.round(e.netSubs).toLocaleString() + ' SAR'],
@@ -807,7 +823,7 @@ function exportToPDF(){
   doc.autoTable({
       head:[['Summary','Value']],
       body:summary,
-      startY:48,
+      startY:50, // إنزال الجدول قليلاً ليتناسب مع الشعار
       theme:'striped',
       styles:{fontSize:10,halign:'left',cellPadding:4},
       headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},
@@ -816,8 +832,10 @@ function exportToPDF(){
   
   const mb=members.map((m)=>{
       const t=getMemberTotalSubscription(m),n=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=n-lr;
+      // تحديد لون خانة الانسحاب: أحمر إذا كان بالسالب، أخضر إذا كان 0 أو أعلى
+      let wdColor = wd < 0 ? [220, 53, 69] : [46, 125, 50];
       return [
-          m.nameEn, // استخدام الاسم الإنجليزي هنا
+          m.nameEn,
           m.phone, 
           m.joinDate, 
           (m.currentSubBalance||0).toLocaleString(), 
@@ -825,7 +843,7 @@ function exportToPDF(){
           t.toLocaleString(), 
           Math.round(n).toLocaleString(), 
           lr.toLocaleString(), 
-          Math.round(wd).toLocaleString()
+          { content: Math.round(wd).toLocaleString(), styles: { textColor: wdColor, fontStyle: 'bold' } } // الترميز الشرطي
       ];
   });
   
