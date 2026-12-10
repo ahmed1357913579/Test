@@ -141,11 +141,11 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 <div class="icon-card" onclick="showPage('statsPage')"><div class="icon">📊</div><div class="title">لوحة المعلومات</div><div class="info">الميزانية</div></div>
 <div class="icon-card" onclick="showSettingsPage()"><div class="icon">⚙️</div><div class="title">الإعدادات</div><div class="info">السحابة</div></div>
 <div class="icon-card" onclick="checkAdminAccess()"><div class="icon">🔐</div><div class="title">الإدارة</div><div class="info">محمية</div></div>
-<div class="icon-card" onclick="exportToPDF()"><div class="icon">📄</div><div class="title">تقرير PDF</div><div class="info">English</div></div>
+<div class="icon-card" onclick="exportToPDF()"><div class="icon">📄</div><div class="title">تقرير PDF</div><div class="info">English Report</div></div>
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 5.0.5</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 5.0.6</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -237,7 +237,7 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 <button class="nav-btn" onclick="showPage('membersPage')"><span>👥</span><span>الأعضاء</span></button>
 <button class="nav-btn" onclick="showPage('loansPage')"><span>🏦</span><span>القروض</span></button>
 <button class="nav-btn" onclick="checkSubscriptionsAccess()"><span>📅</span><span>الاشتراكات</span></button>
-<button class="nav-btn" onclick="showPage('statsPage')"><span>📊</span><span>لوحة المعلومات</span></button>
+<div class="nav-btn" onclick="showPage('statsPage')"><span>📊</span><span>لوحة المعلومات</span></div>
 <button class="nav-btn" onclick="showSettingsPage()"><span>⚙️</span><span>الإعدادات</span></button>
 <button class="nav-btn" onclick="checkAdminAccess()"><span>🔐</span><span>الإدارة</span></button>
 </div>
@@ -259,25 +259,27 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 <div id="earlyRepaymentModal" class="modal"><div class="modal-content"><h3>🚀 سداد مبكر</h3><p id="earlyRepaymentInfo"></p><div class="flex-btns"><button class="btn btn-success" onclick="confirmEarlyRepayment()">✅ تأكيد</button><button class="btn btn-dark" onclick="closeModal()">إلغاء</button></div></div></div>
 
 <script>
+// تم إضافة حقل nameEn لكل عضو لاستخدامه في تصدير الـ PDF
 const ORIGINAL_MEMBERS = [
-{id:1,name:'محمد عبد المصلح الرشيدان',phone:'966501234567',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
-{id:2,name:'أحمد عبد المصلح الرشيدان',phone:'966501234568',joinDate:'2023-04-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-11-01',loanMaxLimit:20000,loanPaidDate:'2026-12-06'},
-{id:3,name:'حمود عبد المصلح الرشيدان',phone:'966501234569',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-03-01',loanMaxLimit:7600,loanPaidDate:''},
-{id:4,name:'عبد الله عبد المصلح الرشيدان',phone:'966501234570',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2023-10-01',loanMaxLimit:5600,loanPaidDate:'2026-03-01'},
-{id:5,name:'ماجد خليل الرشيدان',phone:'966501234571',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-09-01',loanMaxLimit:14400,loanPaidDate:''},
-{id:6,name:'أمجد خليل الرشيدان',phone:'966501234572',joinDate:'2025-02-01',currentSubBalance:4200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-02-01',loanMaxLimit:5200,loanPaidDate:''},
-{id:7,name:'أحمد خليل الرشيدان',phone:'966501234573',joinDate:'2026-08-01',currentSubBalance:800,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
-{id:8,name:'أيمن خليل الرشيدان',phone:'966501234574',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-04-01',loanMaxLimit:8000,loanPaidDate:'2026-01-01'},
-{id:9,name:'خالد محمد الرشيدان',phone:'966501234575',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:15200,loanPaidDate:''},
-{id:10,name:'سامي خالد الرشيدان',phone:'966501234576',joinDate:'2025-10-01',currentSubBalance:2400,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
-{id:11,name:'عبد الله حمدان الرشيدان',phone:'966501234577',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:15200,loanPaidDate:''},
-{id:12,name:'عبد العزيز حمدان الرشيدان',phone:'966501234583',joinDate:'2026-05-01',currentSubBalance:1200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
-{id:13,name:'محمد عبد الله الرشيدان',phone:'966501234578',joinDate:'2022-09-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-01-01',loanMaxLimit:6600,loanPaidDate:''},
-{id:14,name:'فيصل حمود الرشيدان',phone:'966501234579',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:5600,loanPaidDate:''},
-{id:15,name:'عمر عبد الله الرشيدان',phone:'966501234580',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
-{id:16,name:'محمد خالد محمد الرشيدان',phone:'966501234581',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-08-01',loanMaxLimit:4800,loanPaidDate:''},
-{id:17,name:'نايف أيمن الرشيدان',phone:'966501234582',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-01-01',loanMaxLimit:6400,loanPaidDate:''}
+{id:1,name:'محمد عبد المصلح الرشيدان', nameEn:'Mohammed Abdulmusleh Alrushaydan', phone:'966501234567',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:2,name:'أحمد عبد المصلح الرشيدان', nameEn:'Ahmed Abdulmusleh Alrushaydan', phone:'966501234568',joinDate:'2023-04-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-11-01',loanMaxLimit:20000,loanPaidDate:'2026-12-06'},
+{id:3,name:'حمود عبد المصلح الرشيدان', nameEn:'Hamoud Abdulmusleh Alrushaydan', phone:'966501234569',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-03-01',loanMaxLimit:7600,loanPaidDate:''},
+{id:4,name:'عبد الله عبد المصلح الرشيدان', nameEn:'Abdullah Abdulmusleh Alrushaydan', phone:'966501234570',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2023-10-01',loanMaxLimit:5600,loanPaidDate:'2026-03-01'},
+{id:5,name:'ماجد خليل الرشيدان', nameEn:'Majed Khalil Alrushaydan', phone:'966501234571',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-09-01',loanMaxLimit:14400,loanPaidDate:''},
+{id:6,name:'أمجد خليل الرشيدان', nameEn:'Amjad Khalil Alrushaydan', phone:'966501234572',joinDate:'2025-02-01',currentSubBalance:4200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-02-01',loanMaxLimit:5200,loanPaidDate:''},
+{id:7,name:'أحمد خليل الرشيدان', nameEn:'Ahmed Khalil Alrushaydan', phone:'966501234573',joinDate:'2026-08-01',currentSubBalance:800,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:8,name:'أيمن خليل الرشيدان', nameEn:'Ayman Khalil Alrushaydan', phone:'966501234574',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-04-01',loanMaxLimit:8000,loanPaidDate:'2026-01-01'},
+{id:9,name:'خالد محمد الرشيدان', nameEn:'Khalid Mohammed Alrushaydan', phone:'966501234575',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:15200,loanPaidDate:''},
+{id:10,name:'سامي خالد الرشيدان', nameEn:'Sami Khalid Alrushaydan', phone:'966501234576',joinDate:'2025-10-01',currentSubBalance:2400,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:11,name:'عبد الله حمدان الرشيدان', nameEn:'Abdullah Hamdan Alrushaydan', phone:'966501234577',joinDate:'2022-08-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:15200,loanPaidDate:''},
+{id:12,name:'عبد العزيز حمدان الرشيدان', nameEn:'Abdulaziz Hamdan Alrushaydan', phone:'966501234583',joinDate:'2026-05-01',currentSubBalance:1200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:13,name:'محمد عبد الله الرشيدان', nameEn:'Mohammed Abdullah Alrushaydan', phone:'966501234578',joinDate:'2022-09-01',currentSubBalance:10000,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2024-01-01',loanMaxLimit:6600,loanPaidDate:''},
+{id:14,name:'فيصل حمود الرشيدان', nameEn:'Faisal Hamoud Alrushaydan', phone:'966501234579',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-11-01',loanMaxLimit:5600,loanPaidDate:''},
+{id:15,name:'عمر عبد الله الرشيدان', nameEn:'Omar Abdullah Alrushaydan', phone:'966501234580',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''},
+{id:16,name:'محمد خالد محمد الرشيدان', nameEn:'Mohammed Khalid Alrushaydan', phone:'966501234581',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2025-08-01',loanMaxLimit:4800,loanPaidDate:''},
+{id:17,name:'نايف أيمن الرشيدان', nameEn:'Naif Ayman Alrushaydan', phone:'966501234582',joinDate:'2024-09-01',currentSubBalance:5200,lastMonthSubAmount:200,monthlySub:200,loanRequestDate:'2026-01-01',loanMaxLimit:6400,loanPaidDate:''}
 ];
+
 const ORIGINAL_LOANS = [
 {id:1,memberId:1,monthlyPayment:0,remainingLastMonth:0,loanDate:''},
 {id:2,memberId:2,monthlyPayment:0,remainingLastMonth:0,loanDate:'2026-11-01'},
@@ -402,11 +404,13 @@ async function syncFromCloud(silent=false){
 
     if(data.members && data.members.length){
       members = data.members.map((s,i)=>{
+        // نحتفظ بالاسم الإنجليزي من الكود الأصلي إن وجد، وإلا نضيف اسماً افتراضياً
+        let defaultNameEn = members[i] ? members[i].nameEn : 'Member ' + s.id;
         return {
-          id: s.id, name: s.name, joinDate: s.joinDate,
+          id: s.id, name: s.name, nameEn: defaultNameEn, joinDate: s.joinDate,
           currentSubBalance: num(s.currentSubBalance), lastMonthSubAmount: num(s.lastMonthSubAmount),
           monthlySub: 200, loanRequestDate: s.loanRequestDate, 
-          loanMaxLimit: num(s.loanMaxLimit), loanPaidDate: s.loanPaidDate
+          loanMaxLimit: num(s.loanMaxLimit), loanPaidDate: s.loanPaidDate, phone: s.phone || members[i]?.phone || 'N/A'
         };
       });
       
@@ -472,6 +476,12 @@ function saveAllData(){
 function loadData(){
   const sM=localStorage.getItem('family_members');
   members=sM?JSON.parse(sM):JSON.parse(JSON.stringify(ORIGINAL_MEMBERS));
+  // إضافة nameEn للأعضاء القدامى الذين لا يملكون هذا الحقل
+  members = members.map((m,i) => {
+      if (!m.nameEn) m.nameEn = ORIGINAL_MEMBERS[i] ? ORIGINAL_MEMBERS[i].nameEn : 'Member ' + m.id;
+      return m;
+  });
+
   const sL=localStorage.getItem('family_loans');
   loans=sL?JSON.parse(sL):JSON.parse(JSON.stringify(ORIGINAL_LOANS));
   const sE=localStorage.getItem('family_emergency_log');
@@ -513,7 +523,7 @@ function getMembershipLevel(jd){
 }
 function displayMembers(){
   const q=(document.getElementById('searchMember')?.value||'').toLowerCase();
-  const list=members.filter(m=>m.name.toLowerCase().includes(q));
+  const list=members.filter(m=>m.name.toLowerCase().includes(q) || m.nameEn.toLowerCase().includes(q));
   let html='';
   list.forEach(m=>{
     const total=getMemberTotalSubscription(m),net=getMemberNetSubscription(m);
@@ -551,7 +561,7 @@ function addMember(){
   const name=document.getElementById('newMemberName').value.trim(),phone=document.getElementById('newMemberPhone').value.trim();
   if(!name||!phone){showMessage('❌ أدخل الاسم والجوال');return;}
   const id=Math.max(0,...members.map(m=>m.id))+1;
-  members.push({id,name,phone,joinDate:new Date().toISOString().split('T')[0],currentSubBalance:0,lastMonthSubAmount:0,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''});
+  members.push({id,name,nameEn:'New Member',phone,joinDate:new Date().toISOString().split('T')[0],currentSubBalance:0,lastMonthSubAmount:0,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''});
   saveAllData();refreshAll();showMessage('✅ تمت الإضافة');
   document.getElementById('newMemberName').value='';document.getElementById('newMemberPhone').value='';
 }
@@ -695,7 +705,7 @@ function restoreWithdrawn(i){
   const log=withdrawalsHistory[i];if(!log)return;
   if(members.find(m=>m.id===log.memberId)){showMessage('❌ موجود');return;}
   if(confirm(`إعادة ${log.memberName}؟`)){
-    members.push({id:log.memberId,name:log.memberName,phone:'غير متوفر',joinDate:new Date().toISOString().split('T')[0],currentSubBalance:0,lastMonthSubAmount:0,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''});
+    members.push({id:log.memberId,name:log.memberName,nameEn:'Restored Member',phone:'غير متوفر',joinDate:new Date().toISOString().split('T')[0],currentSubBalance:0,lastMonthSubAmount:0,monthlySub:200,loanRequestDate:'',loanMaxLimit:0,loanPaidDate:''});
     withdrawalsHistory.splice(i,1);saveAllData();refreshAll();closeModal();showMessage('✅');
   }
 }
@@ -771,7 +781,7 @@ function verifyCode(){
   pendingAction=null;
 }
 
-// تصدير PDF باللغة الإنجليزية لكي لا تظهر رموز
+// تصدير PDF باللغة الإنجليزية (باستخدام الأسماء الإنجليزية والأرقام)
 function exportToPDF(){
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
@@ -804,12 +814,10 @@ function exportToPDF(){
       alternateRowStyles:{fillColor:[245,240,230]}
   });
   
-  // استخدام الأرقام فقط كبديل للأسماء العربية
-  const mb=members.map((m, index)=>{
+  const mb=members.map((m)=>{
       const t=getMemberTotalSubscription(m),n=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=n-lr;
-      // استبدال اسم العضو العربي برقم لتفادي الرموز
       return [
-          'Member ' + (index + 1), 
+          m.nameEn, // استخدام الاسم الإنجليزي هنا
           m.phone, 
           m.joinDate, 
           (m.currentSubBalance||0).toLocaleString(), 
@@ -822,7 +830,7 @@ function exportToPDF(){
   });
   
   doc.autoTable({
-      head:[['Member (ID)','Phone','Join Date','Balance','Transferred','Total','Net (85%)','Loan Remaining','Withdrawal Calc']],
+      head:[['Member Name','Phone','Join Date','Balance','Transferred','Total','Net (85%)','Loan Remaining','Withdrawal Calc']],
       body:mb,
       startY:doc.lastAutoTable.finalY+8,
       theme:'striped',
