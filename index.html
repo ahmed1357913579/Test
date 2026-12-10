@@ -83,9 +83,8 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 .balance-detail{text-align:left;font-size:12px;line-height:1.8;background:#f5f5f5;padding:8px;border-radius:8px;margin-top:8px;width:100%;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<!-- استبدال مكتبة jspdf بمكتبة pdfmake لدعم العربية على الآيفون -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
 
@@ -142,11 +141,11 @@ input:focus,select:focus{outline:none;border-color:var(--primary-green);}
 <div class="icon-card" onclick="showPage('statsPage')"><div class="icon">📊</div><div class="title">لوحة المعلومات</div><div class="info">الميزانية</div></div>
 <div class="icon-card" onclick="showSettingsPage()"><div class="icon">⚙️</div><div class="title">الإعدادات</div><div class="info">السحابة</div></div>
 <div class="icon-card" onclick="checkAdminAccess()"><div class="icon">🔐</div><div class="title">الإدارة</div><div class="info">محمية</div></div>
-<div class="icon-card" onclick="exportToPDF()"><div class="icon">📄</div><div class="title">تقرير PDF</div><div class="info">تصدير</div></div>
+<div class="icon-card" onclick="exportToPDF()"><div class="icon">📄</div><div class="title">تقرير PDF</div><div class="info">English</div></div>
 <div class="icon-card" onclick="exportToExcel()"><div class="icon">📊</div><div class="title">تقرير Excel</div><div class="info">تصدير</div></div>
 </div>
 
-<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 5.0.3</div></div>
+<div class="home-footer"><div class="developer">Ahmed K.Alrushaydan</div><div class="version">version 5.0.5</div></div>
 </div>
 
 <!-- الإعدادات -->
@@ -772,69 +771,75 @@ function verifyCode(){
   pendingAction=null;
 }
 
-// تصدير PDF باستخدام pdfmake لدعم اللغة العربية
+// تصدير PDF باللغة الإنجليزية لكي لا تظهر رموز
 function exportToPDF(){
-  showMessage('⏳ جاري تجهيز ملف PDF...');
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   
-  const dateStr = new Date().toLocaleDateString('ar-EG');
-  const e = calculateEmergencyFund();
+  doc.setFillColor(26,42,74);doc.rect(0,0,297,45,'F');
+  doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.text('Alrushaydan Family Fund Report',148,25,{align:'center'});
   
-  const dd = {
-    pageOrientation: 'landscape',
-    content: [
-      { text: 'صندوق عائلة الرشيدان', style: 'header' },
-      { text: 'التاريخ: ' + dateStr, style: 'subheader', alignment: 'right' },
-      { text: '\n' },
-      {
-        table: {
-          headerRows: 1,
-          widths: ['*', '*'],
-          body: [
-            [{ text: 'الملخص المالي', style: 'tableHeader' }, { text: 'القيمة', style: 'tableHeader' }],
-            ['إجمالي الاشتراكات', e.totalSubscriptions.toLocaleString() + ' ريال'],
-            ['صافي الاشتراكات (85%)', Math.round(e.netSubs).toLocaleString() + ' ريال'],
-            ['إجمالي المبالغ المقترضة', Math.round(e.totalLoansRemaining).toLocaleString() + ' ريال'],
-            ['المتاح للإقراض', Math.round(e.available).toLocaleString() + ' ريال'],
-            ['رصيد الطوارئ', Math.round(e.currentBalance).toLocaleString() + ' ريال'],
-            ['الزكاة المخرجة', Math.round(e.totalZakat).toLocaleString() + ' ريال'],
-            ['عدد الأعضاء', members.length.toString()]
-          ]
-        },
-        layout: 'lightHorizontalLines'
-      },
-      { text: '\n' },
-      {
-        table: {
-          headerRows: 1,
-          widths: ['auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto'],
-          body: [
-            [
-              { text: 'اسم العضو', style: 'tableHeader' }, { text: 'الجوال', style: 'tableHeader' }, { text: 'تاريخ الاشتراك', style: 'tableHeader' },
-              { text: 'رصيد الاشتراك', style: 'tableHeader' }, { text: 'مبلغ الاشتراك المحول', style: 'tableHeader' }, { text: 'مجموع الاشتراك', style: 'tableHeader' },
-              { text: 'صافي (85%)', style: 'tableHeader' }, { text: 'المتبقي من القرض', style: 'tableHeader' }, { text: 'حاسبة الانسحاب', style: 'tableHeader' }
-            ],
-            ...members.map(m => {
-              const t = getMemberTotalSubscription(m), n = getMemberNetSubscription(m), lr = getMemberLoanRemaining(m.id), wd = n - lr;
-              return [
-                m.name, m.phone, m.joinDate, (m.currentSubBalance||0).toLocaleString(), (m.lastMonthSubAmount||0).toLocaleString(), t.toLocaleString(), Math.round(n).toLocaleString(), lr.toLocaleString(), Math.round(wd).toLocaleString()
-              ];
-            })
-          ]
-        },
-        layout: 'lightHorizontalLines'
-      }
-    ],
-    styles: {
-      header: { fontSize: 22, bold: true, alignment: 'center', color: '#1a2a4a', margin: [0, 0, 0, 10] },
-      subheader: { fontSize: 14, bold: true, margin: [0, 0, 0, 10] },
-      tableHeader: { bold: true, fontSize: 10, color: 'white', fillColor: '#1a2a4a', alignment: 'center' }
-    },
-    defaultStyle: { font: 'Roboto', fontSize: 9, alignment: 'right' }
-  };
-
-  // إضافة الخط العربي (يستخدم الخط الافتراضي للأسف، لكن pdfmake جيد باللغة العربية)
-  pdfMake.createPdf(dd).download('تقرير_الرشيدان_' + dateStr + '.pdf');
-  showMessage('✅ تم تحميل PDF');
+  const dateStr=new Date().toLocaleDateString('en-GB');
+  const e=calculateEmergencyFund();
+  
+  // استخدام كلمات انجليزية للملخص
+  const summary=[
+    ['Total Subscriptions', e.totalSubscriptions.toLocaleString() + ' SAR'],
+    ['Net Subscriptions (85%)', Math.round(e.netSubs).toLocaleString() + ' SAR'],
+    ['Total Loans Remaining', Math.round(e.totalLoansRemaining).toLocaleString() + ' SAR'],
+    ['Available for Lending', Math.round(e.available).toLocaleString() + ' SAR'],
+    ['Emergency Fund Balance', Math.round(e.currentBalance).toLocaleString() + ' SAR'],
+    ['Zakat Balance', Math.round(e.totalZakat).toLocaleString() + ' SAR'],
+    ['Number of Members', members.length.toString()]
+  ];
+  
+  doc.autoTable({
+      head:[['Summary','Value']],
+      body:summary,
+      startY:48,
+      theme:'striped',
+      styles:{fontSize:10,halign:'left',cellPadding:4},
+      headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},
+      alternateRowStyles:{fillColor:[245,240,230]}
+  });
+  
+  // استخدام الأرقام فقط كبديل للأسماء العربية
+  const mb=members.map((m, index)=>{
+      const t=getMemberTotalSubscription(m),n=getMemberNetSubscription(m),lr=getMemberLoanRemaining(m.id),wd=n-lr;
+      // استبدال اسم العضو العربي برقم لتفادي الرموز
+      return [
+          'Member ' + (index + 1), 
+          m.phone, 
+          m.joinDate, 
+          (m.currentSubBalance||0).toLocaleString(), 
+          (m.lastMonthSubAmount||0).toLocaleString(), 
+          t.toLocaleString(), 
+          Math.round(n).toLocaleString(), 
+          lr.toLocaleString(), 
+          Math.round(wd).toLocaleString()
+      ];
+  });
+  
+  doc.autoTable({
+      head:[['Member (ID)','Phone','Join Date','Balance','Transferred','Total','Net (85%)','Loan Remaining','Withdrawal Calc']],
+      body:mb,
+      startY:doc.lastAutoTable.finalY+8,
+      theme:'striped',
+      styles:{fontSize:8,halign:'left',cellPadding:2},
+      headStyles:{fillColor:[26,42,74],textColor:[255,255,255],fontStyle:'bold',halign:'center'},
+      alternateRowStyles:{fillColor:[245,240,230]}
+  });
+  
+  const pc=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pc;i++){
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(100);
+      doc.text(`Page ${i} of ${pc}`,148,287,{align:'center'});
+  }
+  doc.save(`Fund_Report_${dateStr}.pdf`);
+  showMessage('✅ PDF Exported');
 }
 
 function exportToExcel(){
